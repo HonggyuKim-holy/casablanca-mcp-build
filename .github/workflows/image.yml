@@ -23,7 +23,7 @@ jobs:
           load: true
           tags: scan:local
       - name: vuln scan (CRITICAL/HIGH)
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: scan:local
           severity: CRITICAL,HIGH
@@ -31,7 +31,7 @@ jobs:
           exit-code: '0'
           format: table
       - name: vuln gate (CRITICAL)
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: scan:local
           severity: CRITICAL
