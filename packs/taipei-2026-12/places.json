@@ -1,0 +1,3699 @@
+{
+ "schema": "casablanca.places/1",
+ "pack": "taipei-2026-12",
+ "generated_by": "tools/build_places.py",
+ "about": "타이베이 12월(2026-12-18~22 기준) 장소 목록. 빌더가 새 일정·지도를 짤 때 쓴다. 좌표는 지도 생성기(days.py)에서, 사실·상태는 facts.md(fact_checker 2026-12-03)에서 왔다. 모르는 값은 null.",
+ "legend": {
+  "status": {
+   "✔": "출처 확인",
+   "⏳": "현장·예약 때 확인",
+   "⚠": "가정·근거 약함(블로그·제3자·추정)",
+   "그 밖의 글": "status_facts 에 적힌 facts 행의 상태 칸 원문(✅ · ⚠ … · 고침 …, 마크다운 ** 만 뺌)"
+  },
+  "facts.status_raw": "facts.md 행의 상태 칸 그대로(✅ · ⚠ · 고침 …)",
+  "cat": {
+   "stay": "숙소",
+   "food": "식사",
+   "nature": "자연·유적",
+   "hub": "공항·교통",
+   "sun": "☀ 일몰 장소",
+   "landmark": "방향 표지(방문 안 함)"
+  },
+  "icon_fit": {
+   "map": "지도 생성기(days.py)가 쓴 선화",
+   "kind": "kind 에 맞는 선화",
+   "nearest": "맞는 선화가 없어 가장 가까운 선화(식당·바·카페는 냄비)",
+   "pin": "맞는 선화 없음"
+  },
+  "parent_coord": "true = 좌표가 부모 장소(parent) 것. 지도에는 부모 하나만 그리고 이 장소는 겹쳐 그리지 않는다",
+  "coord.status": "facts F25 「좌표(전 장소)」 행 상태 원문 — 이번 회차 지도 앱 재조회 안 함",
+  "alts_matched": "차선책 글에서 이 장소로 잡힌 문구 그대로(블록 id → 문구)",
+  "role": {
+   "v5": "v5 일정에 쓰임",
+   "backup": "백업·차선책",
+   "candidate": "대안 후보",
+   "excluded": "뺀 곳(이유 note)",
+   "landmark": "방향 표지"
+  },
+  "coord.precision": "위키백과 / 공식 숙소 페이지 / 주소 기준 ≈ / 부모 장소 좌표 — ≈ 는 지도 앱으로 확인 전",
+  "travel": "이동 분은 지도·계획서에 적힌 그대로. ≈ 는 추정(facts F24 — 지도 서비스 재조회 안 함). label·min·max·approx·status 는 서로 맞춘다(approx 면 ✔ 아님). status = facts 칸이 가리키는 facts.md 행의 상태 칸 원문 그대로(≈ 줄은 F24). warning_facts = warning 글의 근거 행. map_label 은 지도에 그려진 글."
+ },
+ "bbox": {
+  "lat_min": 24.9,
+  "lat_max": 25.32,
+  "lng_min": 121.35,
+  "lng_max": 121.8
+ },
+ "icons": [
+  "airport",
+  "alley",
+  "arcade",
+  "breakwater",
+  "bridge",
+  "college",
+  "crab",
+  "farm",
+  "fort",
+  "garden",
+  "grand",
+  "grass",
+  "hotel",
+  "hotpot",
+  "lighthouse",
+  "market",
+  "museum",
+  "peak",
+  "pin",
+  "ramen",
+  "t101",
+  "tangyuan",
+  "temple",
+  "villa",
+  "villa_stay",
+  "wharf"
+ ],
+ "season_ids": [
+  "sz-crab",
+  "sz-grass",
+  "sz-monsoon",
+  "sz-moon",
+  "sz-onsen",
+  "sz-pot",
+  "sz-roe",
+  "sz-shortday",
+  "sz-solstice"
+ ],
+ "places": [
+  {
+   "key": "tsa",
+   "name": "쑹산 공항",
+   "zh": "松山機場",
+   "role": "v5",
+   "parent": null,
+   "kind": "airport",
+   "area": "쑹산·둔화북로",
+   "ll": [
+    25.0694,
+    121.5517
+   ],
+   "coord": {
+    "source": "위키백과",
+    "precision": "위키백과 좌표",
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "airport",
+   "icon_fit": "map",
+   "cat": "hub",
+   "address": null,
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [
+    "sz-shortday",
+    "sz-solstice"
+   ],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "flights": "⏳"
+   },
+   "status_facts": {},
+   "facts": [
+    {
+     "id": "F10",
+     "status_raw": "✅"
+    },
+    {
+     "id": "F12",
+     "status_raw": "**고침**"
+    },
+    {
+     "id": "F17",
+     "status_raw": "✅"
+    },
+    {
+     "id": "F23",
+     "status_raw": "⚠ 확인 필요"
+    }
+   ],
+   "sources": [
+    "https://info.flightmapper.net/flight/EVA_Air_BR_155",
+    "https://info.flightmapper.net/flight/EVA_Air_BR_156",
+    "https://info.flightmapper.net/flight/China_Airlines_CI_260",
+    "https://www.mandarinoriental.com/en/taipei/songshan"
+   ],
+   "note": "김포↔쑹산 직항. 12/18(금) BR155 13:50→15:35 · 12/22(화) BR156 14:30→18:00(화요일 오전 편 없음). 출발 택시 할증 NT$50은 원 출처 재확인 못 함(⚠). 항공사 공식 예약 화면 재확인 ⏳.",
+   "used_in": {
+    "scenes": [
+     "s1",
+     "s16"
+    ],
+    "meals": [],
+    "maps": [
+     "map_d1",
+     "map_d5"
+    ],
+    "alts": [
+     "d5-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d5-rain": [
+     "쑹산 공항",
+     "쑹산 오후"
+    ],
+    "alt": [
+     "쑹산 라운지",
+     "쑹산 오후"
+    ]
+   },
+   "gaps": []
+  },
+  {
+   "key": "gmp",
+   "name": "김포 공항",
+   "zh": "金浦機場",
+   "role": "v5",
+   "parent": null,
+   "kind": "airport",
+   "area": "서울(타이베이 밖)",
+   "ll": null,
+   "coord": {
+    "source": null,
+    "precision": null,
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "airport",
+   "icon_fit": "kind",
+   "cat": "hub",
+   "address": null,
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [
+    "sz-shortday"
+   ],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "coord": "⏳"
+   },
+   "status_facts": {},
+   "facts": [
+    {
+     "id": "F10",
+     "status_raw": "✅"
+    },
+    {
+     "id": "F12",
+     "status_raw": "**고침**"
+    }
+   ],
+   "sources": [
+    "https://info.flightmapper.net/flight/EVA_Air_BR_155",
+    "https://info.flightmapper.net/flight/EVA_Air_BR_156",
+    "https://info.flightmapper.net/flight/China_Airlines_CI_260"
+   ],
+   "note": "타이베이 밖이라 좌표 없음 — 지도에는 좌표 대신 탑승권 그림(days.py ticket)으로만 나온다.",
+   "used_in": {
+    "scenes": [
+     "s1",
+     "s16"
+    ],
+    "meals": [],
+    "maps": [],
+    "alts": []
+   },
+   "alts_matched": {},
+   "gaps": [
+    "ll"
+   ]
+  },
+  {
+   "key": "tpe",
+   "name": "타오위안 공항",
+   "zh": "桃園機場",
+   "role": "candidate",
+   "parent": null,
+   "kind": "airport",
+   "area": "타오위안(시 밖)",
+   "ll": null,
+   "coord": {
+    "source": null,
+    "precision": null,
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "airport",
+   "icon_fit": "kind",
+   "cat": "hub",
+   "address": null,
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "coord": "⏳"
+   },
+   "status_facts": {},
+   "facts": [
+    {
+     "id": "F18",
+     "status_raw": "✅"
+    }
+   ],
+   "sources": [],
+   "note": "2안(화요일 쑹산 편이 없을 때) 귀국 공항. 공항철도 급행 타이베이역 약 35분·NT$160 ✔(r_logistics §1). 좌표 미조회.",
+   "used_in": {
+    "scenes": [],
+    "meals": [],
+    "maps": [],
+    "alts": [
+     "d5-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d5-rain": [
+     "타오위안"
+    ],
+    "alt": [
+     "타오위안"
+    ]
+   },
+   "gaps": [
+    "ll"
+   ]
+  },
+  {
+   "key": "mandarin",
+   "name": "만다린 오리엔탈 타이베이",
+   "zh": "文華東方酒店",
+   "role": "v5",
+   "parent": null,
+   "kind": "hotel",
+   "area": "쑹산·둔화북로",
+   "ll": [
+    25.0558,
+    121.5483
+   ],
+   "coord": {
+    "source": "위키백과",
+    "precision": "위키백과 좌표",
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "hotel",
+   "icon_fit": "map",
+   "cat": "stay",
+   "address": "158 Dunhua N. Rd, Songshan District",
+   "hours": null,
+   "closed": null,
+   "phone": "+886 2 2715 6888",
+   "booking": "숙소 예약(공식 사이트) · 요금 ⏳",
+   "price": null,
+   "michelin": null,
+   "season": [
+    "sz-solstice"
+   ],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "address": "✅",
+    "phone": "✔",
+    "price": "⏳",
+    "luggage_storage": "⏳"
+   },
+   "status_facts": {
+    "address": "F16"
+   },
+   "facts": [
+    {
+     "id": "F16",
+     "status_raw": "✅"
+    },
+    {
+     "id": "F17",
+     "status_raw": "✅"
+    },
+    {
+     "id": "F18",
+     "status_raw": "✅"
+    }
+   ],
+   "sources": [
+    "https://guide.michelin.com/en/taipei-region/taipei/restaurant/ya-ge",
+    "https://www.mandarinoriental.com/en/taipei/songshan",
+    "https://guide.michelin.com/en/hotels-stays/taipei/mandarin-oriental-taipei-7573"
+   ],
+   "note": "본 숙소(12/18·19·21). 쑹산 차 약 10분 ✔ · 타오위안 35~50분 ✔. 객실 303개·스파(r_logistics). 12/20~21 큰 짐 보관 가능 여부 ⏳ · 객실 창 방향(06:34 일출) ⏳.",
+   "used_in": {
+    "scenes": [
+     "s7p"
+    ],
+    "meals": [],
+    "maps": [
+     "map_d1",
+     "map_d2",
+     "map_d3",
+     "map_d4",
+     "map_d5"
+    ],
+    "alts": [
+     "d2-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d2-rain": [
+     "호텔 스파"
+    ],
+    "alt": [
+     "호텔 스파"
+    ]
+   },
+   "gaps": [
+    "hours",
+    "closed",
+    "price"
+   ]
+  },
+  {
+   "key": "cafe_un_deux_trois",
+   "name": "Café Un Deux Trois(만다린 조식)",
+   "zh": null,
+   "role": "v5",
+   "parent": "mandarin",
+   "kind": "cafe",
+   "area": "쑹산·둔화북로",
+   "ll": [
+    25.0558,
+    121.5483
+   ],
+   "coord": {
+    "source": "부모 장소(mandarin) 좌표",
+    "precision": "같은 건물·시장·어항 안 — 단독 좌표 없음 · 지도에는 부모 하나만 그린다",
+    "parent_coord": true,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": true,
+   "icon": "hotpot",
+   "icon_fit": "nearest",
+   "cat": "food",
+   "address": null,
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": "투숙객 조식",
+   "price": null,
+   "michelin": null,
+   "season": [],
+   "sunset": null,
+   "status": {
+    "exists": "⚠",
+    "name": "⏳",
+    "hours": "⏳"
+   },
+   "status_facts": {},
+   "facts": [
+    {
+     "id": "F37",
+     "status_raw": "⚠ 이름·시간 2차에서 재조회"
+    }
+   ],
+   "sources": [
+    "https://www.mandarinoriental.com/en/taipei/songshan/dine"
+   ],
+   "note": "v5 M6 「카페 이름·시간은 호텔 안내로 재확인 ⏳」. 호텔 식음 페이지 본문 추출 실패(F37).",
+   "used_in": {
+    "scenes": [
+     "s7p"
+    ],
+    "meals": [
+     "m6"
+    ],
+    "maps": [],
+    "alts": [
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "alt": [
+     "호텔 조식"
+    ]
+   },
+   "gaps": [
+    "address",
+    "hours",
+    "closed",
+    "phone",
+    "price"
+   ]
+  },
+  {
+   "key": "ya_ge",
+   "name": "야거",
+   "zh": "雅閣",
+   "role": "v5",
+   "parent": "mandarin",
+   "kind": "restaurant",
+   "area": "쑹산·둔화북로",
+   "ll": [
+    25.0558,
+    121.5483
+   ],
+   "coord": {
+    "source": "부모 장소(mandarin) 좌표",
+    "precision": "같은 건물·시장·어항 안 — 단독 좌표 없음 · 지도에는 부모 하나만 그린다",
+    "parent_coord": true,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": true,
+   "icon": "hotpot",
+   "icon_fit": "nearest",
+   "cat": "food",
+   "address": "158 Dunhua N. Rd 3F(만다린 3층)",
+   "hours": "매일 12:00–14:30 / 18:00–22:00",
+   "closed": "없음(매일)",
+   "phone": "02-2715-6788",
+   "booking": "TO-BOOK · 1주 전",
+   "price": null,
+   "michelin": "1스타",
+   "season": [
+    "sz-solstice"
+   ],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "hours": "✔",
+    "phone": "✔",
+    "michelin_since_2018": "⚠",
+    "menu": "⏳"
+   },
+   "status_facts": {},
+   "facts": [
+    {
+     "id": "F28",
+     "status_raw": "✅ (「2018~」 별 연도는 미확인 ⚠)"
+    }
+   ],
+   "sources": [
+    "https://guide.michelin.com/en/taipei-region/taipei/restaurant/ya-ge"
+   ],
+   "note": "광둥. 「braised abalone with goose web」(미쉐린 소개). 「2018~」 별 연도는 미확인 ⚠.",
+   "used_in": {
+    "scenes": [
+     "s14"
+    ],
+    "meals": [
+     "m11"
+    ],
+    "maps": [],
+    "alts": [
+     "d4-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d4-rain": [
+     "야거"
+    ],
+    "alt": [
+     "야거"
+    ]
+   },
+   "gaps": [
+    "price"
+   ]
+  },
+  {
+   "key": "mo_bar",
+   "name": "M.O. Bar",
+   "zh": null,
+   "role": "v5",
+   "parent": "mandarin",
+   "kind": "bar",
+   "area": "쑹산·둔화북로",
+   "ll": [
+    25.0558,
+    121.5483
+   ],
+   "coord": {
+    "source": "부모 장소(mandarin) 좌표",
+    "precision": "같은 건물·시장·어항 안 — 단독 좌표 없음 · 지도에는 부모 하나만 그린다",
+    "parent_coord": true,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": true,
+   "icon": "hotpot",
+   "icon_fit": "nearest",
+   "cat": "food",
+   "address": "만다린 1층(v5)",
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": "WALK-IN",
+   "price": null,
+   "michelin": null,
+   "season": [
+    "sz-solstice"
+   ],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "hours": "⏳",
+    "age_18_plus": "✔"
+   },
+   "status_facts": {},
+   "facts": [
+    {
+     "id": "F37",
+     "status_raw": "⚠ 이름·시간 2차에서 재조회"
+    }
+   ],
+   "sources": [
+    "https://www.mandarinoriental.com/en/taipei/songshan/dine"
+   ],
+   "note": "18세 미만 불가 ✔(plan S14). 위스키 브랜드는 바 리스트 ⏳. 영업시간 미조회(F37).",
+   "used_in": {
+    "scenes": [
+     "s14p"
+    ],
+    "meals": [
+     "m12"
+    ],
+    "maps": [],
+    "alts": []
+   },
+   "alts_matched": {},
+   "gaps": [
+    "hours",
+    "closed",
+    "phone",
+    "price"
+   ]
+  },
+  {
+   "key": "bencotto",
+   "name": "Bencotto(만다린 이탈리아)",
+   "zh": null,
+   "role": "backup",
+   "parent": "mandarin",
+   "kind": "hotel_restaurant",
+   "area": "쑹산·둔화북로",
+   "ll": [
+    25.0558,
+    121.5483
+   ],
+   "coord": {
+    "source": "부모 장소(mandarin) 좌표",
+    "precision": "같은 건물·시장·어항 안 — 단독 좌표 없음 · 지도에는 부모 하나만 그린다",
+    "parent_coord": true,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": true,
+   "icon": "hotpot",
+   "icon_fit": "nearest",
+   "cat": "food",
+   "address": null,
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "hours": "⏳"
+   },
+   "status_facts": {},
+   "facts": [
+    {
+     "id": "F37",
+     "status_raw": "⚠ 이름·시간 2차에서 재조회"
+    }
+   ],
+   "sources": [
+    "https://www.mandarinoriental.com/en/taipei/songshan/dine"
+   ],
+   "note": "M11 백업 · D4 「실망」 차선책. 이름·시간 2차 재조회 대상(F37).",
+   "used_in": {
+    "scenes": [],
+    "meals": [],
+    "maps": [],
+    "alts": [
+     "d4-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d4-rain": [
+     "Bencotto"
+    ],
+    "alt": [
+     "Bencotto"
+    ]
+   },
+   "gaps": [
+    "address",
+    "hours",
+    "closed",
+    "phone",
+    "booking",
+    "price"
+   ]
+  },
+  {
+   "key": "villa32",
+   "name": "Villa 32",
+   "zh": "三二行館",
+   "role": "v5",
+   "parent": null,
+   "kind": "onsen_hotel",
+   "area": "베이터우",
+   "ll": [
+    25.1379,
+    121.5109
+   ],
+   "coord": {
+    "source": "Relais & Châteaux",
+    "precision": "공식 숙소 페이지 좌표",
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "villa_stay",
+   "icon_fit": "map",
+   "cat": "stay",
+   "address": "北投區中山路32號(No. 32 Zhongshan Rd, Beitou)",
+   "hours": "체크인 15:00 · 체크아웃 12:00(제3자 표기)",
+   "closed": null,
+   "phone": null,
+   "booking": "숙소 예약 즉시(객실 5개)",
+   "price": "1박 약 US$749부터 ≈(제3자 비교 사이트, 날짜 미표기)",
+   "michelin": null,
+   "season": [
+    "sz-onsen",
+    "sz-moon"
+   ],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "rooms_5_onsen_16plus": "✅",
+    "checkin_out": "⚠ 숙소 확인(11:30 체크아웃은 범위 안)",
+    "price": "⏳",
+    "early_checkin": "⏳"
+   },
+   "status_facts": {
+    "rooms_5_onsen_16plus": "F19",
+    "checkin_out": "F21"
+   },
+   "facts": [
+    {
+     "id": "F19",
+     "status_raw": "✅"
+    },
+    {
+     "id": "F21",
+     "status_raw": "⚠ 숙소 확인(11:30 체크아웃은 범위 안)"
+    }
+   ],
+   "sources": [
+    "https://guide.michelin.com/mo/en/hotels-stays/taipei/villa-32-279",
+    "https://www.relaischateaux.com/us/details/villa-32/",
+    "https://www.tw.kayak.com/%E5%8F%B0%E5%8C%97-%E9%A3%AF%E5%BA%97-%E4%B8%89%E4%BA%8C%E8%A1%8C%E9%A4%A8-%E9%99%9016%E6%AD%B2%E4%BB%A5%E4%B8%8A%E8%B2%B4%E8%B3%93%E5%85%A5%E4%BD%8F-.190287.ksp"
+   ],
+   "note": "객실 5개 · 객실마다 온천탕 · 16세 이상 ✔. Relais & Châteaux · 미쉐린 호텔 등재. 만실이면 그랜드뷰(grandview).",
+   "used_in": {
+    "scenes": [
+     "s10",
+     "s11"
+    ],
+    "meals": [
+     "m9"
+    ],
+    "maps": [
+     "map_d3",
+     "map_d4"
+    ],
+    "alts": [
+     "d3-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d3-rain": [
+     "Villa 32"
+    ],
+    "alt": [
+     "Villa 32"
+    ]
+   },
+   "gaps": [
+    "closed",
+    "phone"
+   ]
+  },
+  {
+   "key": "villa32_restaurant",
+   "name": "The Restaurant(Villa 32)",
+   "zh": null,
+   "role": "v5",
+   "parent": "villa32",
+   "kind": "hotel_restaurant",
+   "area": "베이터우",
+   "ll": [
+    25.1379,
+    121.5109
+   ],
+   "coord": {
+    "source": "부모 장소(villa32) 좌표",
+    "precision": "같은 건물·시장·어항 안 — 단독 좌표 없음 · 지도에는 부모 하나만 그린다",
+    "parent_coord": true,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": true,
+   "icon": "hotpot",
+   "icon_fit": "nearest",
+   "cat": "food",
+   "address": null,
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": "TO-BOOK(숙소 예약과 함께) · 투숙객",
+   "price": null,
+   "michelin": null,
+   "season": [
+    "sz-onsen"
+   ],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "name": "⏳",
+    "menu": "⏳"
+   },
+   "status_facts": {},
+   "facts": [
+    {
+     "id": "F20",
+     "status_raw": "✅(이름은 숙소 예약 때 재확인)"
+    }
+   ],
+   "sources": [
+    "https://www.relaischateaux.com/restaurant/the-restaurant-villa-32"
+   ],
+   "note": "이탈리아 파인다이닝·와인 셀러 ✔. 숭어알(보타르가) 파스타는 「요청해 볼 것」 — 확정 메뉴 아님(food.md).",
+   "used_in": {
+    "scenes": [
+     "s10"
+    ],
+    "meals": [
+     "m8"
+    ],
+    "maps": [],
+    "alts": []
+   },
+   "alts_matched": {},
+   "gaps": [
+    "address",
+    "hours",
+    "closed",
+    "phone",
+    "price"
+   ]
+  },
+  {
+   "key": "grandview",
+   "name": "베이터우 그랜드뷰 리조트",
+   "zh": "大地酒店",
+   "role": "backup",
+   "parent": null,
+   "kind": "onsen_hotel",
+   "area": "베이터우",
+   "ll": null,
+   "coord": {
+    "source": null,
+    "precision": null,
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "villa_stay",
+   "icon_fit": "kind",
+   "cat": "stay",
+   "address": "No. 30 Youya Rd, Beitou",
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": "온천실 최소 한 달 전 예약 · 24시간 안 취소 전액",
+   "price": "1박 약 US$552부터 ≈",
+   "michelin": null,
+   "season": [
+    "sz-onsen"
+   ],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "coord": "⏳",
+    "price": "⏳"
+   },
+   "status_facts": {},
+   "facts": [],
+   "sources": [
+    "https://www.timeout.com/taipei/hotels/beitou-grand-view-resort",
+    "https://gvrb.com.tw"
+   ],
+   "note": "Villa 32 만실 때 대안(r_logistics §2). 객실 66개 · 개인 온천실 16개 · 백황천 정원.",
+   "used_in": {
+    "scenes": [],
+    "meals": [],
+    "maps": [],
+    "alts": []
+   },
+   "alts_matched": {},
+   "gaps": [
+    "ll",
+    "hours",
+    "closed",
+    "phone"
+   ]
+  },
+  {
+   "key": "regent",
+   "name": "리젠트 타이베이",
+   "zh": "晶華酒店",
+   "role": "candidate",
+   "parent": null,
+   "kind": "hotel",
+   "area": "다다오청·중산",
+   "ll": null,
+   "coord": {
+    "source": null,
+    "precision": null,
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "hotel",
+   "icon_fit": "kind",
+   "cat": "stay",
+   "address": "3, Lane 39, Sec. 2, Zhongshan N. Rd",
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "coord": "⏳",
+    "price": "⏳"
+   },
+   "status_facts": {},
+   "facts": [],
+   "sources": [
+    "https://www.tripadvisor.com/Hotel_Review-d301429",
+    "https://www.oyster.com/taipei/hotels/roundups/best-luxury-hotels-in-taipei-taiwan/"
+   ],
+   "note": "도심 대안 숙소(r_logistics §2 ②). MRT 중산역 도보. 다다오청·중산 골목 산책 중심 일정일 때.",
+   "used_in": {
+    "scenes": [],
+    "meals": [],
+    "maps": [],
+    "alts": []
+   },
+   "alts_matched": {},
+   "gaps": [
+    "ll",
+    "hours",
+    "closed",
+    "phone",
+    "booking",
+    "price"
+   ]
+  },
+  {
+   "key": "dadaocheng_wharf",
+   "name": "다다오청 부두",
+   "zh": "大稻埕碼頭",
+   "role": "v5",
+   "parent": null,
+   "kind": "riverside_wharf",
+   "area": "다다오청·중산",
+   "ll": [
+    25.0567,
+    121.5083
+   ],
+   "coord": {
+    "source": "주소 기준 ≈",
+    "precision": "주소 기준 ≈ (지도 앱으로 확인 전)",
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "wharf",
+   "icon_fit": "map",
+   "cat": "sun",
+   "address": null,
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [
+    "sz-shortday"
+   ],
+   "sunset": {
+    "bearing_deg": 244,
+    "bearing_status": "✔ F07",
+    "v5_date": "2026-12-18",
+    "sunset": "17:07",
+    "sunset_src": "timeanddate(facts §1 조회 A)",
+    "arrive": "17:00",
+    "arrive_lead_min": 7,
+    "direction_open": "✔",
+    "note": "시민박명 끝 17:33(F06 ✔) — 해 진 뒤 26분을 장면으로. 관음산 쪽으로 짐.",
+    "sunset_all_days": {
+     "2026-12-18": "17:07",
+     "2026-12-19": "17:08",
+     "2026-12-20": "17:08",
+     "2026-12-21": "17:09",
+     "2026-12-22": "17:09"
+    }
+   },
+   "status": {
+    "exists": "✔",
+    "sunset_direction": "✔"
+   },
+   "status_facts": {},
+   "facts": [
+    {
+     "id": "F06",
+     "status_raw": "✅"
+    },
+    {
+     "id": "F46",
+     "status_raw": "✅"
+    }
+   ],
+   "sources": [
+    "https://smiletaiwan.cw.com.tw/article/9309",
+    "https://www.gvm.com.tw/article/101139"
+   ],
+   "note": "시내 일몰 명소, 강 건너 관음산 쪽으로 해가 진다 ✔. 비 오면 디화제 처마길로.",
+   "used_in": {
+    "scenes": [
+     "s2"
+    ],
+    "meals": [],
+    "maps": [
+     "map_d1"
+    ],
+    "alts": [
+     "d1-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d1-rain": [
+     "다다오청 부두",
+     "부두"
+    ],
+    "alt": [
+     "부두"
+    ]
+   },
+   "gaps": []
+  },
+  {
+   "key": "mingfu",
+   "name": "명푸",
+   "zh": "明福台菜海產",
+   "role": "v5",
+   "parent": null,
+   "kind": "restaurant",
+   "area": "다다오청·중산",
+   "ll": [
+    25.0603,
+    121.5236
+   ],
+   "coord": {
+    "source": "주소 기준 ≈",
+    "precision": "주소 기준 ≈ (지도 앱으로 확인 전)",
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "alley",
+   "icon_fit": "map",
+   "cat": "food",
+   "address": "中山北路二段137巷18-1號",
+   "hours": "12:00–14:00 / 18:00–21:00",
+   "closed": "목요일",
+   "phone": "02-2562-9287",
+   "booking": "TO-BOOK · 전화만 · 약 2주 전 권장",
+   "price": null,
+   "michelin": "1스타",
+   "season": [
+    "sz-roe"
+   ],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "hours": "✔",
+    "closed": "✔",
+    "phone": "✔",
+    "six_tables": "⚠",
+    "price": "⏳"
+   },
+   "status_facts": {},
+   "facts": [
+    {
+     "id": "F26",
+     "status_raw": "✅(휴무 추가) · 「6테이블」은 블로그 ⚠"
+    }
+   ],
+   "sources": [
+    "https://guide.michelin.com/tw/zh_TW/taipei-region/taipei/restaurant/ming-fu"
+   ],
+   "note": "대만 가정식 해산물. 숭어 부위 烏魚腱·魚膘(미쉐린 소개). 烏魚子炒飯은 백업 산하이러우 메뉴(food.md) — 명푸 메뉴로 확인 안 됨. 「6테이블 안팎」은 블로그 ⚠.",
+   "used_in": {
+    "scenes": [
+     "s3"
+    ],
+    "meals": [
+     "m2"
+    ],
+    "maps": [
+     "map_d1"
+    ],
+    "alts": [
+     "d1-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d1-rain": [
+     "명푸"
+    ],
+    "alt": [
+     "명푸"
+    ]
+   },
+   "gaps": [
+    "price"
+   ]
+  },
+  {
+   "key": "shanhailou",
+   "name": "산하이러우",
+   "zh": "山海樓",
+   "role": "backup",
+   "parent": null,
+   "kind": "restaurant",
+   "area": null,
+   "ll": null,
+   "coord": {
+    "source": null,
+    "precision": null,
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "hotpot",
+   "icon_fit": "nearest",
+   "cat": "food",
+   "address": null,
+   "hours": "점심 12:00–14:30 / 저녁 18:00–21:30",
+   "closed": "없음(매일)",
+   "phone": null,
+   "booking": "TO-BOOK",
+   "price": null,
+   "michelin": "1스타",
+   "season": [],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "hours": "✔",
+    "green_star": "⚠",
+    "coord": "⏳",
+    "address": "⏳"
+   },
+   "status_facts": {},
+   "facts": [
+    {
+     "id": "F27",
+     "status_raw": "**고침**(시간) · 그린스타 ⚠"
+    }
+   ],
+   "sources": [
+    "https://guide.michelin.com/tw/en/taipei-region/taipei/restaurant/mountain-and-sea-house",
+    "https://www.bella.tw/articles/travel&foodies/29829"
+   ],
+   "note": "M2 백업 · D2 비 판 점심 · D1/D2 「실망」 차선책. 1930년대 저택. 烏魚子炒飯 ✔(bella). 그린스타 표시 확인 안 됨 ⚠.",
+   "used_in": {
+    "scenes": [],
+    "meals": [],
+    "maps": [],
+    "alts": [
+     "d1-rain",
+     "d2-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d1-rain": [
+     "산하이러우"
+    ],
+    "d2-rain": [
+     "산하이러우"
+    ],
+    "alt": [
+     "산하이러우"
+    ]
+   },
+   "gaps": [
+    "ll",
+    "address",
+    "phone",
+    "price"
+   ]
+  },
+  {
+   "key": "yongle_market",
+   "name": "융러시장",
+   "zh": "永樂市場",
+   "role": "v5",
+   "parent": null,
+   "kind": "market",
+   "area": "다다오청·중산",
+   "ll": [
+    25.0553,
+    121.51
+   ],
+   "coord": {
+    "source": "주소 기준 ≈",
+    "precision": "주소 기준 ≈ (지도 앱으로 확인 전)",
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "market",
+   "icon_fit": "map",
+   "cat": "food",
+   "address": null,
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [],
+   "sunset": null,
+   "status": {
+    "exists": "✔"
+   },
+   "status_facts": {},
+   "facts": [],
+   "sources": [
+    "https://www.wikitree.co.kr/articles/1176317"
+   ],
+   "note": "📺 EBS1 세계테마기행 「가을엔 타이완, 맛있는 발견」 4부(2026-11-26) 장소 재료 ✔(facts §7). 100년 넘은 원단 시장, 1층 먹거리. 비 오는 날 D2 대체지.",
+   "used_in": {
+    "scenes": [
+     "s4"
+    ],
+    "meals": [],
+    "maps": [
+     "map_d2"
+    ],
+    "alts": [
+     "d2-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d2-rain": [
+     "융러시장"
+    ],
+    "alt": [
+     "융러시장"
+    ]
+   },
+   "gaps": [
+    "hours",
+    "closed"
+   ]
+  },
+  {
+   "key": "minle",
+   "name": "민러 청새치 쌀국수",
+   "zh": "民樂旗魚米粉",
+   "role": "v5",
+   "parent": "yongle_market",
+   "kind": "market_stall",
+   "area": "다다오청·중산",
+   "ll": [
+    25.0553,
+    121.51
+   ],
+   "coord": {
+    "source": "부모 장소(yongle_market) 좌표",
+    "precision": "같은 건물·시장·어항 안 — 단독 좌표 없음 · 지도에는 부모 하나만 그린다",
+    "parent_coord": true,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": true,
+   "icon": "ramen",
+   "icon_fit": "nearest",
+   "cat": "food",
+   "address": "民樂街3號",
+   "hours": "아침부터 정오 무렵 · 품절 시 마감(리뷰 기준, 공식 시간 없음)",
+   "closed": null,
+   "phone": null,
+   "booking": "WALK-IN",
+   "price": null,
+   "michelin": null,
+   "season": [],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "hours": "⚠",
+    "closed": "⏳"
+   },
+   "status_facts": {},
+   "facts": [
+    {
+     "id": "F29",
+     "status_raw": "⚠ 현장·전화 확인(유지)"
+    }
+   ],
+   "sources": [
+    "https://au.trip.com/restaurant/china/new%20taipei%20city/detail/rest-30664167",
+    "https://www.cw.com.tw/article/5132007",
+    "https://travel.yam.com/article/131221"
+   ],
+   "note": "서서 먹는 맑은 생선 국물 아침. 좌표는 융러시장 좌표를 씀(가게 단독 좌표 없음).",
+   "used_in": {
+    "scenes": [
+     "s4"
+    ],
+    "meals": [
+     "m3"
+    ],
+    "maps": [],
+    "alts": [
+     "d1-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d1-rain": [
+     "청새치 국수"
+    ],
+    "alt": [
+     "맑은 국수",
+     "청새치 국수"
+    ]
+   },
+   "gaps": [
+    "closed",
+    "phone",
+    "price"
+   ]
+  },
+  {
+   "key": "dihua_arcade",
+   "name": "디화제 처마길",
+   "zh": "迪化街 亭仔腳",
+   "role": "v5",
+   "parent": null,
+   "kind": "street_arcade",
+   "area": "다다오청·중산",
+   "ll": [
+    25.062,
+    121.51
+   ],
+   "coord": {
+    "source": "주소 기준 ≈",
+    "precision": "주소 기준 ≈ (지도 앱으로 확인 전)",
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "arcade",
+   "icon_fit": "map",
+   "cat": "nature",
+   "address": null,
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [
+    "sz-monsoon",
+    "sz-roe"
+   ],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "roe_import": "⏳"
+   },
+   "status_facts": {},
+   "facts": [],
+   "sources": [],
+   "note": "D5 OPTION(10:30) · D1·D2 비 판 대체지(처마 밑 등불). 숭어알 가게는 구경만 — 귀국 반입 가능 여부 ⏳(F55).",
+   "used_in": {
+    "scenes": [],
+    "meals": [],
+    "maps": [
+     "map_d5"
+    ],
+    "alts": [
+     "d1-rain",
+     "d2-rain",
+     "d5-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d1-rain": [
+     "디화제"
+    ],
+    "d2-rain": [
+     "디화제"
+    ],
+    "d5-rain": [
+     "디화제"
+    ],
+    "alt": [
+     "디화제"
+    ]
+   },
+   "gaps": []
+  },
+  {
+   "key": "shijia",
+   "name": "스자 셴러우 탕위안",
+   "zh": "施家鮮肉湯圓",
+   "role": "v5",
+   "parent": null,
+   "kind": "restaurant",
+   "area": "다다오청·중산",
+   "ll": [
+    25.065,
+    121.5118
+   ],
+   "coord": {
+    "source": "주소 기준 ≈",
+    "precision": "주소 기준 ≈ (지도 앱으로 확인 전)",
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "tangyuan",
+   "icon_fit": "map",
+   "cat": "food",
+   "address": "大同區 延平北路三段58號",
+   "hours": "매일 11:30–15:00 / 17:00–22:30",
+   "closed": "없음(매일)",
+   "phone": null,
+   "booking": "WALK-IN",
+   "price": null,
+   "michelin": "미쉐린 목록",
+   "season": [
+    "sz-solstice"
+   ],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "hours": "✔",
+    "phone": "⏳"
+   },
+   "status_facts": {},
+   "facts": [
+    {
+     "id": "F36",
+     "status_raw": "✅"
+    }
+   ],
+   "sources": [
+    "https://guide.michelin.com/tw/zh_TW/taipei-region/taipei/restaurant/shih-chia-big-rice-ball",
+    "https://www.bella.tw/articles/travel&foodies/37592",
+    "https://supertaste.tvbs.com.tw/review/327161"
+   ],
+   "note": "동지 첫 그릇 鮮肉湯圓(짠 탕위안). 옌산 폐업 대체. 줄이 길면 개점 15분 전 도착(v5 차선책).",
+   "used_in": {
+    "scenes": [
+     "s15"
+    ],
+    "meals": [
+     "m13"
+    ],
+    "maps": [
+     "map_d5"
+    ],
+    "alts": [
+     "d5-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d5-rain": [
+     "施家"
+    ],
+    "alt": [
+     "施家"
+    ]
+   },
+   "gaps": [
+    "phone",
+    "price"
+   ]
+  },
+  {
+   "key": "yanshan",
+   "name": "옌산 짠 탕위안(폐업)",
+   "zh": "燕山湯圓",
+   "role": "excluded",
+   "parent": null,
+   "kind": "restaurant",
+   "area": "다다오청·중산",
+   "ll": null,
+   "coord": {
+    "source": null,
+    "precision": null,
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "tangyuan",
+   "icon_fit": "kind",
+   "cat": "food",
+   "address": null,
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [],
+   "sunset": null,
+   "status": {
+    "exists": "폐업 발표(2026-07)"
+   },
+   "status_facts": {},
+   "facts": [
+    {
+     "id": "F35",
+     "status_raw": "**고침** — 사용 불가"
+    }
+   ],
+   "sources": [
+    "https://udn.com/news/story/7270/9600152",
+    "https://udn.com/news/story/7270/9660630"
+   ],
+   "note": "쓰지 말 것 — 2026-07 폐업 발표, 재개 보도 없음. 빌더가 「짠 탕위안 명소」로 다시 고르지 않게 남겨 둠.",
+   "used_in": {
+    "scenes": [],
+    "meals": [],
+    "maps": [],
+    "alts": []
+   },
+   "alts_matched": {},
+   "gaps": []
+  },
+  {
+   "key": "acai",
+   "name": "아차이 채소 양고기 냄비",
+   "zh": "阿財蔬菜羊肉爐",
+   "role": "v5",
+   "parent": null,
+   "kind": "restaurant",
+   "area": "다다오청·중산",
+   "ll": [
+    25.0488,
+    121.5283
+   ],
+   "coord": {
+    "source": "주소 기준 ≈",
+    "precision": "주소 기준 ≈ (지도 앱으로 확인 전)",
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "hotpot",
+   "icon_fit": "map",
+   "cat": "food",
+   "address": "長安東路一段58號(번지 확인 필요)",
+   "hours": "17:00–24:00(plan 값 · 재조회로 못 찾음)",
+   "closed": null,
+   "phone": null,
+   "booking": "TO-BOOK · 예약 권장 ✔",
+   "price": "2인 1냄비 NT$1,000(보도 기준)",
+   "michelin": null,
+   "season": [
+    "sz-pot"
+   ],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "menu_winter": "✔",
+    "address": "⚠",
+    "hours": "⚠",
+    "price": "⚠"
+   },
+   "status_facts": {},
+   "facts": [
+    {
+     "id": "F30",
+     "status_raw": "✅ 메뉴 · ⚠ 시간·번지"
+    },
+    {
+     "id": "F51",
+     "status_raw": "✅"
+    }
+   ],
+   "sources": [
+    "https://supertaste.tvbs.com.tw/amp/kids/357614",
+    "https://supertaste.tvbs.com.tw/food/357614",
+    "https://today.line.me/tw/v2/article/vp1mYK"
+   ],
+   "note": "겨울 한정 菜心羊(채소 국물 · 여름 竹筍羊). 좌표는 번지 기준 ≈ 이라 번지가 틀리면 같이 틀림.",
+   "used_in": {
+    "scenes": [
+     "s7"
+    ],
+    "meals": [
+     "m5"
+    ],
+    "maps": [
+     "map_d2"
+    ],
+    "alts": [
+     "d2-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d2-rain": [
+     "아차이"
+    ],
+    "alt": [
+     "아차이"
+    ]
+   },
+   "gaps": [
+    "closed",
+    "phone"
+   ]
+  },
+  {
+   "key": "laoshihao",
+   "name": "라오스하오 양고기 냄비",
+   "zh": "老師好羊肉爐",
+   "role": "backup",
+   "parent": null,
+   "kind": "restaurant",
+   "area": null,
+   "ll": null,
+   "coord": {
+    "source": null,
+    "precision": null,
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "hotpot",
+   "icon_fit": "kind",
+   "cat": "food",
+   "address": null,
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [
+    "sz-pot"
+   ],
+   "sunset": null,
+   "status": {
+    "exists": "⏳",
+    "coord": "⏳",
+    "hours": "⏳"
+   },
+   "status_facts": {},
+   "facts": [],
+   "sources": [],
+   "note": "M5 백업(藥膳 清燉 ⏳). 주소·시간 미조회.",
+   "used_in": {
+    "scenes": [],
+    "meals": [],
+    "maps": [],
+    "alts": []
+   },
+   "alts_matched": {},
+   "gaps": [
+    "ll",
+    "address",
+    "hours",
+    "closed",
+    "phone",
+    "booking",
+    "price"
+   ]
+  },
+  {
+   "key": "qingtiangang",
+   "name": "칭톈강 초원",
+   "zh": "擎天崗",
+   "role": "v5",
+   "parent": null,
+   "kind": "grassland",
+   "area": "양밍산",
+   "ll": [
+    25.1664,
+    121.5743
+   ],
+   "coord": {
+    "source": "위키백과",
+    "precision": "위키백과 좌표",
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "grass",
+   "icon_fit": "map",
+   "cat": "nature",
+   "address": null,
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [
+    "sz-grass"
+   ],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "grass_left": "⚠"
+   },
+   "status_facts": {},
+   "facts": [
+    {
+     "id": "F49",
+     "status_raw": "✅ (12/19엔 남은 억새가 적을 수 있음 — 사진 기대치 낮출 것)"
+    }
+   ],
+   "sources": [
+    "https://vivianexplore.tw/yangmingshan-miscanthus/",
+    "https://smiletaiwan.cw.com.tw/article/8651"
+   ],
+   "note": "끝물 은빛 억새(절정 11월, 12월은 흩날리며 지는 끝물 — 「절정」 금지). 버스 小15 劍潭역→칭톈강(r_season). 주말 오전이 덜 붐빔 ○.",
+   "used_in": {
+    "scenes": [
+     "s5"
+    ],
+    "meals": [],
+    "maps": [
+     "map_d2"
+    ],
+    "alts": [
+     "d2-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d2-rain": [
+     "칭톈강"
+    ],
+    "alt": [
+     "칭톈강"
+    ]
+   },
+   "gaps": []
+  },
+  {
+   "key": "songzhuyuan",
+   "name": "쑹주위안",
+   "zh": "松竹園",
+   "role": "v5",
+   "parent": null,
+   "kind": "restaurant",
+   "area": "양밍산",
+   "ll": [
+    25.14,
+    121.558
+   ],
+   "coord": {
+    "source": "주소 기준 ≈",
+    "precision": "주소 기준 ≈ (永公路546號 · 菁山里 일대)",
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "farm",
+   "icon_fit": "map",
+   "cat": "food",
+   "address": "士林區永公路546號",
+   "hours": "평일 ≈11:30–20:30 / 주말 ≈11:00–21:00(블로그)",
+   "closed": null,
+   "phone": "02-2861-6261",
+   "booking": "TO-BOOK",
+   "price": null,
+   "michelin": "빕구르망(필비던)",
+   "season": [
+    "sz-grass"
+   ],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "michelin": "✔",
+    "address": "✔",
+    "hours": "⚠"
+   },
+   "status_facts": {},
+   "facts": [
+    {
+     "id": "F31",
+     "status_raw": "✅ 필비던 · ⚠ 시간"
+    }
+   ],
+   "sources": [
+    "https://guide.michelin.com/tw/en/taipei-region/taipei/restaurant/sung-chu-yuan",
+    "https://www.dcard.tw/@tourruby0530/post/259275942"
+   ],
+   "note": "土雞城 · 白切土雞. 위치는 竹子湖路가 아니라 永公路(菁山里 일대 ≈).",
+   "used_in": {
+    "scenes": [
+     "s5p"
+    ],
+    "meals": [
+     "m4"
+    ],
+    "maps": [
+     "map_d2"
+    ],
+    "alts": [
+     "d2-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d2-rain": [
+     "쑹주위안"
+    ],
+    "alt": [
+     "쑹주위안"
+    ]
+   },
+   "gaps": [
+    "closed",
+    "price"
+   ]
+  },
+  {
+   "key": "qingcaiyuan",
+   "name": "칭차이위안",
+   "zh": "青菜園",
+   "role": "backup",
+   "parent": null,
+   "kind": "restaurant",
+   "area": "양밍산",
+   "ll": null,
+   "coord": {
+    "source": null,
+    "precision": null,
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "hotpot",
+   "icon_fit": "nearest",
+   "cat": "food",
+   "address": null,
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [],
+   "sunset": null,
+   "status": {
+    "exists": "⏳",
+    "coord": "⏳",
+    "hours": "⏳"
+   },
+   "status_facts": {},
+   "facts": [],
+   "sources": [
+    "https://supertaste.tvbs.com.tw/food/341779"
+   ],
+   "note": "M4 백업 · 주말 개점 직후 만석 ⏳. 죽자호 식당.",
+   "used_in": {
+    "scenes": [],
+    "meals": [],
+    "maps": [],
+    "alts": [
+     "d2-rain"
+    ]
+   },
+   "alts_matched": {
+    "d2-rain": [
+     "칭차이위안"
+    ]
+   },
+   "gaps": [
+    "ll",
+    "address",
+    "hours",
+    "closed",
+    "phone",
+    "booking",
+    "price"
+   ]
+  },
+  {
+   "key": "datunshan",
+   "name": "다툰산 주봉 전망대",
+   "zh": "大屯山",
+   "role": "v5",
+   "parent": null,
+   "kind": "viewpoint",
+   "area": "양밍산",
+   "ll": [
+    25.1761,
+    121.5214
+   ],
+   "coord": {
+    "source": "위키백과",
+    "precision": "위키백과 좌표",
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "peak",
+   "icon_fit": "map",
+   "cat": "sun",
+   "address": null,
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [
+    "sz-grass",
+    "sz-shortday"
+   ],
+   "sunset": {
+    "bearing_deg": 244,
+    "bearing_status": "✔ F07",
+    "v5_date": "2026-12-19",
+    "sunset": "17:08",
+    "sunset_src": "timeanddate(facts §1 조회 A)",
+    "arrive": "15:55",
+    "arrive_lead_min": 73,
+    "direction_open": "⚠",
+    "note": "억새 역광. 해 진 뒤 하산길 어두움 — 대절 차.",
+    "sunset_all_days": {
+     "2026-12-18": "17:07",
+     "2026-12-19": "17:08",
+     "2026-12-20": "17:08",
+     "2026-12-21": "17:09",
+     "2026-12-22": "17:09"
+    }
+   },
+   "status": {
+    "exists": "✔",
+    "trail": "✔",
+    "parking": "고침(✔ → ⚠)",
+    "sunset_direction": "⚠"
+   },
+   "status_facts": {
+    "parking": "F44"
+   },
+   "facts": [
+    {
+     "id": "F02",
+     "status_raw": "✅ (plan 17:07 → 17:08이 두 출처 일치, 5분 안이라 수정 안 함 · 참고)"
+    },
+    {
+     "id": "F43",
+     "status_raw": "✅"
+    },
+    {
+     "id": "F44",
+     "status_raw": "**고침**(✔ → ⚠)"
+    }
+   ],
+   "sources": [
+    "https://vocus.cc/article/6839d739fd8978000114a047",
+    "https://uptogo.com.tw/?p=656934",
+    "https://www.taiwannews.com.tw/zh/news/3668007"
+   ],
+   "note": "주봉 꼭대기 비개방, 항공 관제 시설 앞 전망대까지. 鞍部 등산로 편도 0.9km · 왕복 약 1.5시간 ✔. 정상 주차·차도 근거 못 찾음 ⚠ → 기사가 내려 주고 아래서 대기.",
+   "used_in": {
+    "scenes": [
+     "s6"
+    ],
+    "meals": [],
+    "maps": [
+     "map_d2"
+    ],
+    "alts": [
+     "d2-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d2-rain": [
+     "다툰산"
+    ],
+    "alt": [
+     "다툰산"
+    ]
+   },
+   "gaps": []
+  },
+  {
+   "key": "guihou_harbor",
+   "name": "구이허우 어항",
+   "zh": "龜吼漁港",
+   "role": "v5",
+   "parent": null,
+   "kind": "fishing_harbor",
+   "area": "북해안(완리)",
+   "ll": [
+    25.1947,
+    121.6873
+   ],
+   "coord": {
+    "source": "주소 기준 ≈",
+    "precision": "주소 기준 ≈ (지도 앱으로 확인 전)",
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "crab",
+   "icon_fit": "map",
+   "cat": "food",
+   "address": null,
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [
+    "sz-crab",
+    "sz-monsoon"
+   ],
+   "sunset": null,
+   "status": {
+    "exists": "✔"
+   },
+   "status_facts": {},
+   "facts": [
+    {
+     "id": "F33",
+     "status_raw": "✅"
+    },
+    {
+     "id": "F48",
+     "status_raw": "✅ (「끝물」 표기 적절)"
+    }
+   ],
+   "sources": [
+    "https://supertaste.tvbs.com.tw/food/355183",
+    "https://news.tvbs.com.tw/travel/2901952",
+    "https://www.nownews.com/news/5951055",
+    "https://shopee.tw/blog/crab-season/"
+   ],
+   "note": "완리 게 끝물(9~12월). 일요일 붐빔 — 11:00 개점에 맞춰.",
+   "used_in": {
+    "scenes": [
+     "s8a"
+    ],
+    "meals": [],
+    "maps": [
+     "map_d3"
+    ],
+    "alts": [
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "alt": [
+     "구이허우 대기"
+    ]
+   },
+   "gaps": []
+  },
+  {
+   "key": "qiaoyan",
+   "name": "차오옌 어방",
+   "zh": "巧晏漁坊",
+   "role": "v5",
+   "parent": "guihou_harbor",
+   "kind": "restaurant",
+   "area": "북해안(완리)",
+   "ll": [
+    25.1947,
+    121.6873
+   ],
+   "coord": {
+    "source": "부모 장소(guihou_harbor) 좌표",
+    "precision": "같은 건물·시장·어항 안 — 단독 좌표 없음 · 지도에는 부모 하나만 그린다",
+    "parent_coord": true,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": true,
+   "icon": "crab",
+   "icon_fit": "kind",
+   "cat": "food",
+   "address": "漁澳路63號",
+   "hours": "11:00–20:20(블로그)",
+   "closed": null,
+   "phone": "02-2492-6060(게재일 오래됨)",
+   "booking": "WALK-IN",
+   "price": null,
+   "michelin": null,
+   "season": [
+    "sz-crab"
+   ],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "hours": "⚠",
+    "phone": "⚠"
+   },
+   "status_facts": {},
+   "facts": [
+    {
+     "id": "F32",
+     "status_raw": "⚠ 최신 시간 확인(유지)"
+    }
+   ],
+   "sources": [
+    "https://supertaste.tvbs.com.tw/food/319210"
+   ],
+   "note": "清蒸花蟹(화해 찜 — 등딱지 주황 꽃무늬). 좌표는 어항 좌표를 씀.",
+   "used_in": {
+    "scenes": [
+     "s8a"
+    ],
+    "meals": [
+     "m7"
+    ],
+    "maps": [],
+    "alts": [
+     "d3-rain"
+    ]
+   },
+   "alts_matched": {
+    "d3-rain": [
+     "차오옌"
+    ]
+   },
+   "gaps": [
+    "closed",
+    "price"
+   ]
+  },
+  {
+   "key": "guihou_fish_market",
+   "name": "구이허우 어부 시장 2층",
+   "zh": "龜吼漁夫市集",
+   "role": "backup",
+   "parent": "guihou_harbor",
+   "kind": "market",
+   "area": "북해안(완리)",
+   "ll": [
+    25.1947,
+    121.6873
+   ],
+   "coord": {
+    "source": "부모 장소(guihou_harbor) 좌표",
+    "precision": "같은 건물·시장·어항 안 — 단독 좌표 없음 · 지도에는 부모 하나만 그린다",
+    "parent_coord": true,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": true,
+   "icon": "market",
+   "icon_fit": "kind",
+   "cat": "food",
+   "address": null,
+   "hours": "시장 10:00–19:00(가게마다 다름)",
+   "closed": null,
+   "phone": null,
+   "booking": null,
+   "price": "화해 2마리 NT$800(사례 · TVBS)",
+   "michelin": null,
+   "season": [
+    "sz-crab"
+   ],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "hours": "✅",
+    "price": "⚠"
+   },
+   "status_facts": {
+    "hours": "F33"
+   },
+   "facts": [
+    {
+     "id": "F33",
+     "status_raw": "✅"
+    }
+   ],
+   "sources": [
+    "https://supertaste.tvbs.com.tw/food/355183",
+    "https://news.tvbs.com.tw/travel/2901952"
+   ],
+   "note": "M7 백업 · 2025-04 재개장 ✔. 중국어 이름 「龜吼漁夫市集」은 보도 표기 기준 ⏳.",
+   "used_in": {
+    "scenes": [],
+    "meals": [],
+    "maps": [],
+    "alts": [
+     "d3-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d3-rain": [
+     "어부 시장"
+    ],
+    "alt": [
+     "어부 시장"
+    ]
+   },
+   "gaps": [
+    "closed"
+   ]
+  },
+  {
+   "key": "fuji_harbor",
+   "name": "푸지 어항 방파제",
+   "zh": "富基漁港",
+   "role": "v5",
+   "parent": null,
+   "kind": "fishing_harbor",
+   "area": "북해안(스먼)",
+   "ll": [
+    25.2915,
+    121.5335
+   ],
+   "coord": {
+    "source": "위키백과",
+    "precision": "위키백과 좌표",
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "breakwater",
+   "icon_fit": "map",
+   "cat": "sun",
+   "address": null,
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [
+    "sz-shortday",
+    "sz-monsoon"
+   ],
+   "sunset": {
+    "bearing_deg": 244,
+    "bearing_status": "✔ F07",
+    "v5_date": "2026-12-20",
+    "sunset": "17:08",
+    "sunset_src": "timeanddate(facts §1 조회 A)",
+    "arrive": "15:55",
+    "arrive_lead_min": 73,
+    "direction_open": "⚠",
+    "note": "겨울 구름 많음 ○.",
+    "sunset_all_days": {
+     "2026-12-18": "17:07",
+     "2026-12-19": "17:08",
+     "2026-12-20": "17:08",
+     "2026-12-21": "17:09",
+     "2026-12-22": "17:09"
+    }
+   },
+   "status": {
+    "exists": "✔",
+    "sunset_direction": "⚠"
+   },
+   "status_facts": {},
+   "facts": [
+    {
+     "id": "F03",
+     "status_raw": "✅"
+    }
+   ],
+   "sources": [
+    "https://travel.yam.com/article/124358"
+   ],
+   "note": "석양 명소 ✔ · 겨울 구름 많음 ○ · 서남서 트임은 사진 검증 안 함 ⚠.",
+   "used_in": {
+    "scenes": [
+     "s9"
+    ],
+    "meals": [],
+    "maps": [
+     "map_d3"
+    ],
+    "alts": [
+     "d3-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d3-rain": [
+     "방파제"
+    ],
+    "alt": [
+     "방파제"
+    ]
+   },
+   "gaps": []
+  },
+  {
+   "key": "fuguijiao",
+   "name": "푸구이자오 등대 · 해안 바람길",
+   "zh": "富貴角燈塔 · 富貴角步道",
+   "role": "v5",
+   "parent": null,
+   "kind": "lighthouse_trail",
+   "area": "북해안(스먼)",
+   "ll": [
+    25.2985,
+    121.5367
+   ],
+   "coord": {
+    "source": "위키백과",
+    "precision": "위키백과 좌표",
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "lighthouse",
+   "icon_fit": "map",
+   "cat": "nature",
+   "address": null,
+   "hours": "평시 겨울 09:00–17:00",
+   "closed": "평시 월요일 · ⚠ 2026-01-15부터 등대 구역 공사 폐쇄(재개방 공고 못 찾음)",
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [
+    "sz-monsoon"
+   ],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "lighthouse_open": "고침(⚠ 표시) — 재개방 확인 필요",
+    "hours": "✔"
+   },
+   "status_facts": {
+    "lighthouse_open": "F42"
+   },
+   "facts": [
+    {
+     "id": "F42",
+     "status_raw": "**고침**(⚠ 표시) — 재개방 확인 필요"
+    }
+   ],
+   "sources": [
+    "https://www.ctee.com.tw/news/20260112700862-431401",
+    "https://www.taiwan.net.tw/m1.aspx?id=732&sNo=0001091"
+   ],
+   "note": "v5 S8b는 등대가 아니라 「해안 바람길(風稜石)」 — 등대는 멀리서. 재개방 확인 전엔 등대 안으로 넣지 말 것.",
+   "used_in": {
+    "scenes": [
+     "s8b"
+    ],
+    "meals": [],
+    "maps": [
+     "map_d3"
+    ],
+    "alts": [
+     "d3-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d3-rain": [
+     "바람길",
+     "등대 산책로"
+    ],
+    "alt": [
+     "바람길"
+    ]
+   },
+   "gaps": []
+  },
+  {
+   "key": "manlai",
+   "name": "만라이 온천 라멘",
+   "zh": "滿來溫泉拉麵",
+   "role": "v5",
+   "parent": null,
+   "kind": "restaurant",
+   "area": "베이터우",
+   "ll": [
+    25.1367,
+    121.5075
+   ],
+   "coord": {
+    "source": "주소 기준 ≈",
+    "precision": "주소 기준 ≈ (지도 앱으로 확인 전)",
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "ramen",
+   "icon_fit": "map",
+   "cat": "food",
+   "address": "北投區 溫泉路25號",
+   "hours": "월·수~금 11:30–14:00 / 17:30–19:30(주말 시간 미기재)",
+   "closed": "화요일",
+   "phone": "02-2894-5151",
+   "booking": "WALK-IN · 줄",
+   "price": null,
+   "michelin": null,
+   "season": [
+    "sz-onsen"
+   ],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "hours": "✔",
+    "closed": "✔",
+    "weekend_hours": "⏳"
+   },
+   "status_facts": {},
+   "facts": [
+    {
+     "id": "F34",
+     "status_raw": "✅(블로그 출처)"
+    }
+   ],
+   "sources": [
+    "https://gofunit.com/%E5%8C%97%E6%8A%95%E6%8B%89%E9%BA%B5-6%E9%96%93%E4%BA%BA%E6%B0%A3%E5%BF%85%E5%90%83%E6%8B%89%E9%BA%B5%EF%BC%8C%E9%AE%AE%E8%9D%A6%E7%86%AC%E6%88%90%E6%BF%83%E9%83%81%E6%B9%AF%E9%A0%AD%EF%BC%8C%E6%97%A5/"
+   ],
+   "note": "새우로 우린 진한 국물(블로그 출처 ✔). 40분 컷.",
+   "used_in": {
+    "scenes": [
+     "s11p"
+    ],
+    "meals": [
+     "m10"
+    ],
+    "maps": [
+     "map_d4"
+    ],
+    "alts": [
+     "d4-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d4-rain": [
+     "만라이",
+     "라멘"
+    ],
+    "alt": [
+     "라멘"
+    ]
+   },
+   "gaps": [
+    "price"
+   ]
+  },
+  {
+   "key": "hongmaocheng",
+   "name": "홍마오청",
+   "zh": "紅毛城",
+   "role": "v5",
+   "parent": null,
+   "kind": "historic_site",
+   "area": "단수이",
+   "ll": [
+    25.1753,
+    121.4332
+   ],
+   "coord": {
+    "source": "위키백과",
+    "precision": "위키백과 좌표",
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "fort",
+   "icon_fit": "map",
+   "cat": "nature",
+   "address": null,
+   "hours": "평일 09:30–17:00 · 주말 09:30–18:00",
+   "closed": "매월 첫 월요일(공휴일이면 화요일) — 2026-12는 12/7",
+   "phone": null,
+   "booking": null,
+   "price": "성인 NT$80(2016 기준표 · 같은 표로 滬尾礮臺·관저 입장)",
+   "michelin": null,
+   "season": [
+    "sz-shortday"
+   ],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "hours": "✔",
+    "closed": "✅(시간 추가)",
+    "price": "✅"
+   },
+   "status_facts": {
+    "closed": "F38",
+    "price": "F39"
+   },
+   "facts": [
+    {
+     "id": "F38",
+     "status_raw": "✅(시간 추가)"
+    },
+    {
+     "id": "F39",
+     "status_raw": "✅"
+    }
+   ],
+   "sources": [
+    "https://www.culture.ntpc.gov.tw/files/file_pool/1/0J091571433791409584/%E6%B7%A1%E6%B0%B4%E5%8F%A4%E8%B9%9F%E5%8D%9A%E7%89%A9%E9%A4%A8%E9%9B%BB%E5%AD%90%E5%A0%B1%E7%AC%AC%E4%B9%9D%E5%8D%81%E4%BA%94%E6%9C%9FV2.pdf"
+   ],
+   "note": "1620년대 스페인 요새 → 네덜란드 → 1868년부터 영국 영사관(v5). 실내 전시 있어 비 와도 그대로.",
+   "used_in": {
+    "scenes": [
+     "s12"
+    ],
+    "meals": [],
+    "maps": [
+     "map_d4"
+    ],
+    "alts": [
+     "d4-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d4-rain": [
+     "홍마오청"
+    ],
+    "alt": [
+     "홍마오청"
+    ]
+   },
+   "gaps": []
+  },
+  {
+   "key": "oxford_college",
+   "name": "진리대학 옥스퍼드 학당 언덕",
+   "zh": "牛津學堂",
+   "role": "v5",
+   "parent": null,
+   "kind": "historic_site",
+   "area": "단수이",
+   "ll": [
+    25.1757,
+    121.4353
+   ],
+   "coord": {
+    "source": "주소 기준 ≈",
+    "precision": "주소 기준 ≈ (지도 앱으로 확인 전)",
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "college",
+   "icon_fit": "map",
+   "cat": "nature",
+   "address": null,
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "hours": "⏳"
+   },
+   "status_facts": {},
+   "facts": [],
+   "sources": [],
+   "note": "홍마오청에서 걸어서 언덕길(앵클부츠). 개방 시간 미조회 ⏳.",
+   "used_in": {
+    "scenes": [
+     "s12p"
+    ],
+    "meals": [],
+    "maps": [
+     "map_d4"
+    ],
+    "alts": []
+   },
+   "alts_matched": {},
+   "gaps": [
+    "hours",
+    "closed"
+   ]
+  },
+  {
+   "key": "lovers_bridge",
+   "name": "위런마터우 정런차오",
+   "zh": "漁人碼頭 情人橋",
+   "role": "v5",
+   "parent": null,
+   "kind": "bridge_viewpoint",
+   "area": "단수이",
+   "ll": [
+    25.183,
+    121.4106
+   ],
+   "coord": {
+    "source": "위키백과",
+    "precision": "위키백과 좌표",
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "bridge",
+   "icon_fit": "map",
+   "cat": "sun",
+   "address": null,
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [
+    "sz-shortday",
+    "sz-solstice"
+   ],
+   "sunset": {
+    "bearing_deg": 244,
+    "bearing_status": "✔ F07",
+    "v5_date": "2026-12-21",
+    "sunset": "17:09",
+    "sunset_src": "timeanddate(facts §1 조회 A)",
+    "arrive": "15:55",
+    "arrive_lead_min": 74,
+    "direction_open": "⚠",
+    "note": "골든아워(태양 고도 6° 이하) ≈16:35~17:09(F08, NOAA 계산 · 단수이 25.17N 121.44E).",
+    "sunset_all_days": {
+     "2026-12-18": "17:07",
+     "2026-12-19": "17:08",
+     "2026-12-20": "17:08",
+     "2026-12-21": "17:09",
+     "2026-12-22": "17:09"
+    }
+   },
+   "status": {
+    "exists": "✔",
+    "sunset_direction": "⚠"
+   },
+   "status_facts": {},
+   "facts": [
+    {
+     "id": "F04",
+     "status_raw": "✅ (참고: 두 출처 17:09)"
+    },
+    {
+     "id": "F08",
+     "status_raw": "**고침** — 정런차오 도착 뒤에 시작"
+    }
+   ],
+   "sources": [
+    "https://www.wikitree.co.kr/articles/1176317"
+   ],
+   "note": "★★ 표지 장면(C13). 📺 세계테마기행 2026-11-26 장소 재료. 2003년 개통 흰 돛 모양 보행교(v5). 일요일 붐빔 ⚠ → 다리 끝 쪽 자리.",
+   "used_in": {
+    "scenes": [
+     "s13"
+    ],
+    "meals": [],
+    "maps": [
+     "map_d4"
+    ],
+    "alts": [
+     "d4-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d4-rain": [
+     "정런차오"
+    ],
+    "alt": [
+     "정런차오",
+     "위런마터우"
+    ]
+   },
+   "gaps": []
+  },
+  {
+   "key": "hongloo",
+   "name": "단수이 홍러우",
+   "zh": "淡水紅樓",
+   "role": "backup",
+   "parent": null,
+   "kind": "restaurant",
+   "area": "단수이",
+   "ll": null,
+   "coord": {
+    "source": null,
+    "precision": null,
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "hotpot",
+   "icon_fit": "nearest",
+   "cat": "food",
+   "address": null,
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [],
+   "sunset": null,
+   "status": {
+    "exists": "⏳",
+    "coord": "⏳",
+    "monday_open": "⏳",
+    "west_window": "⏳"
+   },
+   "status_facts": {},
+   "facts": [],
+   "sources": [],
+   "note": "M10 백업(중식) · D4 비 판 「강가 실내 서향 창(3층 카페 ⏳)」 후보. 월요일 영업 ⏳.",
+   "used_in": {
+    "scenes": [],
+    "meals": [],
+    "maps": [],
+    "alts": [
+     "d4-rain",
+     "alt"
+    ]
+   },
+   "alts_matched": {
+    "d4-rain": [
+     "홍러우"
+    ],
+    "alt": [
+     "홍러우"
+    ]
+   },
+   "gaps": [
+    "ll",
+    "address",
+    "hours",
+    "closed",
+    "phone",
+    "booking",
+    "price"
+   ]
+  },
+  {
+   "key": "guandu_park",
+   "name": "관두 자연공원",
+   "zh": "關渡自然公園",
+   "role": "excluded",
+   "parent": null,
+   "kind": "nature_park",
+   "area": "관두(단수이 가는 길)",
+   "ll": null,
+   "coord": {
+    "source": null,
+    "precision": null,
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "garden",
+   "icon_fit": "kind",
+   "cat": "nature",
+   "address": null,
+   "hours": "10~3월 09:00–17:00(주말 17:30)",
+   "closed": "월요일",
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [],
+   "sunset": null,
+   "status": {
+    "exists": "✔",
+    "closed": "✅",
+    "coord": "⏳"
+   },
+   "status_facts": {
+    "closed": "F45"
+   },
+   "facts": [
+    {
+     "id": "F45",
+     "status_raw": "✅"
+    }
+   ],
+   "sources": [
+    "https://gd-park.org.tw/sites/gd-park.org.tw/files/att/臺北市關渡自然公園參觀須知(1080116修正).pdf",
+    "https://newtalk.tw/news/view/2018-12-29/187527"
+   ],
+   "note": "겨울 철새(r_season). 단수이 날이 월요일이라 뺌 — 월요일이 아닌 날 단수이로 가면 노을 전 후보.",
+   "used_in": {
+    "scenes": [],
+    "meals": [],
+    "maps": [],
+    "alts": []
+   },
+   "alts_matched": {},
+   "gaps": []
+  },
+  {
+   "key": "taipei101",
+   "name": "타이베이 101",
+   "zh": "台北101",
+   "role": "landmark",
+   "parent": null,
+   "kind": "landmark",
+   "area": "신이",
+   "ll": [
+    25.034,
+    121.5645
+   ],
+   "coord": {
+    "source": "days.py 방향 표지(출처 미표기)",
+    "precision": "≈ 방향 표지용",
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "t101",
+   "icon_fit": "map",
+   "cat": "landmark",
+   "address": null,
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [],
+   "sunset": null,
+   "status": {
+    "exists": "✔"
+   },
+   "status_facts": {},
+   "facts": [],
+   "sources": [],
+   "note": "지도 방향 표지로만(방문 안 함). 「일부러 뺀 곳」 — 저녁 시간대가 가장 붐빔(v5 guide). 12월 성탄 장식 기간 미확인 △(r_season).",
+   "used_in": {
+    "scenes": [],
+    "meals": [],
+    "maps": [
+     "map_d1",
+     "map_d2",
+     "map_d5"
+    ],
+    "alts": []
+   },
+   "alts_matched": {},
+   "gaps": []
+  },
+  {
+   "key": "shilin_market",
+   "name": "스린 야시장",
+   "zh": "士林夜市",
+   "role": "excluded",
+   "parent": null,
+   "kind": "night_market",
+   "area": null,
+   "ll": null,
+   "coord": {
+    "source": null,
+    "precision": null,
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "market",
+   "icon_fit": "kind",
+   "cat": "food",
+   "address": null,
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [],
+   "sunset": null,
+   "status": {
+    "coord": "⏳"
+   },
+   "status_facts": {},
+   "facts": [],
+   "sources": [],
+   "note": "일부러 뺀 곳 — 저녁 시간대가 가장 붐빔(v5 guide). 「붐빔 싫음」 손님에겐 넣지 않음.",
+   "used_in": {
+    "scenes": [],
+    "meals": [],
+    "maps": [],
+    "alts": []
+   },
+   "alts_matched": {},
+   "gaps": []
+  },
+  {
+   "key": "jiufen",
+   "name": "지우펀",
+   "zh": "九份",
+   "role": "excluded",
+   "parent": null,
+   "kind": "hill_town",
+   "area": "루이팡(시 밖)",
+   "ll": null,
+   "coord": {
+    "source": null,
+    "precision": null,
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "alley",
+   "icon_fit": "nearest",
+   "cat": "nature",
+   "address": null,
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [
+    "sz-monsoon"
+   ],
+   "sunset": null,
+   "status": {
+    "coord": "⏳"
+   },
+   "status_facts": {},
+   "facts": [],
+   "sources": [],
+   "note": "일부러 뺀 곳 — 오후~해 질 녘 인파·호객(v5 guide). 단, 비·안개 산마을이 이 시기 얼굴(r_season ◎/○) — 붐빔을 꺼리지 않는 손님이면 후보. 「센과 치히로」 언급 금지(brief).",
+   "used_in": {
+    "scenes": [],
+    "meals": [],
+    "maps": [],
+    "alts": []
+   },
+   "alts_matched": {},
+   "gaps": []
+  },
+  {
+   "key": "palace_museum",
+   "name": "고궁박물원",
+   "zh": "國立故宮博物院",
+   "role": "excluded",
+   "parent": null,
+   "kind": "museum",
+   "area": null,
+   "ll": null,
+   "coord": {
+    "source": null,
+    "precision": null,
+    "parent_coord": false,
+    "status": "⚠ 확인 필요(2차 전 채움)",
+    "status_facts": "F25"
+   },
+   "parent_coord": false,
+   "icon": "museum",
+   "icon_fit": "kind",
+   "cat": "nature",
+   "address": null,
+   "hours": null,
+   "closed": null,
+   "phone": null,
+   "booking": null,
+   "price": null,
+   "michelin": null,
+   "season": [],
+   "sunset": null,
+   "status": {
+    "coord": "⏳",
+    "hours": "⏳"
+   },
+   "status_facts": {},
+   "facts": [],
+   "sources": [],
+   "note": "반나절 실내 — 맑은 날엔 빼고 비 오는 날 차선책 후보로만(v5 guide).",
+   "used_in": {
+    "scenes": [],
+    "meals": [],
+    "maps": [],
+    "alts": []
+   },
+   "alts_matched": {},
+   "gaps": []
+  }
+ ],
+ "v5_index": {
+  "s1": {
+   "places": [
+    "gmp",
+    "tsa"
+   ],
+   "note": null
+  },
+  "m1": {
+   "places": [],
+   "note": "BR155 기내식 — 땅 위 장소 없음(기내)."
+  },
+  "s2": {
+   "places": [
+    "dadaocheng_wharf"
+   ],
+   "note": null
+  },
+  "s3": {
+   "places": [
+    "mingfu"
+   ],
+   "note": null
+  },
+  "m2": {
+   "places": [
+    "mingfu"
+   ],
+   "note": null
+  },
+  "s4": {
+   "places": [
+    "yongle_market",
+    "minle"
+   ],
+   "note": null
+  },
+  "m3": {
+   "places": [
+    "minle"
+   ],
+   "note": null
+  },
+  "s5": {
+   "places": [
+    "qingtiangang"
+   ],
+   "note": null
+  },
+  "m4": {
+   "places": [
+    "songzhuyuan"
+   ],
+   "note": null
+  },
+  "s5p": {
+   "places": [
+    "songzhuyuan"
+   ],
+   "note": null
+  },
+  "s6": {
+   "places": [
+    "datunshan"
+   ],
+   "note": null
+  },
+  "s7": {
+   "places": [
+    "acai"
+   ],
+   "note": null
+  },
+  "m5": {
+   "places": [
+    "acai"
+   ],
+   "note": null
+  },
+  "m6": {
+   "places": [
+    "cafe_un_deux_trois"
+   ],
+   "note": null
+  },
+  "s7p": {
+   "places": [
+    "mandarin",
+    "cafe_un_deux_trois"
+   ],
+   "note": null
+  },
+  "s8a": {
+   "places": [
+    "guihou_harbor",
+    "qiaoyan"
+   ],
+   "note": null
+  },
+  "m7": {
+   "places": [
+    "qiaoyan"
+   ],
+   "note": null
+  },
+  "s8b": {
+   "places": [
+    "fuguijiao"
+   ],
+   "note": null
+  },
+  "s9": {
+   "places": [
+    "fuji_harbor"
+   ],
+   "note": null
+  },
+  "s10": {
+   "places": [
+    "villa32",
+    "villa32_restaurant"
+   ],
+   "note": null
+  },
+  "m8": {
+   "places": [
+    "villa32_restaurant"
+   ],
+   "note": null
+  },
+  "m9": {
+   "places": [
+    "villa32"
+   ],
+   "note": null
+  },
+  "s11": {
+   "places": [
+    "villa32"
+   ],
+   "note": null
+  },
+  "m10": {
+   "places": [
+    "manlai"
+   ],
+   "note": null
+  },
+  "s11p": {
+   "places": [
+    "manlai"
+   ],
+   "note": null
+  },
+  "s12": {
+   "places": [
+    "hongmaocheng"
+   ],
+   "note": null
+  },
+  "s12p": {
+   "places": [
+    "oxford_college"
+   ],
+   "note": null
+  },
+  "s13": {
+   "places": [
+    "lovers_bridge"
+   ],
+   "note": null
+  },
+  "s14": {
+   "places": [
+    "ya_ge"
+   ],
+   "note": null
+  },
+  "m11": {
+   "places": [
+    "ya_ge"
+   ],
+   "note": null
+  },
+  "s14p": {
+   "places": [
+    "mo_bar"
+   ],
+   "note": null
+  },
+  "m12": {
+   "places": [
+    "mo_bar"
+   ],
+   "note": null
+  },
+  "s15": {
+   "places": [
+    "shijia"
+   ],
+   "note": null
+  },
+  "m13": {
+   "places": [
+    "shijia"
+   ],
+   "note": null
+  },
+  "s16": {
+   "places": [
+    "tsa",
+    "gmp"
+   ],
+   "note": null
+  }
+ },
+ "travel": [
+  {
+   "a": "tsa",
+   "b": "mandarin",
+   "mode": "car",
+   "label": "차 5~10분(약 2km · 호텔 FAQ)",
+   "map_label": "차 10분",
+   "facts": "F17",
+   "min": 5,
+   "max": 10,
+   "approx": false,
+   "status": "✅",
+   "src": "days.py map_d1 segs · facts F17",
+   "days": [
+    "map_d1"
+   ]
+  },
+  {
+   "a": "mandarin",
+   "b": "dadaocheng_wharf",
+   "mode": "car",
+   "label": "택시 ≈20분",
+   "map_label": "택시 ≈20분",
+   "facts": "F24",
+   "min": 20,
+   "max": 20,
+   "approx": true,
+   "status": "⚠ 추정 유지",
+   "src": "days.py map_d1 segs · 이동 분 ≈ 전부 추정(facts F24)",
+   "days": [
+    "map_d1"
+   ]
+  },
+  {
+   "a": "dadaocheng_wharf",
+   "b": "mingfu",
+   "mode": "car",
+   "label": "택시 ≈10분",
+   "map_label": "택시 ≈10분",
+   "facts": "F24",
+   "min": 10,
+   "max": 10,
+   "approx": true,
+   "status": "⚠ 추정 유지",
+   "src": "days.py map_d1 segs · 이동 분 ≈ 전부 추정(facts F24)",
+   "days": [
+    "map_d1"
+   ]
+  },
+  {
+   "a": "mingfu",
+   "b": "mandarin",
+   "mode": "car",
+   "label": "택시 ≈10분",
+   "map_label": "택시 ≈10분",
+   "facts": "F24",
+   "min": 10,
+   "max": 10,
+   "approx": true,
+   "status": "⚠ 추정 유지",
+   "src": "days.py map_d1 segs · 이동 분 ≈ 전부 추정(facts F24)",
+   "days": [
+    "map_d1"
+   ]
+  },
+  {
+   "a": "mandarin",
+   "b": "yongle_market",
+   "mode": "car",
+   "label": "택시 ≈25분",
+   "map_label": "택시 ≈25분",
+   "facts": "F24",
+   "min": 25,
+   "max": 25,
+   "approx": true,
+   "status": "⚠ 추정 유지",
+   "src": "days.py map_d2 segs · 이동 분 ≈ 전부 추정(facts F24)",
+   "days": [
+    "map_d2"
+   ]
+  },
+  {
+   "a": "yongle_market",
+   "b": "qingtiangang",
+   "mode": "car",
+   "label": "차 ≈45분 · 산길",
+   "map_label": "차 ≈45분 · 산길",
+   "facts": "F24",
+   "min": 45,
+   "max": 45,
+   "approx": true,
+   "status": "⚠ 추정 유지",
+   "src": "days.py map_d2 segs · 이동 분 ≈ 전부 추정(facts F24)",
+   "days": [
+    "map_d2"
+   ]
+  },
+  {
+   "a": "qingtiangang",
+   "b": "songzhuyuan",
+   "mode": "car",
+   "label": "차 ≈20분",
+   "map_label": "차 ≈20분",
+   "facts": "F24",
+   "min": 20,
+   "max": 20,
+   "approx": true,
+   "status": "⚠ 추정 유지",
+   "src": "days.py map_d2 segs · 이동 분 ≈ 전부 추정(facts F24)",
+   "days": [
+    "map_d2"
+   ]
+  },
+  {
+   "a": "songzhuyuan",
+   "b": "datunshan",
+   "mode": "car",
+   "label": "차 ≈15분",
+   "map_label": "차 ≈15분",
+   "facts": "F24",
+   "min": 15,
+   "max": 15,
+   "approx": true,
+   "status": "⚠ 추정 유지",
+   "src": "days.py map_d2 segs · 이동 분 ≈ 전부 추정(facts F24)",
+   "days": [
+    "map_d2"
+   ]
+  },
+  {
+   "a": "datunshan",
+   "b": "acai",
+   "mode": "car",
+   "label": "차 ≈50분 · 어두운 하산길",
+   "map_label": "차 ≈50분 · 어두운 하산길",
+   "facts": "F24",
+   "min": 50,
+   "max": 50,
+   "approx": true,
+   "status": "⚠ 추정 유지",
+   "src": "days.py map_d2 segs · 이동 분 ≈ 전부 추정(facts F24)",
+   "days": [
+    "map_d2"
+   ]
+  },
+  {
+   "a": "acai",
+   "b": "mandarin",
+   "mode": "car",
+   "label": "택시 ≈15분",
+   "map_label": "택시 ≈15분",
+   "facts": "F24",
+   "min": 15,
+   "max": 15,
+   "approx": true,
+   "status": "⚠ 추정 유지",
+   "src": "days.py map_d2 segs · 이동 분 ≈ 전부 추정(facts F24)",
+   "days": [
+    "map_d2"
+   ]
+  },
+  {
+   "a": "mandarin",
+   "b": "guihou_harbor",
+   "mode": "car",
+   "label": "대절 차 ≈50분",
+   "map_label": "대절 차 ≈50분",
+   "facts": "F24",
+   "min": 50,
+   "max": 50,
+   "approx": true,
+   "status": "⚠ 추정 유지",
+   "src": "days.py map_d3 segs · 이동 분 ≈ 전부 추정(facts F24)",
+   "days": [
+    "map_d3"
+   ]
+  },
+  {
+   "a": "guihou_harbor",
+   "b": "fuji_harbor",
+   "mode": "car",
+   "label": "차 ≈25분",
+   "map_label": "차 ≈25분",
+   "facts": "F24",
+   "min": 25,
+   "max": 25,
+   "approx": true,
+   "status": "⚠ 추정 유지",
+   "src": "days.py map_d3 segs · 이동 분 ≈ 전부 추정(facts F24)",
+   "days": [
+    "map_d3"
+   ]
+  },
+  {
+   "a": "fuji_harbor",
+   "b": "fuguijiao",
+   "mode": "walk",
+   "label": "걸어서 10여 분",
+   "map_label": "걸어서 10여 분",
+   "facts": "F24",
+   "warning_facts": "F42",
+   "warning": "등대 구역 2026-01-15부터 공사 폐쇄 · 재개방 공고 못 찾음(F42 고침(⚠ 표시) — 재개방 확인 필요) — 해안 바람길까지만, 등대 안으로 넣지 말 것",
+   "min": 10,
+   "max": null,
+   "approx": true,
+   "status": "⚠ 추정 유지",
+   "src": "days.py map_d3 segs · plan S8 「富基漁港 입구에서 10여 분」(추정 F24) · facts F42",
+   "days": [
+    "map_d3"
+   ]
+  },
+  {
+   "a": "fuji_harbor",
+   "b": "villa32",
+   "mode": "car",
+   "label": "차 ≈50분",
+   "map_label": "차 ≈50분",
+   "facts": "F24",
+   "min": 50,
+   "max": 50,
+   "approx": true,
+   "status": "⚠ 추정 유지",
+   "src": "days.py map_d3 segs · 이동 분 ≈ 전부 추정(facts F24)",
+   "days": [
+    "map_d3"
+   ]
+  },
+  {
+   "a": "villa32",
+   "b": "manlai",
+   "mode": "walk",
+   "label": "걸어서 몇 분",
+   "map_label": "걸어서 몇 분",
+   "facts": "F24",
+   "min": null,
+   "max": null,
+   "approx": true,
+   "status": "⚠ 추정 유지",
+   "src": "days.py map_d4 segs · 이동 분 ≈ 전부 추정(facts F24)",
+   "days": [
+    "map_d4"
+   ]
+  },
+  {
+   "a": "manlai",
+   "b": "hongmaocheng",
+   "mode": "car",
+   "label": "차 ≈30분",
+   "map_label": "차 ≈30분",
+   "facts": "F24",
+   "min": 30,
+   "max": 30,
+   "approx": true,
+   "status": "⚠ 추정 유지",
+   "src": "days.py map_d4 segs · 이동 분 ≈ 전부 추정(facts F24)",
+   "days": [
+    "map_d4"
+   ]
+  },
+  {
+   "a": "hongmaocheng",
+   "b": "oxford_college",
+   "mode": "walk",
+   "label": "걸어서",
+   "map_label": "걸어서",
+   "facts": "F24",
+   "min": null,
+   "max": null,
+   "approx": true,
+   "status": "⚠ 추정 유지",
+   "src": "days.py map_d4 segs · 이동 분 ≈ 전부 추정(facts F24)",
+   "days": [
+    "map_d4"
+   ]
+  },
+  {
+   "a": "oxford_college",
+   "b": "lovers_bridge",
+   "mode": "car",
+   "label": "택시 ≈10분 · 평일 도선 없음",
+   "map_label": "택시 ≈10분 · 평일 도선 없음",
+   "facts": "F24",
+   "min": 10,
+   "max": 10,
+   "approx": true,
+   "status": "⚠ 추정 유지",
+   "src": "days.py map_d4 segs · 이동 분 ≈ 전부 추정(facts F24)",
+   "days": [
+    "map_d4"
+   ]
+  },
+  {
+   "a": "lovers_bridge",
+   "b": "mandarin",
+   "mode": "car",
+   "label": "차 ≈45분 · 월요일 퇴근길",
+   "map_label": "차 ≈45분 · 월요일 퇴근길",
+   "facts": "F24",
+   "min": 45,
+   "max": 45,
+   "approx": true,
+   "status": "⚠ 추정 유지",
+   "src": "days.py map_d4 segs · 이동 분 ≈ 전부 추정(facts F24)",
+   "days": [
+    "map_d4"
+   ]
+  },
+  {
+   "a": "mandarin",
+   "b": "dihua_arcade",
+   "mode": "car",
+   "label": "택시 ≈15분",
+   "map_label": "택시 ≈15분",
+   "facts": "F24",
+   "min": 15,
+   "max": 15,
+   "approx": true,
+   "status": "⚠ 추정 유지",
+   "src": "days.py map_d5 segs · 이동 분 ≈ 전부 추정(facts F24)",
+   "days": [
+    "map_d5"
+   ]
+  },
+  {
+   "a": "dihua_arcade",
+   "b": "shijia",
+   "mode": "walk",
+   "label": "걸어서 ≈10분",
+   "map_label": "걸어서 ≈10분",
+   "facts": "F24",
+   "min": 10,
+   "max": 10,
+   "approx": true,
+   "status": "⚠ 추정 유지",
+   "src": "days.py map_d5 segs · 이동 분 ≈ 전부 추정(facts F24)",
+   "days": [
+    "map_d5"
+   ]
+  },
+  {
+   "a": "shijia",
+   "b": "tsa",
+   "mode": "car",
+   "label": "택시 ≈20분",
+   "map_label": "택시 ≈20분",
+   "facts": "F24",
+   "min": 20,
+   "max": 20,
+   "approx": true,
+   "status": "⚠ 추정 유지",
+   "src": "days.py map_d5 segs · 이동 분 ≈ 전부 추정(facts F24)",
+   "days": [
+    "map_d5"
+   ]
+  },
+  {
+   "a": "mandarin",
+   "b": "tpe",
+   "mode": "car",
+   "label": "차 35~50분(호텔 FAQ)",
+   "min": 35,
+   "max": 50,
+   "approx": false,
+   "status": "✅",
+   "src": "facts F18",
+   "days": [],
+   "map_label": null,
+   "facts": "F18"
+  },
+  {
+   "a": "villa32",
+   "b": "tsa",
+   "mode": "taxi",
+   "label": "택시 대략 30~40분 추정 ≈",
+   "min": 30,
+   "max": 40,
+   "approx": true,
+   "status": "⚠ 추정 유지",
+   "src": "r_logistics §2 숙박 배치 「대안」 · 이동 분 ≈ 추정(facts F24)",
+   "days": [],
+   "map_label": null,
+   "facts": "F24"
+  },
+  {
+   "a": "mandarin",
+   "b": "qingtiangang",
+   "mode": "car",
+   "label": "10:00 출발 → 칭톈강 ≈10:45 도착",
+   "min": 45,
+   "max": 45,
+   "approx": true,
+   "status": "⚠ 추정 유지",
+   "src": "plan.md §7 Day 2 OPTION 가볍게 · 이동 분 ≈ 추정(facts F24)",
+   "days": [],
+   "map_label": null,
+   "facts": "F24"
+  },
+  {
+   "a": "oxford_college",
+   "b": "lovers_bridge",
+   "mode": "ferry",
+   "label": "도선 渡船頭→漁人碼頭 — 주말 10:00–19:00만 · 성인 NT$100 · 평일(월) 운항표에 없음",
+   "min": null,
+   "max": null,
+   "approx": false,
+   "status": "⚠ 월요일 운항 가능성 낮음 → 택시안 기본 권장",
+   "src": "facts F40 — 평일은 택시 ≈10분을 기본으로",
+   "days": [],
+   "map_label": null,
+   "facts": "F40"
+  }
+ ],
+ "counts": {
+  "places": 41,
+  "with_ll": 28,
+  "ll_wiki_or_official": 9,
+  "ll_address_approx": 10,
+  "ll_parent": 8,
+  "icon_fit": {
+   "map": 20,
+   "kind": 11,
+   "nearest": 10,
+   "pin": 0
+  },
+  "by_role": {
+   "v5": 26,
+   "backup": 7,
+   "candidate": 2,
+   "excluded": 5,
+   "landmark": 1
+  },
+  "sun_spots": 4,
+  "travel_hints": 26,
+  "travel_approx": 23,
+  "v5_ids_mapped": "35/35"
+ },
+ "warnings": []
+}

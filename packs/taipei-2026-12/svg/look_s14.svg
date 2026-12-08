@@ -1,0 +1,296 @@
+<svg id="look-15" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="l15-t l15-d">
+<title id="l15-t">C14 ★ 12/21(월) 야거 동지 전야 정찬 코디</title>
+<desc id="l15-d">따뜻한 등불 아래 흰 식탁보의 원탁, 다리를 꼬고 앉아 찻잔을 든 여성. 코트를 벗은 숭어알 앰버 새틴 바이어스 원피스, 크림 스톨이 어깨에서 흘러내리고, 샴페인 골드 블록 미들힐. 머리는 저녁을 위해 풀어 내린 웨이브. 맞은편에 짙은 수트의 남성이 위스키 잔을 든 작은 세피아 실루엣.</desc>
+<defs>
+  <filter id="l15-wc-edge" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="3" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feMorphology in="d" operator="erode" radius="2.2" result="er"/>
+    <feComposite in="d" in2="er" operator="out" result="ring"/>
+    <feGaussianBlur in="ring" stdDeviation="0.7" result="ringb"/>
+    <feColorMatrix in="ringb" type="matrix" values="0.62 0 0 0 0  0 0.58 0 0 0  0 0 0.6 0 0  0 0 0 0.75 0" result="ringc"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="9" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.5 0 0 0 0.58" result="ga"/>
+    <feComposite in="d" in2="ga" operator="in" result="dg"/>
+    <feMerge><feMergeNode in="dg"/><feMergeNode in="ringc"/></feMerge>
+  </filter>
+  <filter id="l15-wc-solid" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="3" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feMorphology in="d" operator="erode" radius="2.2" result="er"/>
+    <feComposite in="d" in2="er" operator="out" result="ring"/>
+    <feGaussianBlur in="ring" stdDeviation="0.7" result="ringb"/>
+    <feColorMatrix in="ringb" type="matrix" values="0.62 0 0 0 0  0 0.58 0 0 0  0 0 0.6 0 0  0 0 0 0.75 0" result="ringc"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="9" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.18 0 0 0 0.9" result="ga"/>
+    <feComposite in="d" in2="ga" operator="in" result="dg"/>
+    <feMerge><feMergeNode in="dg"/><feMergeNode in="ringc"/></feMerge>
+  </filter>
+  <filter id="l15-wc-bleed" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="4" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="38" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feGaussianBlur in="d" stdDeviation="3.2" result="b"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="7" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.6 0 0 0 0.5" result="ga"/>
+    <feComposite in="b" in2="ga" operator="in"/>
+  </filter>
+  <filter id="l15-pen" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="5" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="l15-press-grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="8" result="t"/>
+    <feColorMatrix in="t" type="matrix" values="0 0 0 0 0.23  0 0 0 0 0.16  0 0 0 0 0.14  -1.1 0 0 0 0.72"/>
+  </filter>
+  <filter id="l15-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="l15-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+  <filter id="l15-shadow" x="-10%" y="-10%" width="125%" height="125%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dx="10" dy="14"/>
+    <feComponentTransfer><feFuncA type="linear" slope="0.35"/></feComponentTransfer>
+    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <pattern id="l15-halftone" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+    <circle cx="3.5" cy="3.5" r="1.5" fill="#3B2A24"/>
+  </pattern>
+  <pattern id="l15-grooves" width="1200" height="900" patternUnits="userSpaceOnUse">
+  </pattern>
+</defs>
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    #look-15 #l15-record{ animation: l15-slide 1.6s cubic-bezier(.2,.7,.2,1) both; }
+    #look-15 #l15-record .spin{ transform-origin: center; }
+    #look-15 .l15-shimmer{ animation: l15-sh 7s linear infinite; }
+    #look-15 .l15-steam{ animation: l15-st 6s ease-in-out infinite; }
+    #look-15 .l15-flutter{ animation: l15-fl 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 90% 10%; }
+  }
+  @keyframes l15-slide { from { transform: translateX(-260px); } to { transform: translateX(0); } }
+  @keyframes l15-sh { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -240; } }
+  @keyframes l15-st { 0% { transform: translateY(6px); opacity: .0; } 30% { opacity: .8; } 100% { transform: translateY(-26px); opacity: 0; } }
+  @keyframes l15-fl { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-2.2deg); } }
+</style>
+
+  <g id="l15-record" class="record">
+    <circle cx="1010" cy="450" r="400" fill="#1E2836"/>
+    <circle cx="1010" cy="450" r="400" fill="url(#l15-halftone)" opacity="0.22"/>
+    <circle cx="1010" cy="450" r="148.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.10"/>
+<circle cx="1010" cy="450" r="152.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="158.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="164.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="168.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="174.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.10"/>
+<circle cx="1010" cy="450" r="180.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="185.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="190.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="196.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="201.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.10"/>
+<circle cx="1010" cy="450" r="206.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="212.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="217.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="222.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="229.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.10"/>
+<circle cx="1010" cy="450" r="233.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="239.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="245.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="249.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="255.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.10"/>
+<circle cx="1010" cy="450" r="261.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="266.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="271.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="277.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="282.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.10"/>
+<circle cx="1010" cy="450" r="287.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="293.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="298.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="303.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="310.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.10"/>
+<circle cx="1010" cy="450" r="314.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="320.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="326.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="330.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="336.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.10"/>
+<circle cx="1010" cy="450" r="342.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="347.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="352.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="358.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="363.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.10"/>
+<circle cx="1010" cy="450" r="368.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="374.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="379.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="384.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="391.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.10"/>
+<circle cx="1010" cy="450" r="395.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+    <path d="M710.0,229.99999999999997 A372.0,372.0 0 0 1 1090.0,90.0" stroke="#F5EFE4" stroke-width="16" fill="none" opacity="0.07" filter="url(#l15-soft)"/>
+    <path d="M1050.0,818.0 A372.0,372.0 0 0 1 730.0,690.0" stroke="#C9A15A" stroke-width="10" fill="none" opacity="0.12" filter="url(#l15-soft)"/>
+    <circle cx="1010" cy="450" r="137" fill="none" stroke="#F5EFE4" stroke-width="1.4" opacity="0.5"/>
+    <path d="M1015.0,324.1 A126,126 0 0 1 1135.9,445.0" fill="none" stroke="#C0662E" stroke-width="18"/><path d="M1135.9,455.0 A126,126 0 0 1 1015.0,575.9" fill="none" stroke="#EFE5D3" stroke-width="18"/><path d="M1005.0,575.9 A126,126 0 0 1 884.1,455.0" fill="none" stroke="#D2B98C" stroke-width="18"/><path d="M884.1,445.0 A126,126 0 0 1 1005.0,324.1" fill="none" stroke="#3D2A22" stroke-width="18"/>
+    <circle cx="1010" cy="450" r="112" fill="#C8682A" filter="url(#l15-wc-edge)"/>
+    <circle cx="1010" cy="450" r="104" fill="none" stroke="#F5EFE4" stroke-width="1" opacity="0.6"/>
+    <circle cx="1010" cy="450" r="5" fill="#3B2A24"/>
+    <text x="1010" y="428" text-anchor="middle" font-family="'Bodoni Moda','Gowun Batang','Noto Serif TC','Casa Sans','LXGW WenKai TC','Casa Pen','Didot','Times New Roman',serif" font-size="20" fill="#F5EFE4" letter-spacing="3">C14 ★</text><text x="1010" y="470" text-anchor="middle" font-family="'Casa Pen','LXGW WenKai TC','Casa Sans','Noto Serif TC','Gowun Batang','Bodoni Moda','Gaegu',cursive" font-size="40" fill="#F5EFE4">19:15</text><text x="1010" y="500" text-anchor="middle" font-family="'LXGW WenKai TC','Noto Serif TC','Casa Pen','Gowun Batang','Casa Sans','Bodoni Moda','Kaiti TC','DFKai-SB','BiauKai',serif" font-size="17" fill="#F5EFE4">冬至前夜</text>
+    
+    <g font-family="'Casa Pen','LXGW WenKai TC','Casa Sans','Noto Serif TC','Gowun Batang','Bodoni Moda','Gaegu',cursive" font-size="19" fill="#F5EFE4">
+      <g transform="translate(900,70) rotate(-6)">
+        <path d="M20,0 L30,0 L34,14 L52,14 L56,0 L66,0 L64,30 C70,80 80,130 92,190 L-6,190 C6,130 16,80 22,30 Z" fill="url(#l15-satin)" stroke="#F5EFE4" stroke-width="1" filter="url(#l15-wc-edge)"/>
+        <path d="M40,40 C44,90 48,140 50,188" stroke="#F8D3A2" stroke-width="2" fill="none"/>
+      </g>
+      <text x="884" y="290">바이어스 새틴 원피스</text>
+      <path d="M1030,90 C1080,70 1140,90 1160,130 C1170,170 1140,200 1110,230 C1090,250 1070,248 1060,232 C1080,200 1110,170 1100,140 C1090,116 1060,110 1030,120 Z" fill="#EFE5D3" stroke="#F5EFE4" stroke-width="1" filter="url(#l15-wc-edge)"/>
+      <text x="1080" y="270">크림 스톨</text>
+      <g transform="translate(890,600)">
+        <path d="M0,30 C22,22 52,26 78,44 L78,52 L30,52 L28,72 L18,72 L16,50 C8,46 2,40 0,30 Z" fill="#D2B98C" stroke="#F5EFE4" stroke-width="1" filter="url(#l15-wc-edge)"/>
+        <path d="M92,44 C114,36 144,40 170,58 L170,66 L122,66 L120,86 L110,86 L108,64 C100,60 94,54 92,44 Z" fill="#D2B98C" stroke="#F5EFE4" stroke-width="1" filter="url(#l15-wc-edge)"/>
+      </g>
+      <text x="890" y="712">블록 미들힐 5cm</text>
+      <g transform="translate(1090,600) rotate(-6)">
+        <rect x="0" y="20" width="76" height="52" rx="8" fill="#3D2A22" stroke="#F5EFE4" stroke-width="1" filter="url(#l15-wc-edge)"/>
+        <path d="M6,22 C16,-14 60,-14 70,22" fill="none" stroke="#C9A15A" stroke-width="1.6"/>
+      </g>
+      <text x="1080" y="712">숄더백</text>
+      <circle cx="930" cy="776" r="7" fill="none" stroke="#C9A15A" stroke-width="2.4"/><path d="M930,762 l0,7" stroke="#C9A15A" stroke-width="2"/>
+      <circle cx="954" cy="780" r="7" fill="none" stroke="#C9A15A" stroke-width="2.4"/><path d="M954,766 l0,7" stroke="#C9A15A" stroke-width="2"/>
+      <text x="910" y="822">금 드롭 귀걸이</text>
+    </g>
+  </g>
+  <g id="l15-sleeve" class="sleeve" transform="translate(30,40) rotate(1.0 410.0 410.0)" filter="url(#l15-shadow)">
+    <clipPath id="l15-clip"><rect x="0" y="0" width="820" height="820" rx="3"/></clipPath>
+    <g clip-path="url(#l15-clip)">
+      <rect x="0" y="0" width="820" height="820" fill="#F3ECDF"/>
+      
+  <defs>
+    <radialGradient id="l15-room" cx="0.62" cy="0.38" r="0.8">
+      <stop offset="0" stop-color="#8A5A36"/>
+      <stop offset="0.35" stop-color="#4A3428"/>
+      <stop offset="1" stop-color="#1E2836"/>
+    </radialGradient>
+    <radialGradient id="l15-lamp" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFE7B8" stop-opacity="0.95"/>
+      <stop offset="0.3" stop-color="#C9A15A" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#C9A15A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="l15-satin" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0" stop-color="#8E4420"/>
+      <stop offset="0.35" stop-color="#C0662E"/>
+      <stop offset="0.5" stop-color="#F6C48A"/>
+      <stop offset="0.62" stop-color="#E8A062"/>
+      <stop offset="1" stop-color="#7E3B1C"/>
+    </linearGradient>
+  </defs>
+  <rect x="-40" y="-40" width="900" height="900" fill="url(#l15-room)" filter="url(#l15-wc-bleed)"/>
+  
+  <circle cx="610" cy="40" r="260" fill="url(#l15-lamp)"/>
+  <circle cx="610" cy="-30" r="120" fill="#F7D9A2" opacity="0.85" filter="url(#l15-wc-edge)"/>
+  <path d="M490,-30 A120,120 0 0 0 730,-30" fill="none" stroke="#C9A15A" stroke-width="2"/>
+  
+  <g filter="url(#l15-wc-edge)">
+    <rect x="660" y="120" width="140" height="300" fill="#24324A" opacity="0.9"/>
+  </g>
+  <g fill="#FFD9A0">
+    <circle cx="690" cy="300" r="2"/><circle cx="712" cy="318" r="1.6"/><circle cx="740" cy="290" r="2.2"/><circle cx="770" cy="330" r="1.8"/><circle cx="700" cy="360" r="1.6"/><circle cx="760" cy="372" r="2"/><circle cx="728" cy="350" r="1.4"/>
+  </g>
+  <path d="M660,120 L800,120 L800,420 L660,420 Z M730,120 L730,420" stroke="#C9A15A" stroke-width="1.4" fill="none" filter="url(#l15-pen)"/>
+  
+  <circle cx="770" cy="170" r="16" fill="#F5EFE4" opacity="0.9"/><circle cx="764" cy="168" r="15" fill="#24324A" opacity="0.35"/>
+
+  
+  <path d="M380,452 C460,430 700,428 860,446 L860,760 L420,760 C410,690 400,560 380,452 Z" fill="#F5EFE4" filter="url(#l15-wc-edge)" opacity="0.97"/>
+  <path d="M380,452 C460,430 700,428 860,446" stroke="#3B2A24" stroke-width="1.3" fill="none" filter="url(#l15-pen)"/>
+  <path d="M470,470 C480,560 486,660 490,760 M620,470 C626,560 630,660 634,760 M760,466 C766,560 770,660 772,760" stroke="#D9CBB4" stroke-width="2.4" fill="none"/>
+  <path d="M380,452 C400,470 430,476 470,470" stroke="#C9A15A" stroke-width="1.2" fill="none" opacity="0.8"/>
+  
+  <ellipse cx="560" cy="440" rx="54" ry="12" fill="#E7DCC8" stroke="#3B2A24" stroke-width="1"/>
+  <path d="M508,438 C512,462 540,470 560,470 C580,470 608,462 612,438" fill="#F5EFE4" stroke="#3B2A24" stroke-width="1.1"/>
+  <ellipse cx="560" cy="438" rx="46" ry="9" fill="#D9B98A" opacity="0.85"/>
+  <path d="M512,446 C540,452 580,452 608,446" stroke="#C9A15A" stroke-width="1" fill="none"/>
+  <g class="l15-steam" stroke="#fff" stroke-width="3" fill="none" opacity="0.6" stroke-linecap="round">
+    <path d="M545,426 C535,404 556,392 546,370"/><path d="M570,424 C580,402 562,388 574,364"/>
+  </g>
+  <path d="M452,438 C452,452 460,458 470,458 C480,458 488,452 488,438 Z" fill="#F5EFE4" stroke="#3B2A24" stroke-width="1"/>
+  <ellipse cx="470" cy="438" rx="18" ry="4" fill="#B88A4A"/>
+
+  
+  <g transform="translate(700,250)" filter="url(#l15-pen)">
+    <path d="M-4,74 C-14,90 -18,130 -20,190 L60,190 C58,130 54,90 44,74 C30,66 10,66 -4,74 Z" fill="#3B2A24" opacity="0.92"/>
+    <ellipse cx="20" cy="46" rx="15" ry="19" fill="#F4E3D3" stroke="#3B2A24" stroke-width="1.1"/>
+    <path d="M5,40 C6,24 34,22 36,40 C30,32 14,32 5,40 Z" fill="#6B5A52"/>
+    <path d="M14,74 L20,96 L26,74" stroke="#F5EFE4" stroke-width="1.2" fill="none"/>
+    <path d="M-8,120 C-20,150 -30,170 -50,184" stroke="#3B2A24" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <path d="M-62,166 L-48,166 L-50,190 L-60,190 Z" fill="#E9C27A" opacity="0.85" stroke="#F5EFE4" stroke-width="1"/>
+    <path d="M44,80 C52,100 56,140 58,190" stroke="#C9A15A" stroke-width="1.2" fill="none"/>
+  </g>
+
+  <text x="67.8" y="97.4" font-family="'Noto Serif TC','Gowun Batang','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','PMingLiU','Songti TC',serif" font-weight="900" font-size="60" fill="#C8682A" opacity="0.59" text-anchor="middle">雅</text><text x="66" y="96.0" font-family="'Noto Serif TC','Gowun Batang','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','PMingLiU','Songti TC',serif" font-weight="900" font-size="60" fill="#F5EFE4" opacity="0.85" text-anchor="middle">雅</text><text x="67.8" y="161.0" font-family="'Noto Serif TC','Gowun Batang','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','PMingLiU','Songti TC',serif" font-weight="900" font-size="60" fill="#C8682A" opacity="0.59" text-anchor="middle">閣</text><text x="66" y="159.6" font-family="'Noto Serif TC','Gowun Batang','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','PMingLiU','Songti TC',serif" font-weight="900" font-size="60" fill="#F5EFE4" opacity="0.85" text-anchor="middle">閣</text>
+  <text x="40" y="250" font-family="'Casa Pen','LXGW WenKai TC','Casa Sans','Noto Serif TC','Gowun Batang','Bodoni Moda','Gaegu',cursive" font-size="22" fill="#F5EFE4" opacity="0.85" writing-mode="vertical-rl">동지 전야의 정찬</text>
+
+  
+  <g id="l15-figure">
+    
+    <path d="M176,250 C160,320 164,420 186,480 L208,480 C192,420 190,330 202,260 Z" fill="#2A1C16" filter="url(#l15-wc-solid)"/>
+    <path d="M176,250 C160,320 164,420 186,480" stroke="#C9A15A" stroke-width="1.2" fill="none" opacity="0.7"/>
+    
+    <path d="M300,500 C330,540 340,590 336,650 L350,652 C358,592 352,536 332,494 Z" fill="#F4E3D3" filter="url(#l15-wc-solid)"/>
+    <path d="M334,646 L352,648 C356,662 368,670 386,678 L388,686 L352,686 L350,700 L341,700 L339,684 C335,674 333,662 334,646 Z" fill="#D2B98C" filter="url(#l15-wc-solid)"/>
+    <path d="M334,646 L352,648 C356,662 368,670 386,678 L388,686 L352,686 L350,700 L341,700 L339,684" stroke="#3B2A24" stroke-width="1" fill="none"/>
+    <path d="M260,486 C320,490 380,500 420,520 C430,560 436,600 444,640 L458,640 C452,598 446,556 438,510 C400,474 330,462 270,462 Z" fill="#F4E3D3" filter="url(#l15-wc-solid)"/>
+    <path d="M442,634 L458,636 C464,648 478,658 498,664 L498,672 L462,672 L460,688 L451,688 L449,670 C445,660 441,648 442,634 Z" fill="#D2B98C" filter="url(#l15-wc-solid)"/>
+    <path d="M442,634 L458,636 C464,648 478,658 498,664 L498,672 L462,672 L460,688 L451,688 L449,670" stroke="#3B2A24" stroke-width="1" fill="none"/>
+    <path d="M420,520 C430,560 436,600 444,640 M300,500 C330,540 340,590 336,650" stroke="#3B2A24" stroke-width="1.1" fill="none" filter="url(#l15-pen)"/>
+    <path d="M446,650 C456,648 468,650 476,654" stroke="#fff" stroke-width="1.4" fill="none" opacity="0.8"/>
+    
+    <path d="M226,360 C230,410 236,450 250,482 C300,470 370,476 420,508 C430,534 428,560 418,586 C380,590 340,580 314,566 C300,540 290,520 276,512 C250,512 226,500 214,480 C206,440 212,400 226,360 Z" fill="url(#l15-satin)" filter="url(#l15-wc-solid)"/>
+    <path d="M300,488 C340,500 380,520 410,560 M260,500 C280,520 300,546 316,566" stroke="#F8D3A2" stroke-width="2.6" fill="none" opacity="0.8"/>
+    <path d="M314,566 C340,580 380,590 418,586" stroke="#3B2A24" stroke-width="1.1" fill="none" filter="url(#l15-pen)"/>
+    
+    <path d="M238,236 C262,226 300,228 316,240 C322,270 312,300 300,330 C298,360 304,392 300,420 C280,440 240,440 222,420 C222,380 230,350 232,320 C230,290 230,260 238,236 Z" fill="url(#l15-satin)" filter="url(#l15-wc-solid)"/>
+    <path d="M250,250 C256,300 262,340 270,380" stroke="#F8D3A2" stroke-width="2" fill="none" opacity="0.7"/>
+    <path d="M246,236 L250,214 M306,238 L302,214" stroke="#3B2A24" stroke-width="1.2"/>
+    
+    <path d="M240,238 C250,222 258,206 272,204 L292,204 C302,208 310,222 312,240 C296,234 262,232 240,238 Z" fill="#F4E3D3"/>
+    
+    <path d="M308,240 C330,270 352,320 380,368 C400,398 430,420 452,436 L444,448 C418,436 386,412 364,382 C340,344 320,300 300,262 Z" fill="#F4E3D3" filter="url(#l15-wc-solid)"/>
+    <path d="M308,240 C330,270 352,320 380,368 C400,398 430,420 452,436" stroke="#3B2A24" stroke-width="1.1" fill="none" filter="url(#l15-pen)"/>
+    <path d="M446,430 C452,426 460,428 462,436 C460,444 452,448 444,446 Z" fill="#F4E3D3" stroke="#3B2A24" stroke-width="0.8"/>
+    
+    <path d="M238,244 C222,290 220,340 232,386 C246,420 270,440 300,452 L304,440 C280,428 260,408 250,380 C242,340 244,296 252,256 Z" fill="#F4E3D3" filter="url(#l15-wc-solid)"/>
+    
+    <path d="M226,230 C246,214 274,214 300,224 C304,236 294,246 280,246 C262,244 248,250 240,270 C228,320 222,380 230,440 C238,480 230,520 214,546 C196,530 190,500 194,460 C198,400 196,330 204,280 C208,256 214,240 226,230 Z" fill="#EFE5D3" filter="url(#l15-wc-solid)" opacity="0.97"/>
+    <path d="M226,230 C246,214 274,214 300,224 M240,270 C228,320 222,380 230,440 C238,480 230,520 214,546 M204,280 C198,330 198,400 194,460" stroke="#3B2A24" stroke-width="1.1" fill="none" filter="url(#l15-pen)"/>
+    <path d="M214,300 C212,360 210,420 212,480" stroke="#CDBFA8" stroke-width="3" fill="none"/>
+    <path d="M216,546 l-2,10 M222,540 l2,11 M206,540 l-5,9" stroke="#3B2A24" stroke-width="0.8"/>
+    
+    <path d="M266,176 L284,176 L288,206 L264,206 Z" fill="#F4E3D3"/>
+    <path d="M254,140 C252,114 268,98 288,100 C306,104 316,120 314,140 C314,156 308,172 294,180 C282,186 266,182 260,170 C256,162 254,152 254,140 Z" fill="#F4E3D3" filter="url(#l15-wc-solid)"/>
+    <path d="M314,140 C314,156 308,172 294,180 C286,184 276,184 270,180" stroke="#3B2A24" stroke-width="1.1" fill="none" filter="url(#l15-pen)"/>
+    <path d="M286,136 C292,133 298,133 304,136" stroke="#3B2A24" stroke-width="1.2" fill="none"/>
+    <path d="M288,142 C292,144 298,144 302,142" stroke="#3B2A24" stroke-width="1.5" fill="none"/>
+    <path d="M308,146 L312,156 L306,158" stroke="#3B2A24" stroke-width="0.9" fill="none"/>
+    <path d="M294,166 C298,168 302,168 306,166" stroke="#A4472F" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <ellipse cx="290" cy="156" rx="8" ry="4" fill="#E9A07A" opacity="0.55"/>
+    
+    <path d="M252,150 C240,120 254,90 286,88 C312,88 324,108 318,128 C306,112 288,106 272,112 C260,120 260,140 262,160 C264,180 256,200 250,220 C238,236 226,232 228,214 C232,196 240,176 252,150 Z" fill="#2A1E1B" filter="url(#l15-wc-solid)"/>
+    <path d="M250,170 C244,190 236,206 230,222 M258,130 C250,150 248,176 240,200" stroke="#5A3F34" stroke-width="1.6" fill="none"/>
+    <path d="M318,128 C324,108 312,88 286,88" stroke="#C9A15A" stroke-width="1.6" fill="none"/>
+    <path d="M276,176 l0,10" stroke="#C9A15A" stroke-width="2"/><circle cx="276" cy="190" r="3.4" fill="none" stroke="#C9A15A" stroke-width="1.6"/>
+    
+    <path d="M316,240 C326,290 316,330 300,372" stroke="#C9A15A" stroke-width="1.8" fill="none" opacity="0.9"/>
+  </g>
+  <text x="510" y="700" font-family="'Casa Pen','LXGW WenKai TC','Casa Sans','Noto Serif TC','Gowun Batang','Bodoni Moda','Gaegu',cursive" font-size="26" fill="#3B2A24" opacity="0.9">코트 안에 해가 있었다</text>
+  <text x="510" y="726" font-family="'Casa Pen','LXGW WenKai TC','Casa Sans','Noto Serif TC','Gowun Batang','Bodoni Moda','Gaegu',cursive" font-size="19" fill="#3B2A24" opacity="0.8">추천안: 앰버 새틴 + 크림 스톨</text>
+
+      
+      <g class="band">
+        <rect x="0" y="728" width="820" height="92" fill="#F3ECDF"/>
+        <rect x="0" y="728" width="820" height="7" fill="#C9A15A" filter="url(#l15-wc-edge)"/>
+        <text x="26" y="774" font-family="'Bodoni Moda','Gowun Batang','Noto Serif TC','Casa Sans','LXGW WenKai TC','Casa Pen','Didot','Times New Roman',serif" font-size="30" font-weight="700" fill="#C8682A" opacity="0.85" letter-spacing="3">C14</text>
+        <text x="25" y="773" font-family="'Bodoni Moda','Gowun Batang','Noto Serif TC','Casa Sans','LXGW WenKai TC','Casa Pen','Didot','Times New Roman',serif" font-size="30" font-weight="700" fill="#3B2A24" letter-spacing="3">C14</text>
+        <text x="26" y="800" font-family="'Bodoni Moda','Gowun Batang','Noto Serif TC','Casa Sans','LXGW WenKai TC','Casa Pen','Didot','Times New Roman',serif" font-size="13" fill="#3B2A24" letter-spacing="2">EVENING · SIDE B</text>
+        <text x="240" y="768" font-family="'Bodoni Moda','Gowun Batang','Noto Serif TC','Casa Sans','LXGW WenKai TC','Casa Pen','Didot','Times New Roman',serif" font-size="21" fill="#3B2A24" style="white-space:nowrap">12/21 MON · 19:15</text>
+        <text x="240" y="798" font-family="'Gowun Batang','Noto Serif TC','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','Nanum Myeongjo','Noto Serif KR','Batang',serif" font-size="19" fill="#3B2A24"><tspan font-family="'LXGW WenKai TC','Noto Serif TC','Casa Pen','Gowun Batang','Casa Sans','Bodoni Moda','Kaiti TC','DFKai-SB','BiauKai',serif" font-size="21">雅閣 · 文華東方</tspan>  만다린 3층 광둥 정찬</text>
+        <text x="794" y="770" text-anchor="end" font-family="'Bodoni Moda','Gowun Batang','Noto Serif TC','Casa Sans','LXGW WenKai TC','Casa Pen','Didot','Times New Roman',serif" font-size="28" fill="#A4472F">★</text>
+        <text x="794" y="798" text-anchor="end" font-family="'Gowun Batang','Noto Serif TC','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','Nanum Myeongjo','Noto Serif KR','Batang',serif" font-size="16" fill="#3B2A24">과감 OK · C13 재사용</text>
+      </g>
+      <rect x="0" y="0" width="820" height="820" filter="url(#l15-press-grain)" opacity="0.9" style="mix-blend-mode:multiply"/>
+      
+      <path d="M2,2 L818,2 L818,818 L2,818 Z" fill="none" stroke="#3B2A24" stroke-width="1.2" opacity="0.35"/>
+    </g>
+  </g>
+</svg>

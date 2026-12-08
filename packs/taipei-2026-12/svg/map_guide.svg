@@ -1,0 +1,62 @@
+<svg viewBox="0 0 1000 760" role="img" aria-labelledby="gd-t" id="guide-map">
+<title id="gd-t">타이베이와 근교 동네 감 잡기 그림 지도(개념도)</title>
+<defs>
+ <filter id="gd-bleed" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>
+ <filter id="gd-edge"><feMorphology operator="erode" radius="1.4" in="SourceAlpha" result="er"/><feComposite in="SourceGraphic" in2="er" operator="out" result="ring"/><feGaussianBlur in="ring" stdDeviation="1.1" result="rb"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="rb"/><feMergeNode in="rb"/></feMerge></filter>
+ <filter id="gd-grain"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .23 0 0 0 0 .16 0 0 0 0 .14 0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+ <radialGradient id="gd-city" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#E9A07A" stop-opacity=".55"/><stop offset="1" stop-color="#E9A07A" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1000" height="760" fill="#F3ECDF"/>
+<!-- 바다 -->
+<path d="M0 0 H1000 V250 C930 250 880 215 820 222 C760 228 720 168 660 150 C600 132 560 96 500 70 C455 52 420 30 385 52 C350 74 320 120 280 160 C240 200 205 250 170 300 C140 342 90 360 0 370 Z" fill="#6E8594" opacity=".55" filter="url(#gd-bleed)"/>
+<path d="M0 0 H1000 V250 C930 250 880 215 820 222 C760 228 720 168 660 150 C600 132 560 96 500 70 C455 52 420 30 385 52 C350 74 320 120 280 160 C240 200 205 250 170 300 C140 342 90 360 0 370 Z" fill="none" stroke="#3B2A24" stroke-width="1.6" stroke-dasharray="40 4 18 3"/>
+<g stroke="#F5EFE4" stroke-width="2" fill="none" opacity=".8"><path d="M560 60 q14 -8 28 0 q14 8 28 0"/><path d="M700 110 q14 -8 28 0 q14 8 28 0"/><path d="M120 250 q14 -8 28 0 q14 8 28 0"/><path d="M840 160 q14 -8 28 0 q14 8 28 0"/></g>
+<!-- 양밍산 화산 산지 -->
+<path d="M260 300 C300 210 380 170 450 190 C520 205 580 230 600 290 C560 330 470 340 400 335 C340 330 290 330 260 300Z" fill="#B9C7A2" opacity=".75" filter="url(#gd-bleed)"/>
+<path d="M300 288 l40 -58 l36 50 M420 260 l45 -62 l40 52 M500 272 l32 -40 l30 38" stroke="#3B2A24" stroke-width="2" fill="none"/>
+<path d="M300 288 l40 -58 l36 50" stroke="#C9A15A" stroke-width="1.2" fill="none" transform="translate(2 -2)"/>
+<!-- 관음산 -->
+<path d="M120 470 l60 -70 l64 64 Z" fill="#8E7BA3" opacity=".7" filter="url(#gd-bleed)"/>
+<path d="M120 470 l60 -70 l64 64" stroke="#3B2A24" stroke-width="2" fill="none"/>
+<!-- 도심 -->
+<ellipse cx="560" cy="560" rx="200" ry="120" fill="url(#gd-city)"/>
+<!-- 강 -->
+<path d="M150 360 C230 380 300 420 360 470 C400 505 430 540 440 600 C448 650 470 700 500 760" fill="none" stroke="#5F7C82" stroke-width="16" opacity=".75" filter="url(#gd-bleed)" stroke-linecap="round"/>
+<path d="M375 482 C420 470 470 452 520 450 C580 448 640 470 700 450 C760 430 820 420 900 440" fill="none" stroke="#5F7C82" stroke-width="9" opacity=".7" filter="url(#gd-bleed)" stroke-linecap="round"/>
+<!-- 동선(차 30~50분 바깥으로) -->
+<g fill="none" stroke="#A4472F" stroke-width="2.2" stroke-dasharray="7 6" opacity=".85">
+ <path d="M600 545 C560 450 520 330 470 250"/>
+ <path d="M600 545 C650 420 650 250 640 160"/>
+ <path d="M600 545 C480 520 300 420 170 340"/>
+ <path d="M600 545 C520 500 430 440 380 400"/>
+</g>
+<!-- 장소 점 -->
+<g font-family="'Casa Pen','LXGW WenKai TC','Casa Sans','Noto Serif TC','Gowun Batang','Bodoni Moda',cursive" fill="#3B2A24">
+ <circle cx="600" cy="545" r="13" fill="#A4472F" stroke="#3B2A24" stroke-width="2"/><text x="622" y="575" font-size="31">★ 숙소 만다린</text><text x="624" y="600" font-size="22" fill="#5F7C82">둔화북로 · 조용한 업무 동네</text>
+ <rect x="592" y="470" width="70" height="12" rx="3" fill="#1E2836"/><text x="672" y="483" font-size="26">쑹산 공항 · 차 약 10분</text>
+ <circle cx="438" cy="540" r="9" fill="#A4472F"/><text x="300" y="533" font-size="27">다다오청 · 융러시장</text><text x="286" y="556" font-size="21" fill="#5F7C82">옛 강 항구 · 처마 골목</text>
+ <circle cx="500" cy="520" r="7" fill="#A4472F"/><text x="470" y="505" font-size="22">중산 · 명푸</text>
+ <circle cx="380" cy="400" r="10" fill="#4F6B3E"/><text x="250" y="415" font-size="27">베이터우 온천</text>
+ <circle cx="470" cy="245" r="9" fill="#4F6B3E"/><text x="482" y="240" font-size="27">칭톈강 초원</text>
+ <circle cx="340" cy="240" r="9" fill="#C8682A"/><text x="230" y="225" font-size="27">다툰산 ☾</text>
+ <text x="380" y="315" font-size="30" fill="#4F6B3E">양밍산 · 화산 산지 — 시내보다 춥다</text>
+ <circle cx="395" cy="70" r="9" fill="#C8682A"/><text x="270" y="40" font-size="27">푸구이자오 · 푸지 어항 ☾</text>
+ <circle cx="640" cy="160" r="9" fill="#A4472F"/><text x="655" y="190" font-size="27">구이허우 어항 · 게</text>
+ <text x="640" y="80" font-size="27" fill="#F5EFE4">북해안 — 계절풍 바람받이</text>
+ <circle cx="172" cy="340" r="10" fill="#C8682A"/><text x="40" y="320" font-size="27">단수이 ☾ ★★</text><text x="34" y="296" font-size="21" fill="#5F7C82">강 하구 · 붉은 벽돌</text>
+ <text x="112" y="500" font-size="25" fill="#8E7BA3">관음산</text>
+ <text x="455" y="690" font-size="24" fill="#5F7C82" transform="rotate(-70 455 690)">淡水河 단수이강</text>
+ <text x="760" y="418" font-size="22" fill="#5F7C82">基隆河 지룽강</text>
+</g>
+<!-- 거리 감각 -->
+<g font-family="'Casa Sans','Noto Serif TC','LXGW WenKai TC','Gowun Batang','Casa Pen','Bodoni Moda',sans-serif" font-size="17" fill="#A4472F">
+ <text x="532" y="360" transform="rotate(-62 532 360)">차 ≈45분</text>
+ <text x="660" y="330" transform="rotate(-86 660 330)">차 ≈50분</text>
+ <text x="300" y="455" transform="rotate(28 300 455)">차 ≈45분</text>
+ <text x="452" y="470" transform="rotate(34 452 470)">≈30분</text>
+</g>
+<!-- 방위·일몰 -->
+<g transform="translate(900 640)"><circle r="44" fill="none" stroke="#3B2A24" stroke-width="1.4" stroke-dasharray="3 4"/><path d="M0 -40 L8 0 L0 -10 L-8 0Z" fill="#3B2A24"/><text y="-50" text-anchor="middle" font-family="'Bodoni Moda','Gowun Batang','Noto Serif TC','Casa Sans','LXGW WenKai TC','Casa Pen',serif" font-size="20" fill="#3B2A24">N</text><path d="M0 0 L-38 18" stroke="#C9A15A" stroke-width="4" marker-end=""/><circle cx="-42" cy="20" r="7" fill="#C8682A"/><text x="-60" y="62" font-family="'Casa Pen','LXGW WenKai TC','Casa Sans','Noto Serif TC','Gowun Batang','Bodoni Moda',cursive" font-size="22" fill="#3B2A24">해 지는 쪽 244°</text></g>
+<text x="24" y="740" font-family="'Casa Sans','Noto Serif TC','LXGW WenKai TC','Gowun Batang','Casa Pen','Bodoni Moda',sans-serif" font-size="15" fill="#7a6459">개념도 — 방위는 대략, 거리·축척은 왜곡. 이동 분은 추정(≈), 출발 전 지도 앱으로 확인.</text>
+<rect width="1000" height="760" fill="#000" filter="url(#gd-grain)" opacity=".5" style="mix-blend-mode:multiply"/>
+</svg>

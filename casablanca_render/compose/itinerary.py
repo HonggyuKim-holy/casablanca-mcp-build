@@ -1,0 +1,226 @@
+# -*- coding: utf-8 -*-
+"""하루 일정 줄 — stops · meals · look 을 시각순으로 합치고, 구간(수단·분·출발 시각) · 걸음 추정 · 지도 칸(map_spec)을 만든다."""
+from ..caps import geo as capgeo
+from .text import tmin, hm, cut
+
+GEO_MODE = {'walk': 'walk', 'taxi': 'taxi', 'car': 'taxi', 'mrt': 'metro', 'bus': 'bus'}
+MAP_MODE = {'walk': 'walk', 'taxi': 'car', 'car': 'car', 'mrt': 'train', 'bus': 'train'}
+MAX_MAP_PLACES = 12
+MAX_MAP_SEGS = 14
+
+
+def merge_day(day, pd):
+    """→ [item] · item = {t, ts, key, place, name, zh, note, stay, w, m, kinds:set, meal:idx|None, look:bool}"""
+    items = []
+
+    def add(ts, key, name, note, kind, stay=None, w=None, m=None, meal=None):
+        p = pd.places.get(key) if key else None
+        items.append({'t': tmin(ts), 'ts': ts, 'key': key, 'place': p, 'name': (p or {}).get('name') or name or '',
+                      'zh': (p or {}).get('zh') or '', 'note': note or '', 'stay': stay, 'w': w, 'm': m,
+                      'kinds': {kind}, 'meal': meal, 'look': False, 'order': len(items)})
+
+    for s in day['stops']:
+        add(s['t'], s['p'], s['name'], s['n'], 'stop', s['stay'], s['w'], s['m'])
+    for j, ml in enumerate(day['meals']):
+        add(ml['t'], ml['p'], ml['name'], ml['title'] or (ml['must'][0] if ml['must'] else ''), 'meal', meal=j)
+    items.sort(key=lambda x: (x['t'], x['order']))
+    merged = []
+    for it in items:
+        if merged and merged[-1]['key'] and merged[-1]['key'] == it['key'] and merged[-1]['t'] == it['t']:
+            prev = merged[-1]
+            prev['kinds'] |= it['kinds']
+            if it['meal'] is not None:
+                prev['meal'] = it['meal']
+            if it['note'] and it['note'] not in prev['note']:
+                prev['note'] = (prev['note'] + ' · ' + it['note']).strip(' ·')
+            for f in ('stay', 'w', 'm'):
+                prev[f] = prev[f] if prev[f] is not None else it[f]
+            continue
+        merged.append(it)
+    lk = day.get('look')
+    if lk:
+        t0 = tmin(lk['t']) if lk.get('t') else None
+        target = None
+        cands = [it for it in merged if lk.get('p') and it['key'] == lk['p']]
+        if lk.get('p') and not cands:
+            ts = (lk.get('t') or '').split('–')[0] or (merged[-1]['ts'] if merged else '12:00')
+            p = pd.places.get(lk['p'])
+            it = {'t': tmin(ts), 'ts': ts, 'key': lk['p'], 'place': p, 'name': (p or {}).get('name') or '', 'zh': (p or {}).get('zh') or '',
+                  'note': lk.get('title') or '', 'stay': None, 'w': None, 'm': None, 'kinds': {'look'}, 'meal': None,
+                  'look': True, 'order': 999}
+            merged.append(it)
+            merged.sort(key=lambda x: (x['t'], x['order']))
+            target = it
+        else:
+            pool = cands or [it for it in merged if (it['place'] or {}).get('cat') == 'sun'] or merged
+            if pool:
+                target = min(pool, key=lambda it: abs(it['t'] - t0)) if t0 is not None else pool[0]
+        if target:
+            target['look'] = True
+    return merged
+
+
+def _with_parent(pd, k):
+    p = pd.places.get(k) or {}
+    par = p.get('parent')
+    return [k, par] if p.get('parent_coord') and par in pd.places else [k]
+
+
+def _hint_minutes(pd, a, b, mode):
+    """팩 이동 힌트(같은 좌표를 쓰는 부모 장소 힌트까지)."""
+    for aa in _with_parent(pd, a):
+        for bb in _with_parent(pd, b):
+            if aa == bb:
+                continue
+            for h in pd.hint(aa, bb):
+                hm_ = h.get('mode')
+                ok = (hm_ in ('car', 'taxi') and mode in ('taxi', 'car')) or (hm_ == 'walk' and mode == 'walk')
+                if ok and isinstance(h.get('min'), (int, float)):
+                    lo, hi = int(h['min']), int(h.get('max') or h['min'])
+                    return hi, lo, bool(h.get('approx'))
+    return None
+
+
+def legs(items, day, pd, warn, n):
+    """이웃 두 곳 사이 구간 → [leg | None] (len = len(items)-1)."""
+    mode_ko = pd.cfg.get('mode_ko', {})
+    city = pd.cfg.get('geo_city')
+    out = []
+    for i in range(1, len(items)):
+        a, b = items[i - 1], items[i]
+        if a['key'] and a['key'] == b['key']:
+            out.append(None)
+            continue
+        mode = b['m'] or day['move'] or 'taxi'
+        mk = mode_ko.get(mode, mode)
+        minutes, label = None, None
+        hint = _hint_minutes(pd, a['key'], b['key'], mode) if a['key'] and b['key'] else None
+        la, lb = (a['place'] or {}).get('ll'), (b['place'] or {}).get('ll')
+        if hint:
+            hi, lo, approx = hint
+            minutes = hi
+            label = '%s %d~%d분' % (mk, lo, hi) if (lo != hi and not approx) else '%s ≈%d분' % (mk, hi)
+        elif la and lb:
+            km = capgeo.haversine_km(la, lb)
+            r = capgeo.travel_minutes(km, GEO_MODE.get(mode, 'taxi'), city)
+            if r.get('minutes') == 0:
+                out.append({'mode': mode, 'minutes': 0, 'label': '같은 건물', 'same': True, 'dep': None})
+                continue
+            minutes = r.get('minutes')
+            label = '%s ≈%d분' % (mk, minutes)
+        else:
+            label = '%s · 이동 ⏳ 확인 필요' % mk
+        if minutes is not None:
+            # 출발 = 다음 곳 시각 − 이동 분(거꾸로 잡음) — 도착지에서 몇 시간씩 비어 기다리지 않게
+            dep = b['t'] - minutes
+            if dep < a['t']:
+                warn('%d일 %s→%s 시간이 모자람(%s 도착 뒤 이동 ≈%d분이면 %s 도착 · 일정은 %s)'
+                     % (n, cut(a['name'], 10), cut(b['name'], 10), a['ts'], minutes, hm(a['t'] + minutes), b['ts']))
+                dep = a['t']
+            elif a['stay'] is not None and a['t'] + a['stay'] > dep:
+                warn('%d일 %s 머묾 %d분이면 %s에 늦음 — %s 출발(머묾 %d분)로 잡음'
+                     % (n, cut(a['name'], 10), a['stay'], b['ts'], hm(dep), dep - a['t']))
+            elif a['stay'] is not None and dep - (a['t'] + a['stay']) > 90:
+                warn('%d일 %s 머묾 %d분 뒤 %s 출발까지 %d분이 빔 — 일정이나 머묾을 채우세요'
+                     % (n, cut(a['name'], 10), a['stay'], hm(dep), dep - a['t'] - a['stay']))
+        elif a['stay'] is not None:
+            dep = a['t'] + a['stay']
+        else:
+            dep = a['t']
+        out.append({'mode': mode, 'minutes': minutes, 'label': label, 'same': False, 'dep': dep})
+    return out
+
+
+MEAL_CAP = 90      # 머묾분을 안 준 끼니는 다음 일정까지 비어 있어도 90분까지만 체류로 셈
+
+
+def stay_minutes(items, lg):
+    """머무는 분(주어진 값 → 다음 출발 − 도착 · 끼니는 90분까지)."""
+    out = []
+    for i, it in enumerate(items):
+        if it['stay'] is not None:
+            dep = lg[i].get('dep') if i < len(lg) and lg[i] and not lg[i].get('same') else None
+            out.append(min(it['stay'], max(0, dep - it['t'])) if dep is not None else it['stay'])
+        elif i < len(lg) and lg[i] and lg[i].get('dep') is not None:
+            out.append(max(0, lg[i]['dep'] - it['t']))
+        elif i + 1 < len(items) and (i >= len(lg) or lg[i] is None or lg[i].get('same')):
+            out.append(max(0, items[i + 1]['t'] - it['t']))
+        else:
+            out.append(None)
+        if it['stay'] is None and it['meal'] is not None and out[-1]:
+            out[-1] = min(out[-1], MEAL_CAP)
+    return out
+
+
+def steps(items, lg, pd):
+    cfg = pd.cfg
+    spm = cfg.get('steps_per_min', 100)
+    wd = cfg.get('walk_default', {})
+    total = cfg.get('base_steps', 1500)
+    walks = []
+    for it in items:
+        w = it['w'] if it['w'] is not None else wd.get((it['place'] or {}).get('cat'), 0) if it['place'] else 0
+        total += w * spm
+        if it['w']:
+            walks.append(it['name'])
+    for l in lg:
+        if l and l['mode'] == 'walk' and l['minutes']:
+            total += l['minutes'] * spm
+    return int(round(total, -2)), walks
+
+
+def _map_key(it, pd):
+    p = it['place']
+    if not p or not p.get('ll'):
+        return None
+    par = p.get('parent')
+    if p.get('parent_coord') and par in pd.places and pd.places[par].get('ll'):
+        return par
+    return it['key']
+
+
+def map_spec(n, side, day, items, lg, pd, sun, date_line, prev_title, warn):
+    places, segs, order = {}, [], 0
+    dropped = []
+    for it in items:
+        k = _map_key(it, pd)
+        if not k:
+            if it['key'] or it['name']:
+                dropped.append(it['name'])
+            continue
+        p = pd.places[k]
+        if k not in places:
+            if len(places) >= MAX_MAP_PLACES:
+                dropped.append(it['name'])
+                continue
+            e = {'lines': []}
+            if p.get('cat') == 'stay':
+                nm = p.get('name') or k
+                e['name'] = '★ 숙소 · ' + (nm if len(nm) <= 8 else nm.split(' ')[0])
+            else:
+                order += 1
+                e['no'] = str(order)
+            places[k] = e
+        e = places[k]
+        if (p.get('cat') == 'sun' or it['look']) and p.get('cat') != 'stay':
+            e['sun'] = True
+        if len(e['lines']) < 6:
+            e['lines'].append([it['ts'], cut(it['note'] or it['name'], 16)])
+    for nm in dropped:
+        if nm:
+            warn('%d일 지도: %s은 좌표가 없어 지도에서 뺌' % (n, cut(nm, 16)))
+    for i, l in enumerate(lg):
+        if not l or l.get('same'):
+            continue
+        a, b = _map_key(items[i], pd), _map_key(items[i + 1], pd)
+        if not a or not b or a == b or a not in places or b not in places:
+            continue
+        if len(segs) >= MAX_MAP_SEGS:
+            warn('%d일 지도: 선이 %d개를 넘어 뒤를 뺌' % (n, MAX_MAP_SEGS))
+            break
+        segs.append({'a': a, 'b': b, 'label': cut(l['label'].replace(' · 이동 ⏳ 확인 필요', ' ⏳'), 18),
+                     'mode': MAP_MODE.get(l['mode'], 'car')})
+    return {'track': 'TRACK %d · %s' % (n, side), 'head': cut(day['title'], 24),
+            'relay': cut('%s → %s' % (cut(prev_title, 10), cut(day['big'], 16)), 30),
+            'date_line': date_line, 'sun': [sun['sunrise'][:5], sun['sunset'][:5]],
+            'places': places, 'segs': segs}

@@ -1,0 +1,887 @@
+"""카사블랑카 렌더러 MCP 서버 (Streamable HTTP, 경로 /mcp).
+빌더 에이전트가 부르는 도구: list_packs · get_pack · get_example_plan · get_edition · check_plan · render_plan · draw_map
+능력 도구(casablanca_render/caps): sun_times · light_schedule · route_table · fx_table · weather_normals ·
+  weather_forecast · capture_edition · pdf_edition
+render_plan 은 HTML 을 저장하고 공개 주소(/p/<판 번호>.html)를 돌려준다(서체 하위 집합 기본 켬).
+
+환경 변수
+  PORT              기본 8080
+  PUBLIC_BASE_URL   밖에서 보이는 주소(필수 · DEV=1 이면 localhost 허용)
+  MCP_TOKEN         있으면 /mcp 호출에 이 키를 요구(헤더 x-api-key 또는 Authorization: Bearer)
+  RENDER_DIR        판 저장 폴더(컨테이너면 영구 볼륨에 · 인스턴스는 1개로)
+  EDITION_TTL_DAYS  이보다 오래된 판은 지움(기본 45 · 결과 발표 12/21 이후까지 남게)
+  MAX_EDITIONS      판 최대 개수(기본 3000 · 넘으면 오래된 것부터 지움)
+  CAPS_CACHE_MB · FONT_CACHE_MB · PDF_MAX_MB  화면·PDF 캐시 · 서체 캐시 · 공개 PDF 총량 상한(기본 1024 · 512 · 2048)
+  BROWSER_SLOTS · BROWSER_WAIT_S  동시 헤드리스 브라우저 수(기본 1) · 자리 기다리는 초(기본 90)
+"""
+import json, os, re, time, uuid, threading, datetime as dt, hmac
+from typing import Any
+from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
+from starlette.requests import Request
+from starlette.responses import FileResponse, JSONResponse, Response
+from starlette.middleware.gzip import GZipMiddleware
+
+from casablanca_render.render import render, CSP, GLYPH_WARN, final_glyph_check
+from casablanca_render.check import check, summary
+from casablanca_render import patch as patchmod
+from casablanca_render.compose import compose as _compose
+from casablanca_render.compose import packdata as _packdata, packview as _packview
+from casablanca_render.caps import sun as capsun, geo as capgeo, fx as capfx, weather as capweather
+from casablanca_render.caps import fonts as capfonts, capture as capcap
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+PACKS = os.environ.get('PACKS_DIR', os.path.join(ROOT, 'packs'))
+PLANS = os.environ.get('PLANS_DIR', os.path.join(ROOT, 'plans'))
+OUT = os.environ.get('RENDER_DIR', os.path.join(ROOT, 'out', 'editions'))
+DEV = os.environ.get('DEV') == '1'
+BASE = os.environ.get('PUBLIC_BASE_URL', '').rstrip('/')
+# 'auto'(또는 임시값 *.pending): 첫 /mcp 요청의 전달 주소(X-Forwarded-Host · Host)로 공개 주소를 정한다.
+AUTO_BASE = BASE == 'auto' or BASE.endswith('.pending')
+if AUTO_BASE:
+    BASE = 'http://localhost:%s' % os.environ.get('PORT', '8080')
+if not BASE:
+    if not DEV:
+        raise SystemExit('PUBLIC_BASE_URL 이 필요합니다(로컬 시험은 DEV=1).')
+    BASE = 'http://localhost:%s' % os.environ.get('PORT', '8080')
+TOKEN = os.environ.get('MCP_TOKEN', '')
+TTL = float(os.environ.get('EDITION_TTL_DAYS', '45')) * 86400
+MAX_ED = int(os.environ.get('MAX_EDITIONS', '3000'))
+MAX_BODY = 2 * 1024 * 1024
+CAP_CACHE_MB = int(os.environ.get('CAPS_CACHE_MB', '1024'))    # 화면·PDF 캐시 상한
+FONT_CACHE_MB = int(os.environ.get('FONT_CACHE_MB', '512'))    # 서체 하위 집합 캐시 상한
+PDF_MAX_MB = int(os.environ.get('PDF_MAX_MB', '2048'))         # 공개 PDF 총량 상한(넘으면 오래된 PDF 부터 지움)
+ROUTE_ONLINE_S = float(os.environ.get('ROUTE_ONLINE_S', '20'))  # route_table 의 지도 검색 시간 상한
+BROWSER_SLOTS = max(1, int(os.environ.get('BROWSER_SLOTS', '1')))  # 동시에 띄우는 헤드리스 브라우저 수
+BROWSER_WAIT_S = float(os.environ.get('BROWSER_WAIT_S', '90'))   # 자리 기다리는 상한(넘으면 「렌더 미확인」)
+os.makedirs(OUT, exist_ok=True)
+EID = re.compile(r'^[a-f0-9]{12}$')
+PDF_ID = re.compile(r'^[a-f0-9]{12}(?:\.preview)?$')
+NAME = re.compile(r'^[a-z0-9_\-]+$')
+
+mcp = MCPServer(
+    name='casablanca-renderer',
+    instructions=(
+        '카사블랑카 여행기획서 조판기. 판단(장면·끼니·코디·동선)은 에이전트가 하고, 이 서버는 기획 JSON을 '
+        '도시·달 팩의 그림·글꼴로 찍어 공개 링크를 돌려준다. 새 여행의 첫 판: list_packs → get_pack(view="brief") → '
+        'compose_plan(brief) 한 번(판단만 담은 브리프를 서버가 지도·해 시각·타임라인·카드·노트로 채워 찍음). '
+        '규격을 직접 다룰 때는 get_example_plan 으로 보고 render_plan(base="example:<이름>", ops=[...]) 처럼 바뀐 칸만 보낸다. '
+        '분량은 모로코 기획서 수준 — 보이는 본문 38,000자 이하 · 그림 10~15장 · 근거표·출처·탈락 후보·팔레트·끼니 상세는 접는 부록(appendix · fold). '
+        '여행자 반응(별로·땡김·돌발)으로 고칠 때는 이전 판 번호를 base 로 주고 바뀐 칸만 ops 로 보낸다(살아 움직이는 기획서).'),
+    version='0.3.0',
+)
+
+
+def tool_errors(fn):
+    """도구 안 오류를 에이전트가 읽을 수 있는 문장으로(mcp 2.x 는 ToolError 만 문구를 넘김)."""
+    import functools
+    @functools.wraps(fn)
+    def w(*a, **k):
+        t0 = time.time()
+        args = ','.join('%s=%s' % (kk, (str(v)[:40] if kk in ('section_id', 'name', 'base', 'edition', 'pack_id') else len(str(v))))
+                        for kk, v in k.items())
+        ok = 'ok'
+        try:
+            return fn(*a, **k)
+        except (ToolError, ValueError) as e:
+            ok = 'err「%s」' % str(e)[:120]
+            if isinstance(e, ToolError):
+                raise
+            raise ToolError(str(e)[:500]) from None
+        except Exception as e:  # 내부 경로·추적은 숨김
+            ok = 'err(%s)' % type(e).__name__
+            raise ToolError('처리 중 오류(%s)' % type(e).__name__) from None
+        finally:  # 운영 추적: 도구 이름 · 인자 요약(값이 아니라 길이) · 걸린 시간 — 비밀·손님 글은 남기지 않음
+            if ok != 'ok' and fn.__name__ in ('light_schedule', 'draw_map', 'sun_times', 'weather_normals'):
+                # 인자 모양 진단: 좌표·날짜·장소 이름뿐(손님 글 아님)
+                ok += ' args=' + ';'.join('%s:%s:%r' % (kk, type(v).__name__, str(v)[:120]) for kk, v in k.items())
+            print('[tool] %s %s %.1fs %s' % (fn.__name__, ok, time.time() - t0, args), flush=True)
+    return w
+
+
+def _packs():
+    return sorted(d for d in os.listdir(PACKS) if NAME.match(d) and os.path.isfile(os.path.join(PACKS, d, 'pack.json')))
+
+
+def _pack_meta(pid):
+    if not isinstance(pid, str) or pid not in _packs():
+        raise ValueError('없는 팩: %s (있는 팩: %s)' % (str(pid)[:40], ', '.join(_packs())))
+    return json.load(open(os.path.join(PACKS, pid, 'pack.json'), encoding='utf-8'))
+
+
+def _examples():
+    return sorted(f[:-10] for f in os.listdir(PLANS) if f.endswith('.plan.json'))
+
+
+def _load_base(base):
+    if not isinstance(base, str):
+        raise ValueError('base 는 문자열')
+    if base.startswith('example:'):
+        nm = base[8:]
+        if nm not in _examples():
+            raise ValueError('없는 예시: %s (있는 예시: %s)' % (nm[:40], ', '.join(_examples())))
+        return json.load(open(os.path.join(PLANS, nm + '.plan.json'), encoding='utf-8'))
+    base = _edition_id(base)  # 판 번호 또는 판 링크
+    p = os.path.join(OUT, base + '.json')
+    if not os.path.isfile(p):
+        raise ValueError('없는 판: %s' % base)
+    return json.load(open(p, encoding='utf-8'))['plan']
+
+
+def _resolve(plan, base, ops):
+    if plan is None and base is None:
+        raise ValueError('plan 이나 base 가운데 하나는 있어야 함')
+    doc = plan if plan is not None else _load_base(base)
+    if ops:
+        doc = patchmod.apply(doc, ops)
+    return doc
+
+
+def _pack_dir_of(doc):
+    pid = doc.get('pack') if isinstance(doc, dict) else None
+    return os.path.join(PACKS, pid) if isinstance(pid, str) and pid in _packs() else None
+
+
+def _svgs(doc):
+    try:
+        return _pack_meta(doc.get('pack')).get('svg', {}).keys()
+    except ValueError:
+        return []
+
+
+def _try_render(doc):
+    try:
+        html, rep = render(doc, PACKS)
+        return html, rep, None
+    except ValueError as e:
+        return None, None, str(e)
+
+
+def _sweep():
+    """오래된 판 정리(TTL · 최대 개수)."""
+    now = time.time()
+    files = []
+    for f in os.listdir(OUT):
+        if f.endswith('.json') and EID.match(f[:-5]):
+            p = os.path.join(OUT, f); files.append((os.path.getmtime(p), f[:-5]))
+    files.sort()
+    drop = [e for t, e in files if now - t > TTL]
+    keep = [e for t, e in files if now - t <= TTL]
+    if len(keep) >= MAX_ED:
+        drop += keep[:len(keep) - MAX_ED + 1]
+    for e in drop:
+        for ext in ('.json', '.html', '.pdf', '.preview.pdf') + tuple('.%s.png' % k for k in SHOTS):
+            try: os.remove(os.path.join(OUT, e + ext))
+            except OSError: pass
+    _sweep_caches()
+
+
+def _entry_size(p):
+    if os.path.isfile(p):
+        return os.path.getsize(p)
+    n = 0
+    for dp, _, fs in os.walk(p):
+        for f in fs:
+            try: n += os.path.getsize(os.path.join(dp, f))
+            except OSError: pass
+    return n
+
+
+def _prune(folder, max_bytes, ttl=None, match=None, grace=600):
+    """folder 맨 위 항목(파일·폴더)을 오래된 것부터 지워 총량을 max_bytes 아래로(+ ttl 넘은 것). 방금 쓴 것(grace 초)은 둔다."""
+    import shutil
+    if not os.path.isdir(folder):
+        return 0
+    now, items = time.time(), []
+    for f in os.listdir(folder):
+        if match and not match(f):
+            continue
+        p = os.path.join(folder, f)
+        try:
+            items.append((os.path.getmtime(p), _entry_size(p), p))
+        except OSError:
+            pass
+    items.sort()
+    total, gone = sum(s for _, s, _ in items), 0
+    for t, s, p in items:
+        if now - t < grace:
+            continue
+        if total <= max_bytes and not (ttl and now - t > ttl):
+            continue
+        try:
+            shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+            total -= s; gone += 1
+        except OSError:
+            pass
+    return gone
+
+
+_LAST_CACHE_SWEEP = [0.0]
+
+
+def _sweep_caches(force=False):
+    """능력 캐시·공개 PDF 총량 상한(디스크 고갈 방지) · 10분에 한 번. 지운 PDF·화면은 도구를 다시 부르면 새로 만든다."""
+    if not force and time.time() - _LAST_CACHE_SWEEP[0] < 600:
+        return
+    _LAST_CACHE_SWEEP[0] = time.time()
+    mb = 1024 * 1024
+    _prune(capcap.CACHE_DIR, CAP_CACHE_MB * mb, ttl=TTL)                 # 화면·PDF 캐시(판마다 수십~백 MB)
+    _prune(capfonts.CACHE_DIR, FONT_CACHE_MB * mb, ttl=TTL)              # 하위 집합 woff2(판마다 새 글자 조합)
+    _prune(OUT, PDF_MAX_MB * mb, match=lambda f: f.endswith('.pdf'))    # 공개 PDF(전체판 약 110MB)
+
+
+@mcp.tool(description='쓸 수 있는 도시·달 팩 목록(도시 · 달 · 그림 수)과 견본 기획 이름.')
+@tool_errors
+def list_packs() -> dict:
+    packs = []
+    for p in _packs():
+        m = _pack_meta(p)
+        packs.append({'id': p, 'city': m.get('city'), 'month': m.get('month'), 'art_count': len(m.get('svg', {}))})
+    return {'packs': packs, 'examples': _examples()}
+
+
+@mcp.tool(description='팩 하나의 그림 이름(종류별)과 팔레트. 기획 JSON에서 그림은 이 이름으로만 부른다: 장면 look, 끼니 food, 지도 map, 글 안에서는 {{svg:이름}}. '
+                      'view="brief": compose_plan 브리프 쓰기용 압축 목록(장소 키 · 음식 키 · 쓸 수 있는 코디 키 · 제철 · 태그 · 칸 요약) — 「표시」에 「쓰지 말 것」인 장소는 넣지 않는다.')
+@tool_errors
+def get_pack(pack_id: str, view: str = 'art') -> dict:
+    m = _pack_meta(pack_id)
+    if view == 'brief':
+        return _packview.brief_view(_packdata.load(os.path.join(PACKS, pack_id)))
+    if view not in ('art', None, ''):
+        raise ValueError('view 는 "art" 또는 "brief"')
+    groups = {}
+    for nm, info in m.get('svg', {}).items():
+        groups.setdefault(nm.split('_')[0], []).append({'name': nm, 'label': info.get('label', '')})
+    return {'id': m['id'], 'city': m.get('city'), 'month': m.get('month'), 'palette': m.get('palette'), 'art': groups}
+
+
+@mcp.tool(description='견본 기획 JSON(규격 견본 · 기본 taipei_v6 = 모로코 기획서 분량: 보이는 본문 약 30,000자 · 그림 14장 · 지면 11개 · 근거는 접는 부록). section_id 를 주면 그 지면만(예: d1) · 쉼표로 여러 지면을 한 번에(예: "back,d1,notes,alt") — 전체는 약 125KB. 예전 긴 판은 name="taipei_v5". 규격 설명은 SCHEMA.md.')
+@tool_errors
+def get_example_plan(name: str = 'taipei_v6', section_id: str | None = None) -> dict:
+    plan = _load_base('example:' + str(name))
+    if section_id:
+        want = [x.strip() for x in str(section_id).split(',') if x.strip()]   # 「back,d1,notes,alt」 — 한 번에 여러 지면
+        got = {s.get('id'): s for s in plan['sections'] if s.get('id') in want}
+        miss = [w for w in want if w not in got]
+        if miss:
+            raise ValueError('없는 지면: %s · 있는 지면: %s' % (', '.join(miss)[:60], ', '.join(str(s.get('id')) for s in plan['sections'])))
+        if len(want) == 1:
+            return got[want[0]]
+        return {'sections': [got[w] for w in want], 'note': '자리(/sections/n)는 get_example_plan() 지면 목록 순서'}
+    skel = {k: v for k, v in plan.items() if k != 'sections'}
+    skel['sections'] = [{'type': s['type'], 'id': s.get('id')} for s in plan['sections']]
+    skel['note'] = '지면 목록만 보임. section_id 로 받기(쉼표로 여러 지면을 한 번에).'
+    return skel
+
+
+def _edition_id(ref):
+    """판 번호 또는 판 링크(…/p/<판>.html)에서 판 번호를 뽑는다 — 고객이 링크를 그대로 붙여 넣어도 되게."""
+    m = re.search(r'([a-f0-9]{12})(?:\.html)?/?\s*$', str(ref or '').strip())
+    if not m:
+        raise ValueError('판 번호(12자리)나 판 링크를 주세요')
+    return m.group(1)
+
+
+@mcp.tool(description='이미 찍은 판 읽기 — 고객이 「이 기획서에서 ○○ 바꿔 줘」라고 할 때 먼저 부른다. edition 에는 판 번호나 판 링크를 그대로. section_id 없으면 지면 목록·요약·판 이력, 있으면 그 지면 전체(고칠 칸의 경로를 찾는 데 씀). 브리프로 만든 판이면 brief 도 돌려준다 — 그때는 compose_plan(base=판 번호, ops=[brief 의 바뀐 칸]) 으로 고친다. 그 밖의 판은 render_plan(base=판 번호, ops=[...]).')
+@tool_errors
+def get_edition(edition: str, section_id: str | None = None) -> dict:
+    eid = _edition_id(edition)
+    p = os.path.join(OUT, eid + '.json')
+    if not os.path.isfile(p):
+        raise ValueError('없는 판: %s' % eid)
+    rec = json.load(open(p, encoding='utf-8'))
+    plan = rec['plan']
+    secs = plan.get('sections', []) if isinstance(plan.get('sections'), list) else []
+    if section_id:
+        for i, s in enumerate(secs):
+            if isinstance(s, dict) and s.get('id') == section_id:
+                return {'edition': eid, 'path': '/sections/%d' % i, 'section': s}
+        raise ValueError('없는 지면: %s · 있는 지면: %s' % (str(section_id)[:40], ', '.join(str(s.get('id')) for s in secs if isinstance(s, dict))))
+    chain, cur = [], rec
+    while cur and len(chain) < 30:  # 판 이력(부모를 따라 올라감)
+        chain.append({'edition': cur['id'], 'label': cur.get('label'), 'created': cur.get('created')})
+        par = cur.get('parent')
+        pp = os.path.join(OUT, par + '.json') if isinstance(par, str) and EID.match(par) else None
+        cur = json.load(open(pp, encoding='utf-8')) if pp and os.path.isfile(pp) else None
+    out = {'edition': eid, 'url': '%s/p/%s.html' % (BASE, eid), 'pack': plan.get('pack'), 'summary': summary(plan),
+           'sections': [{'path': '/sections/%d' % i, 'type': s.get('type'), 'id': s.get('id')} for i, s in enumerate(secs) if isinstance(s, dict)],
+           'history': chain}
+    cb = plan.get('compose')
+    if isinstance(cb, dict) and isinstance(cb.get('brief'), dict):  # 브리프로 만든 판: 지면 대신 브리프를 고친다
+        out['brief'] = cb['brief']
+        out['revise'] = ('이 판은 브리프로 만든 판 — 지면을 받지 말고 이 brief 에서 바꿀 칸만 '
+                         'compose_plan(base="%s", ops=[{"op":"set","path":"/days/1/meals/2","value":{…}}]) 로 고친다. '
+                         '경로의 숫자는 0부터(둘째 날 = days/1). 끼니 칸: t · p(장소 키) · dish(음식 키) · must · no · why · alt.' % eid)
+    return out
+
+
+@mcp.tool(description='찍기 전 점검: 렌더 가능 여부 + 내용 계약 가운데 셀 수 있는 항목(장면=코디 카드, 날마다 지도·타임라인·해 시각·차선책·비용, 끼니 카드, 제철·크레딧, 그림 이름, 문서 안 링크·id 중복, 분량 — 보이는 본문 38,000자 이하 · 접힌 부록 20,000자 이하 · 그림 10~15장).')
+@tool_errors
+def check_plan(plan: dict | None = None, base: str | None = None, ops: list | None = None) -> dict:
+    doc = _resolve(plan, base, ops)
+    html, rep, err = _try_render(doc)
+    res = check(doc, _svgs(doc), html=html, render_error=err, pack_dir=_pack_dir_of(doc))
+    return {'pass': all(r['ok'] for r in res), 'failed': [r for r in res if not r['ok']], 'total': len(res),
+            'warnings': (rep or {}).get('warnings', []), 'maps': (rep or {}).get('maps', []),
+            'visible_chars': (rep or {}).get('visible_chars'), 'appendix_chars': (rep or {}).get('appendix_chars'),
+            'figures': (rep or {}).get('figures')}
+
+
+@mcp.tool(description='기획 JSON을 HTML 여행서로 찍어 공개 링크를 돌려준다. 처음 판: base="example:taipei_v6" + ops(바뀐 칸). 고친 판: base=이전 판 번호나 판 링크 + ops(고객이 「이 기획서에서 ○○ 바꿔 줘」라고 하면 먼저 get_edition 으로 읽고 바꿀 칸만). plan 전체를 직접 줘도 된다. 돌려주는 것: 판 번호 · 링크 · 점검 결과 · 채팅용 요약(링크가 안 열리면 이 요약을 답에 그대로 넣는다) · fonts(서체 하위 집합 결과) · 분량(visible_chars 보이는 본문 · appendix_chars 접힌 부록 · figures 그림 장수 — 상한 38,000자 · 20,000자 · 10~15장(날이 적으면 하한이 낮아짐)). subset_fonts(기본 true): 찍은 뒤 쓰인 글자만 남게 서체를 다시 잘라 넣는다(약 1~3초) — 실패하면 자르지 않은 판을 그대로 내고 fonts.error 에 이유.')
+@tool_errors
+def render_plan(plan: dict | None = None, base: str | None = None, ops: list | None = None, label: str | None = None,
+                subset_fonts: bool = True) -> dict:
+    doc = _resolve(plan, base, ops)
+    parent = None if not isinstance(base, str) else (base if base.startswith('example:') else _edition_id(base))
+    return _publish(doc, parent, label, subset_fonts)
+
+
+def _publish(doc, parent, label, subset_fonts, source=None):
+    """렌더 → 서체 하위 집합 → 글자 점검 → check → 저장 → 반환(render_plan · compose_plan 공용)."""
+    html, rep, err = _try_render(doc)
+    if err:
+        raise ValueError('찍지 못함: ' + err)
+    html, font_rep = _subset_fonts(html) if subset_fonts else (html, {'applied': False, 'why': 'subset_fonts=false'})
+    # 빠진 글자 경고는 최종 판(실제로 실린 서체 면 · 글 줄의 스택) 기준으로 다시 낸다 — 팩 fonts.css 기준 거짓 경보 제거
+    try:
+        gw, gmap = final_glyph_check(html)
+        rep['warnings'] = [w for w in rep.get('warnings', []) if GLYPH_WARN not in w] + gw
+        for mp in rep.get('maps', []):
+            if mp.get('id') in gmap:
+                mp['glyphs_missing'] = gmap[mp['id']]
+    except Exception:
+        pass   # 점검 실패는 판을 막지 않는다(찍을 때 낸 경고를 그대로 둠)
+    res = check(doc, _svgs(doc), html=html, pack_dir=_pack_dir_of(doc))
+    _sweep()
+    eid = uuid.uuid4().hex[:12]
+    open(os.path.join(OUT, eid + '.html'), 'w', encoding='utf-8').write(html)
+    rec = {'id': eid, 'parent': parent, 'label': str(label or '')[:200],
+           'created': dt.datetime.now(dt.timezone.utc).isoformat(), 'plan': doc}
+    if source:
+        rec['source'] = source
+    json.dump(rec, open(os.path.join(OUT, eid + '.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+    return {'edition': eid, 'parent': parent, 'url': '%s/p/%s.html' % (BASE, eid),
+            'bytes': len(html.encode('utf-8')), 'fonts': font_rep, 'missing_art': rep['missing_art'], 'checks_pass': all(r['ok'] for r in res),
+            'checks_failed': [r for r in res if not r['ok']], 'warnings': rep.get('warnings', []), 'maps': rep.get('maps', []),
+            'visible_chars': rep.get('visible_chars'), 'appendix_chars': rep.get('appendix_chars'), 'figures': rep.get('figures'),
+            'summary': summary(doc)}
+
+
+COMPOSE_DESC = (
+    '새 여행 기획서의 첫 판은 이 도구를 한 번만 부른다. 브리프(판단만 · 5일 약 4~6천 자)를 주면 서버가 지도 · 해 시각 · 타임라인 · '
+    '코디/끼니 카드 · 제철 · 출발 전 노트 · 차선책 · 크레딧을 채워 찍고 판 번호와 링크를 돌려준다. '
+    '장소 · 음식 · 코디는 get_pack(pack_id, view="brief") 의 키로만 쓴다(이름을 주면 키로 바꾸고 경고). '
+    '칸: pack · trip{start(YYYY-MM-DD · 팩 달 안), who, rel?, visits?(「둘 다 처음」), days?(전체 날 수), party?, stay?, '
+    'flights?{out,back}, budget?[하한,상한], steps?, tags?, headline?, title?, wish?, star?} · '
+    'rules[[조건,기준,방법]] · risks[[위험,판단 시각,대안]]×3 · decide?[[시각·날,신호,결정]](현장 결정표 · 없으면 risks 로) · ask? · assume? · '
+    'days[{title, mood, big?, screen[장면,판단,예약,옷,비], move?, stops[[시각,장소키,메모,머묾분?,걷는분?]], '
+    'meals[{t,p,dish?,must[],no?,why?,alt?}], look{card,p,t,title,mom?}, alt[[신호,대안]], cost[하한,상한]}]. '
+    '그림 하한: 날마다 look 1 + 끼니마다 dish(5일이면 10장 이상) — look 을 빼면 서버가 그날 해 지는 곳의 빛에 맞춰 고르고 경고. '
+    '모르는 값은 비워 두면 「⏳ 확인 필요」로 찍힌다(지어내지 않음). 5일보다 길면 앞 5일만 찍고 나머지 날은 제목만. '
+    '브리프가 틀리면 경로가 든 짧은 오류 — 그 칸만 고쳐 다시 부른다. '
+    '고쳐 찍기: get_edition(판) 이 brief 를 돌려주면 compose_plan(base=판 번호, ops=[brief 의 바뀐 칸만]) — 지면 JSON 을 고치지 않는다. '
+    '돌려줌: render_plan 과 같은 모양 + composed(브리프 글자 수 · 날 수 · 걸음 · 그림 계획 · 지면 경로) + next. '
+    '고칠 때(고객 반응 · 점검 실패 칸)는 compose_plan 을 다시 부르지 말고 render_plan(base=이 판 번호, ops=[바뀐 칸만]).')
+
+
+@mcp.tool(description=COMPOSE_DESC)
+@tool_errors
+def compose_plan(brief: Any = None, label: str | None = None, subset_fonts: bool = True, base: str | None = None,
+                 ops: list | None = None) -> dict:
+    parent, today = None, None
+    if base:  # 고쳐 찍기: 이 판의 브리프(get_edition 이 보여 줌)에 ops 를 얹어 다시 조립
+        parent = _edition_id(base)
+        cb = _load_base(base).get('compose')
+        if not isinstance(cb, dict) or not isinstance(cb.get('brief'), dict):
+            raise ValueError('이 판은 브리프로 만든 판이 아님 · render_plan(base=판, ops) 로 고치세요')
+        if brief in (None, '', {}):
+            brief = cb['brief']
+        today = cb.get('today')
+        if ops:
+            brief = patchmod.apply(brief, ops)
+    elif brief in (None, '', {}):
+        raise ValueError('brief 가 필요함(고쳐 찍기면 base=판 번호 + ops)')
+    plan, crep = _compose(brief, PACKS, today=today)
+    out = _publish(plan, parent, label or (('고친 판 · ' if parent else '첫 판 · ') + str(crep['who'])[:60]), subset_fonts, source='compose')
+    out['warnings'] = crep['warnings'] + out['warnings']
+    out['composed'] = {'brief_chars': crep['brief_chars'], 'days': crep['days'], 'days_dropped': crep['dropped'],
+                       'steps': crep['steps'], 'figures_plan': crep['figures_plan'], 'residue_ok': crep['residue_ok'],
+                       'sections': [{'path': '/sections/%d' % i, 'id': sec.get('id')} for i, sec in enumerate(plan['sections'])]}
+    out['next'] = '고칠 때: get_edition(판) 으로 brief 를 보고 compose_plan(base=이 판 번호, ops=[brief 의 바뀐 칸만 · 경로는 /days/1/meals/2 처럼])'
+    return out
+
+
+# ---------------------------------------------------------------- 능력 도구(casablanca_render/caps)
+# 빌더가 한 번 호출로 쓰게 묶었다. 값을 지어내지 않는다: 못 구한 칸은 None + status/label(「미확인」·「확인 필요」).
+SHOTS = ('first_390', 'first_1280', 'sheet')
+DATE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
+
+
+def _subset_fonts(html):
+    """찍은 HTML 의 서체를 쓰인 글자만 남게 다시 자른다. 실패하면 원래 HTML + 이유(판은 막지 않는다)."""
+    t0 = time.perf_counter()
+    try:
+        r = capfonts.subset_html_report(html)
+    except Exception as e:
+        return html, {'applied': False, 'error': '%s: %s' % (type(e).__name__, str(e)[:200]),
+                      'ms': round((time.perf_counter() - t0) * 1000)}
+    out = r['html'] if isinstance(r.get('html'), str) and r['html'] else html
+    removed = ['%s %s' % (f.get('family'), f.get('weight')) for f in (r.get('faces') or [])
+               if isinstance(f, dict) and f.get('removed')]
+    if removed:  # 면을 빼면 그 글이 시스템 서체로 바뀐다 — 크기 몇 % 때문에 판 모양을 바꾸지 않는다
+        return html, {'applied': False, 'error': '하위 집합이 서체 면을 뺌(%s) — 자르지 않은 판을 냄' % ', '.join(removed)[:200],
+                      'needs_check': [str(x)[:160] for x in (r.get('needs_check') or [])][:6],
+                      'ms': round((time.perf_counter() - t0) * 1000)}
+    before, after = len(html.encode('utf-8')), len(out.encode('utf-8'))
+    if after >= before:  # 줄지 않으면 원본(이미 하위 집합인 팩 서체)
+        out, after = html, before
+    cov = r.get('coverage') or {}
+    return out, {'applied': out is not html, 'bytes_before': before, 'bytes_after': after,
+                 'saved_bytes': before - after, 'saved_pct': round((before - after) * 100.0 / before, 2) if before else 0,
+                 'chars_used': cov.get('chars_used'), 'uncovered': cov.get('uncovered'),
+                 'needs_check': [str(x)[:160] for x in (r.get('needs_check') or [])][:6],
+                 'ms': round((time.perf_counter() - t0) * 1000)}
+
+
+def _num(v, name, lo, hi):
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        raise ValueError('%s 는 숫자: %r' % (name, str(v)[:40])) from None
+    if not (lo <= f <= hi):
+        raise ValueError('%s 범위 밖(%s~%s): %s' % (name, lo, hi, f))
+    return f
+
+
+def _day(v, name='date'):
+    s = str(v or '').strip()
+    if not DATE.match(s):
+        raise ValueError('%s 는 YYYY-MM-DD: %r' % (name, s[:40]))
+    try:
+        return dt.date.fromisoformat(s)
+    except ValueError:
+        raise ValueError('%s 가 없는 날짜: %s' % (name, s)) from None
+
+
+def _tz(v):
+    from zoneinfo import ZoneInfo
+    s = str(v or '').strip()
+    try:
+        ZoneInfo(s)
+    except Exception:
+        raise ValueError('tz 는 IANA 시간대 이름(예: Asia/Taipei): %r' % s[:40]) from None
+    return s
+
+
+def _lng(d):
+    return d.get('lng', d.get('lon'))
+
+
+def _pack_dir(pack_id):
+    if pack_id is None:
+        return None
+    _pack_meta(pack_id)  # 없는 팩이면 ValueError
+    return os.path.join(PACKS, pack_id)
+
+
+def _edition_html(edition):
+    eid = _edition_id(edition)
+    p = os.path.join(OUT, eid + '.html')
+    if not os.path.isfile(p):
+        raise ValueError('없는 판: %s' % eid)
+    return eid, p
+
+
+@mcp.tool(description='일출·일몰 한 곳·하루. 언제: 장면의 해 시각·「일몰 −N분 도착」을 쓰기 전. '
+          '돌려주는 것: sunrise · sunset · civil_dawn · civil_dusk · golden_start(HH:MM, 현지) · verdict(일치 | 일치(조회 1곳) | 확인 필요 | 미확인) · '
+          'backcalc(ok | provisional | forbidden = 일몰 역산 허용 여부) · source · as_of · notes. 계산값(NOAA)과 공개 조회(USNO → sunrise-sunset.org)를 대조한다. '
+          '못 구하면: 조회가 안 되면 verdict「미확인」 + backcalc「forbidden」(일몰 역산 금지 — 대체 장면). lookups=2 면 조회 두 곳 대조(2차 게이트).')
+@tool_errors
+def sun_times(lat: float, lng: float, date: str, tz: str, lookups: int = 1) -> dict:
+    lat, lng = _num(lat, 'lat', -90, 90), _num(lng, 'lng', -180, 180)
+    if lookups not in (1, 2):
+        raise ValueError('lookups 는 1 또는 2')
+    r = capsun.sun_times(lat, lng, _day(date).isoformat(), _tz(tz), lookups=lookups)
+    r.pop('calc', None)  # 계산 내부값(ISO·분) — 표시 값은 위 칸에 이미 있다
+    return r
+
+
+@mcp.tool(description='빛의 시간표 — 장면 여러 개의 「일몰 기준 도착 시각」을 한 번에. 언제: 날마다 일몰·노을 장면을 배치할 때(장면마다 따로 부르지 말고 묶어서). '
+          'scenes: [{lat, lng, date(YYYY-MM-DD), tz, place?, lead?}] (최대 60) · lead 는 [60,80](일몰−80~−60분 도착 창 · 기본) 또는 정수 N. '
+          '돌려주는 것: rows(같은 순서) — date · place · sunrise · golden_start · sunset · civil_dusk · arrive_from · arrive_by · verdict · backcalc · label(한 줄 한국어) · source · as_of. '
+          '못 구하면: 조회가 안 된 행은 arrive_* 가 null 이고 label 에 「일몰 역산 금지(대체 장면)」. allow_provisional=true 면 계산값으로 잠정 도착 시각 + 「2차 게이트 재조회 필수」.')
+@tool_errors
+def light_schedule(scenes: list[dict], allow_provisional: bool = False) -> dict:
+    if not isinstance(scenes, list) or not scenes:
+        raise ValueError('scenes 는 비지 않은 목록')
+    if len(scenes) > 60:
+        raise ValueError('scenes 는 60개까지(받은 수: %d)' % len(scenes))
+    items = []
+    for i, it in enumerate(scenes):
+        if not isinstance(it, dict):
+            raise ValueError('scenes[%d] 는 객체' % i)
+        try:
+            row = {'lat': _num(it.get('lat'), 'lat', -90, 90), 'lon': _num(_lng(it), 'lng', -180, 180),
+                   'date': _day(it.get('date')).isoformat(), 'tz': _tz(it.get('tz')),
+                   'place': str(it['place'])[:80] if it.get('place') else None}
+        except ValueError as e:
+            raise ValueError('scenes[%d]: %s' % (i, e)) from None
+        if it.get('lead') is not None:
+            row['lead'] = tuple(it['lead']) if isinstance(it['lead'], list) else it['lead']
+        items.append(row)
+    t0 = time.perf_counter()
+    rows = capsun.light_table(items, allow_provisional=bool(allow_provisional))
+    return {'rows': rows, 'unconfirmed': sum(1 for r in rows if r['backcalc'] != 'ok'),
+            'ms': round((time.perf_counter() - t0) * 1000)}
+
+
+@mcp.tool(description='동선표 — 장면 순서대로 장소 사이 거리·방위·이동 분, 그리고 숙소 기준 방위·거리. 언제: 하루 동선을 짜거나 지도·타임라인의 이동 칸을 채울 때. '
+          'places: 장소 키·이름(팩 places.json 기준 · 예: "mingfu") 또는 {name, ll:[lat,lng], mode?}(최대 30). stay: 숙소 키·이름·[lat,lng](없으면 팩의 숙소). '
+          'pack: 팩 id(기본 = 팩이 하나면 그것). mode: walk | taxi | mrt 등(구간별로 places[i].mode). '
+          '돌려주는 것: places(좌표 · 출처 · status · from_stay{방위·km}) · legs[{a, b, km, bearing, direction, minutes, label, source}]. 이동 분은 언제나 「추정」. '
+          '못 구하면: 좌표를 못 찾은 장소는 ll=null · status「확인 필요」, 그 구간은 분·km 를 내지 않는다(지어내지 않음).')
+@tool_errors
+def route_table(places: list, stay: str | list | dict | None = None, pack: str | None = None, mode: str = 'taxi',
+                city: str | None = None) -> dict:
+    if not isinstance(places, list) or len(places) < 1:
+        raise ValueError('places 는 비지 않은 목록')
+    if len(places) > 30:
+        raise ValueError('places 는 30개까지(받은 수: %d)' % len(places))
+    for i, p in enumerate(places):
+        if not isinstance(p, (str, dict, list)) or (isinstance(p, str) and not p.strip()):
+            raise ValueError('places[%d] 는 장소 이름·키, {name, ll} 또는 [lat,lng]' % i)
+    for i, p in enumerate(places + [stay]):  # 이름은 지도 검색어가 된다 — 길이 제한
+        texts = [p] if isinstance(p, str) else [p.get(k) for k in ('key', 'name', 'zh', 'mode')] if isinstance(p, dict) else []
+        if any(isinstance(t, str) and len(t) > 120 for t in texts):
+            raise ValueError('%s 의 이름·키는 120자까지' % ('stay' if i == len(places) else 'places[%d]' % i))
+    if city is not None and len(str(city)) > 60:
+        raise ValueError('city 는 60자까지')
+    if pack is None and len(_packs()) == 1:
+        pack = _packs()[0]
+    pdir = _pack_dir(pack)
+    if city is None and pack:
+        city = _pack_meta(pack).get('city')
+    # 팩에 없는 이름은 Nominatim(초당 1회 · 한 번 최대 8초)으로 찾는다 — 30곳이면 몇 분이 걸릴 수 있어 조회 시간을 묶는다.
+    # 시간을 넘긴 뒤의 장소는 네트워크를 부르지 않고 「확인 필요」(좌표 null)로 둔다.
+    return capgeo.legs(places, pack=pdir, stay=stay, mode=str(mode)[:20], city=city, online_budget_s=ROUTE_ONLINE_S)
+
+
+@mcp.tool(description='환산표 — 현지 통화 금액을 원화(또는 quote)로. 언제: 비용 칸·예산표를 쓰기 전(하루 한 번이면 충분). '
+          'base: 통화 코드(예: TWD) · quote 기본 KRW · date: YYYY-MM-DD(미래 날짜면 최신 고시) · amounts: 환산할 금액 목록(없으면 통화별 기본 100·500·1000 등) · '
+          'verify=true 면 출처 두 곳 차 ≤ 1% 대조. 돌려주는 것: rate(1 base = quote) · as_of(고시 날짜) · source · rows[{amount_label, value, value_label}] · status. '
+          '못 구하면: status「확인 필요」 · 각 행 value=null · value_label「환율 확인 필요」(값을 지어내지 않음).')
+@tool_errors
+def fx_table(base: str, quote: str = 'KRW', date: str | None = None, amounts: list[float] | None = None,
+             verify: bool = False) -> dict:
+    if date is not None:
+        date = _day(date).isoformat()
+    if amounts is not None:
+        if not isinstance(amounts, list) or len(amounts) > 20:
+            raise ValueError('amounts 는 20개까지의 숫자 목록')
+        amounts = [_num(a, 'amounts', 0, 1e12) for a in amounts]
+        amounts = [int(a) if a == int(a) else a for a in amounts]
+    t0 = time.perf_counter()
+    r = capfx.get_rate(base, quote, date, verify=bool(verify))
+    t = capfx.conversion_table(base, quote, amounts, rate_result=r)
+    t['rate_detail'] = {k: r.get(k) for k in ('status', 'rate', 'as_of', 'source', 'requested_date', 'notes', 'tried', 'error') if k in r}
+    t['ms'] = round((time.perf_counter() - t0) * 1000)
+    return t
+
+
+@mcp.tool(description='평년 날씨 — 여행 날짜 범위의 날마다 평균 최고·최저·일교차·강수일 비율 + 옷 겹 수 힌트. 언제: 여행 전 기획서(코디·차선책)를 쓸 때. '
+          'lat·lng · start·end(YYYY-MM-DD · 최대 31일) · place(표시용). 자료: Open-Meteo 과거 자료(ECMWF ERA5 재분석 · 최근 10년 · 같은 날짜 ±3일) — 관측소 30년 평년값이 아님을 source 에 적는다. '
+          '돌려주는 것: days[{date, tmax_avg, tmin_avg, diurnal_avg, wet_day_ratio, precip_avg_mm, status, layers}] · source. '
+          '못 구하면: 그날 값은 null · status·label「평년값 미확인」.')
+@tool_errors
+def weather_normals(lat: float, lng: float, start: str, end: str | None = None, place: str = '') -> dict:
+    lat, lng = _num(lat, 'lat', -90, 90), _num(lng, 'lng', -180, 180)
+    d0 = _day(start, 'start'); d1 = _day(end, 'end') if end else d0
+    n = (d1 - d0).days + 1
+    if n < 1 or n > 31:
+        raise ValueError('날짜 범위는 1~31일(받은 범위: %d일)' % n)
+    from concurrent.futures import ThreadPoolExecutor
+    t0 = time.perf_counter()
+    days = [(d0 + dt.timedelta(days=i)).isoformat() for i in range(n)]
+    def one(d):
+        r = capweather.normals(lat, lng, d, place=str(place)[:80])
+        r['layers'] = capweather.layers_hint(r)
+        return r
+    with ThreadPoolExecutor(min(6, n)) as ex:
+        rows = list(ex.map(one, days))
+    src = {k: v for k, v in (rows[0].get('source') or {}).items() if k != 'url'}  # 날마다 url 은 행 source 에
+    return {'place': place, 'lat': lat, 'lng': lng, 'source': src, 'days': rows,
+            'unconfirmed': sum(1 for r in rows if r.get('status') != 'ok'), 'ms': round((time.perf_counter() - t0) * 1000)}
+
+
+@mcp.tool(description='당일 예보 — 현장판(여행 중) 용. 오늘부터 16일 안의 날짜만. 언제: 여행 중 「내일 비 와?」·당일 코디를 고칠 때. '
+          '돌려주는 것: tmax · tmin · diurnal · precip_mm · precip_prob_pct · weather_label · layers(옷 겹 수 힌트) · source · checked_at. '
+          '못 구하면(16일 밖·조회 실패): 값 null · status·label「예보 미확인」 — 그때는 weather_normals 를 쓴다.')
+@tool_errors
+def weather_forecast(lat: float, lng: float, date: str, place: str = '') -> dict:
+    lat, lng = _num(lat, 'lat', -90, 90), _num(lng, 'lng', -180, 180)
+    r = capweather.forecast(lat, lng, _day(date).isoformat(), place=str(place)[:80])
+    r['layers'] = capweather.layers_hint(r)
+    return r
+
+
+_BROWSER = threading.BoundedSemaphore(BROWSER_SLOTS)
+
+
+def _scrub(v):
+    """서버 안 경로(설치 폴더·판 폴더·임시 폴더)를 결과 문구에서 지운다."""
+    import tempfile
+    if isinstance(v, str):
+        for p in (OUT, ROOT, tempfile.gettempdir()):
+            v = v.replace(p, '…').replace(p.replace('\\', '/'), '…')
+        return v[:300]
+    if isinstance(v, list):
+        return [_scrub(x) for x in v[:8]]
+    if isinstance(v, dict):
+        return {k: _scrub(x) for k, x in v.items()}
+    return v
+
+
+def _busy(eid, pdf=False):
+    r = {'edition': eid, 'status': '렌더 미확인', 'label': '렌더 미확인', 'busy': True,
+         'note': '다른 화면·PDF 작업이 %d초 넘게 브라우저를 쓰는 중 — 잠시 뒤 다시 부른다' % BROWSER_WAIT_S}
+    if pdf:
+        r.update(url=None, chat_line=capcap.PDF_CHAT_LINE)
+    else:
+        r['images'] = {}
+    return r
+
+
+def _thumb(path, width=200):
+    """작은 썸네일 base64(JPEG) — 에이전트 맥락을 아끼려고 기본 꺼 둔다."""
+    import base64, io
+    from PIL import Image
+    im = Image.open(path).convert('RGB')
+    im.thumbnail((width, width * 3))
+    buf = io.BytesIO(); im.save(buf, 'JPEG', quality=60)
+    return 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode()
+
+
+@mcp.tool(description='판 화면 확인 — 찍은 판의 휴대폰(390px)·데스크톱(1280px) 스크롤 없는 첫 화면 PNG와 한 벌 검사 콘택트 시트(표지·바탕·지도·음식 컷·코디 5종 격자). '
+          '언제: render_plan 뒤 「첫 화면이 제대로 나오나·그림 자리가 다 찼나」를 확인할 때(브라우저 한 번 · 같은 판은 캐시). '
+          '돌려주는 것: images{first_390, first_1280, sheet: 공개 PNG 주소} · sheet_missing(빠진 그림 종류) · sheet_complete · warnings. thumbs=true 면 작은 JPEG base64(약 5~15KB씩)도. '
+          '못 구하면(서버에 브라우저 없음·시간 초과): status「렌더 미확인」 + structure(HTML 구조 점검: 뷰포트·인쇄 규칙·그림 자리 수) · images 는 찍힌 것만.')
+@tool_errors
+def capture_edition(edition: str, thumbs: bool = False) -> dict:
+    import shutil
+    eid, path = _edition_html(edition)
+    if not _BROWSER.acquire(timeout=BROWSER_WAIT_S):  # 동시 호출마다 브라우저를 띄우면 메모리·CPU 고갈
+        return _busy(eid)
+    try:
+        r = capcap.capture_all(path, include_full=False, pdf=None)
+    finally:
+        _BROWSER.release()
+    _sweep_caches()
+    src = {}
+    for f in r.get('first_screens') or []:
+        src['first_%d' % f['width']] = f.get('file')
+    if (r.get('contact_sheet') or {}).get('file'):
+        src['sheet'] = r['contact_sheet']['file']
+    images, th = {}, {}
+    for k, f in src.items():
+        if k in SHOTS and f and os.path.isfile(f):
+            dst = os.path.join(OUT, '%s.%s.png' % (eid, k))
+            shutil.copyfile(f, dst)
+            images[k] = '%s/p/%s/%s.png' % (BASE, eid, k)
+            if thumbs:
+                th[k] = _thumb(dst)
+    cs = r.get('contact_sheet') or {}
+    out = {'edition': eid, 'status': r.get('status'), 'label': r.get('label'), 'images': images,
+           'sheet_complete': cs.get('complete'), 'sheet_missing': cs.get('missing'),
+           'warnings': _scrub((r.get('warnings') or [])[:8]), 'failed': _scrub(r.get('failed')), 'source': r.get('source'),
+           'as_of': r.get('as_of'), 'cached': r.get('cached'), 'elapsed_ms': r.get('elapsed_ms')}
+    if r.get('status') != 'ok':
+        out['structure'] = _scrub(r.get('structure')); out['note'] = _scrub(str(r.get('note') or ''))
+    if thumbs:
+        out['thumbs'] = th
+    return out
+
+
+@mcp.tool(description='판 PDF — 찍은 판을 A4 PDF(배경 인쇄 · 인쇄 규칙 반영)로 만들어 공개 링크 /p/<판>.pdf 를 돌려준다. '
+          '언제: 손님이 「PDF로 줘·인쇄할래」라고 할 때만(큰 판은 30초~1분 · 같은 판은 캐시). svg 필터가 많은 판은 필터 생략판(fidelity 에 표시). '
+          'full=false 면 첫 3쪽만(수 초 · 확인용 · 주소는 /p/<판>.preview.pdf — 전체판 링크를 덮지 않음). 돌려주는 것: url · pages · bytes · a4 · fidelity · elapsed_ms. '
+          '못 구하면(브라우저 없음·시간 초과): status「렌더 미확인」 + chat_line(「문서 맨 위 🖨 인쇄용 PDF로 저장 버튼」 안내 — 답에 그대로 넣는다).')
+@tool_errors
+def pdf_edition(edition: str, full: bool = True) -> dict:
+    eid, path = _edition_html(edition)
+    # 전체판과 첫 3쪽판은 다른 파일 — 이미 건넨 전체 PDF 링크가 미리보기로 바뀌지 않게
+    name = eid + ('.pdf' if full else '.preview.pdf')
+    dst = os.path.join(OUT, name)
+    if not _BROWSER.acquire(timeout=BROWSER_WAIT_S):
+        return _busy(eid, pdf=True)
+    try:
+        r = capcap.render_pdf(path, out_path=dst, full=bool(full))
+    finally:
+        _BROWSER.release()
+    _sweep_caches()
+    pdf = r.get('pdf') or {}
+    if r.get('status') != 'ok':
+        return {'edition': eid, 'status': r.get('status'), 'label': r.get('label'), 'url': None,
+                'chat_line': r.get('chat_line') or capcap.PDF_CHAT_LINE, 'note': _scrub(str(r.get('note') or '')),
+                'elapsed_ms': r.get('elapsed_ms')}
+    return {'edition': eid, 'status': 'ok', 'url': '%s/p/%s' % (BASE, name), 'full': pdf.get('full'),
+            'pages': pdf.get('pages'), 'bytes': os.path.getsize(dst) if os.path.isfile(dst) else pdf.get('bytes'),
+            'a4': pdf.get('a4'), 'fidelity': pdf.get('fidelity'), 'source': r.get('source'),
+            'as_of': r.get('as_of'), 'cached': r.get('cached'), 'elapsed_ms': r.get('elapsed_ms')}
+
+
+MAPS_OUT = os.path.join(OUT, 'maps')
+MAP_ID = re.compile(r'^[a-f0-9]{16}$')
+
+
+@mcp.tool(description='그림 지도 그리기 — 하루 일정(MapSpec)을 팩 지형·화풍으로 그려 보고서와 함께 돌려준다(찍지 않고 지도만 확인). '
+          '언제: 새 일정의 지도를 기획 JSON 에 넣기 전 겹침·빠진 글자를 미리 볼 때. 기획 JSON 에서는 daytop 블록의 map_spec 칸에 같은 spec 을 넣으면 render_plan 이 그 자리에서 그린다. '
+          'spec: {track, head, relay, date_line, sun:[일출,일몰], places:{키: {lines:[[시각|null, 할 일]], no?, sun?} — 키가 팩 places.json 장소면 좌표·이름·아이콘을 채움(ref 로 다른 키 지정) · '
+          '팩에 없는 곳은 ll·name·icon·cat(stay|food|nature|hub|sun) 직접}, segs:[{a, b, label, mode(car|walk|train|boat|plane)}], note?:[줄]}. '
+          'pack: 팩 id(기본 = 팩이 하나면 그것). preview=true 면 PNG(브라우저 한 번 · 약 3~10초)도. inline_svg=true 면 SVG 문자열도(약 90KB — 기본 끔). '
+          '돌려주는 것: svg_url · png_url? · hard(출판을 막는 겹침 목록 · 비면 깨끗) · glyphs_missing(팩 서체에 없는 글자) · warnings · report(축척 · 라벨 거리) · ms. '
+          '못 그리면: 규격 오류를 「어느 칸 · 왜」 한 줄로(ToolError) — 팩에 좌표가 없는 장소는 ll 을 직접 줘야 함(지어내지 않음).')
+@tool_errors
+def draw_map(spec: dict, pack: str | None = None, preview: bool = False, inline_svg: bool = False) -> dict:
+    import hashlib
+    from casablanca_render import mapgen, maps as mapsmod
+    if pack is None and len(_packs()) == 1:
+        pack = _packs()[0]
+    pdir = _pack_dir(pack)
+    if not pdir:
+        raise ValueError('pack 이 필요합니다(있는 팩: %s)' % ', '.join(_packs()))
+    raw = json.dumps(spec, ensure_ascii=False, sort_keys=True, default=str)
+    if len(raw) > 200_000:
+        raise ValueError('spec 이 너무 큼(%d자 > 200000)' % len(raw))
+    key = hashlib.sha256((pack + '|' + raw).encode()).hexdigest()[:16]
+    os.makedirs(MAPS_OUT, exist_ok=True)
+    _prune(MAPS_OUT, 256 * 1024 * 1024, ttl=TTL)          # 어느 길로 나가든 먼저 정리(예외·브라우저 사용 중에도)
+    sp, jp = os.path.join(MAPS_OUT, key + '.svg'), os.path.join(MAPS_OUT, key + '.json')
+    out = None
+    if os.path.isfile(sp) and os.path.isfile(jp):          # 같은 (팩, spec) = 같은 지도 — 다시 계산하지 않는다
+        try:
+            out = json.load(open(jp, encoding='utf-8'))
+            svg = open(sp, encoding='utf-8').read() if inline_svg else None
+            out['cached'] = True
+        except (OSError, ValueError):
+            out = None
+    if out is None:
+        r = mapgen.make_map(spec, pdir, 'map-' + key[:8])
+        if r['svg'] is None:
+            raise ValueError(' / '.join(r['warnings'])[:500] or '지도를 그리지 못함')
+        svg = r['svg']
+        open(sp, 'w', encoding='utf-8', newline='').write(svg)
+        out = {'id': r['id'], 'svg_url': '%s/p/maps/%s.svg' % (BASE, key), 'used': r['used'], 'hard': r['hard'],
+               'clean': not r['hard'], 'glyphs_missing': r['glyphs_missing'], 'warnings': r['warnings'],
+               'report': {k: r['report'][k] for k in ('p', 'S', 'cost', 'nudged', 'orient', 'label_dist', 'seg_label_dist')},
+               'bytes': len(svg.encode()), 'ms': r['ms']}
+        json.dump(out, open(jp, 'w', encoding='utf-8'), ensure_ascii=False, default=str)
+        out['cached'] = False
+    if preview:
+        pp = os.path.join(MAPS_OUT, key + '.png')
+        if not os.path.isfile(pp):
+            if not _BROWSER.acquire(timeout=BROWSER_WAIT_S):
+                out['png_url'] = None; out['preview_note'] = '렌더 미확인(브라우저 사용 중)'
+                return out
+            hp = os.path.join(MAPS_OUT, key + '.html')
+            try:
+                svg_txt = open(sp, encoding='utf-8').read()
+                open(hp, 'w', encoding='utf-8').write('<!DOCTYPE html><html><head><meta charset="utf-8"><style>%s body{margin:0} *{animation:none!important}svg{display:block;width:1000px;height:auto}</style></head><body>%s</body></html>'
+                                                      % (open(os.path.join(pdir, 'fonts.css'), encoding='utf-8').read() if os.path.isfile(os.path.join(pdir, 'fonts.css')) else '', svg_txt))
+                with capcap.Browser() as b:
+                    b.open(hp, 1000, 1320)
+                    b.shot(pp)
+            except Exception as e:
+                out['png_url'] = None; out['preview_note'] = '렌더 미확인(%s)' % type(e).__name__
+                return out
+            finally:
+                _BROWSER.release()
+                try: os.remove(hp)
+                except OSError: pass
+        out['png_url'] = '%s/p/maps/%s.png' % (BASE, key)
+    if inline_svg:
+        out['svg'] = svg if svg is not None else open(sp, encoding='utf-8').read()
+    return out
+
+
+@mcp.custom_route('/p/maps/{key}.{ext}', methods=['GET'])
+async def serve_map(request: Request) -> Response:
+    key, ext = request.path_params['key'], request.path_params['ext']
+    p = os.path.join(MAPS_OUT, '%s.%s' % (key, ext))
+    if not MAP_ID.match(key) or ext not in ('svg', 'png') or not os.path.isfile(p):
+        return Response('없는 지도', status_code=404)
+    return FileResponse(p, media_type='image/svg+xml' if ext == 'svg' else 'image/png',
+                        headers={'Cache-Control': 'public, max-age=300', 'X-Content-Type-Options': 'nosniff',
+                                 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'"})
+
+
+PAGE_HEADERS = {'Cache-Control': 'public, max-age=300', 'Content-Security-Policy': CSP,
+                'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer'}
+
+
+@mcp.custom_route('/p/{eid}.html', methods=['GET'])
+async def serve_edition(request: Request) -> Response:
+    eid = request.path_params['eid']
+    p = os.path.join(OUT, eid + '.html')
+    if not EID.match(eid) or not os.path.isfile(p):
+        return Response('없는 판', status_code=404)
+    return FileResponse(p, media_type='text/html; charset=utf-8', headers=PAGE_HEADERS)
+
+
+@mcp.custom_route('/p/{eid}.pdf', methods=['GET'])
+async def serve_pdf(request: Request) -> Response:
+    eid = request.path_params['eid']  # <판> 또는 <판>.preview
+    p = os.path.join(OUT, eid + '.pdf')
+    if not PDF_ID.match(eid) or not os.path.isfile(p):
+        return Response('없는 PDF', status_code=404)
+    return FileResponse(p, media_type='application/pdf', headers={'Cache-Control': 'public, max-age=300',
+                        'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer'})
+
+
+@mcp.custom_route('/p/{eid}/{shot}.png', methods=['GET'])
+async def serve_shot(request: Request) -> Response:
+    eid, shot = request.path_params['eid'], request.path_params['shot']
+    p = os.path.join(OUT, '%s.%s.png' % (eid, shot))
+    if not EID.match(eid) or shot not in SHOTS or not os.path.isfile(p):
+        return Response('없는 화면', status_code=404)
+    return FileResponse(p, media_type='image/png', headers={'Cache-Control': 'public, max-age=300',
+                        'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer'})
+
+
+@mcp.custom_route('/healthz', methods=['GET'])
+async def health(request: Request) -> Response:
+    return JSONResponse({'ok': True, 'packs': _packs(), 'auth': bool(TOKEN), 'base': BASE})
+
+
+class Guard:
+    """/mcp 접속 키 확인 + 요청 크기 제한(순수 ASGI · 스트리밍 응답을 건드리지 않음)."""
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope['type'] == 'http' and scope['path'].startswith('/mcp'):
+            h = {k.decode().lower(): v.decode() for k, v in scope.get('headers', [])}
+            if AUTO_BASE:
+                host = (h.get('x-forwarded-host') or h.get('host') or '').split(',')[0].strip()
+                if re.match(r'^[A-Za-z0-9.\-]+(:\d+)?$', host) and not host.startswith(('localhost', '127.', '0.0.0.0')):
+                    proto = (h.get('x-forwarded-proto') or 'https').split(',')[0].strip()
+                    global BASE
+                    BASE = '%s://%s' % (proto if proto in ('http', 'https') else 'https', host)
+            if TOKEN:
+                got = h.get('x-api-key') or (h.get('authorization', '')[7:] if h.get('authorization', '').lower().startswith('bearer ') else '')
+                if not hmac.compare_digest(got.encode(), TOKEN.encode()):
+                    return await JSONResponse({'error': 'unauthorized'}, status_code=401)(scope, receive, send)
+            try:
+                if int(h.get('content-length', '0')) > MAX_BODY:
+                    return await JSONResponse({'error': 'too large'}, status_code=413)(scope, receive, send)
+            except ValueError:
+                return await JSONResponse({'error': 'bad length'}, status_code=400)(scope, receive, send)
+        return await self.app(scope, receive, send)
+
+
+_inner = mcp.streamable_http_app(stateless_http=True, json_response=True, host='0.0.0.0', max_request_body_size=MAX_BODY)
+_inner.add_middleware(GZipMiddleware, minimum_size=1024)
+app = Guard(_inner)
+
+if __name__ == '__main__':
+    import uvicorn
+    uvicorn.run(app, host='0.0.0.0', port=int(os.environ.get('PORT', '8080')), proxy_headers=True, forwarded_allow_ips='*')

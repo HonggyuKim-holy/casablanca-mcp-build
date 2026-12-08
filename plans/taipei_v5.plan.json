@@ -1,0 +1,2016 @@
+{
+ "schema": "casablanca.plan/1",
+ "pack": "taipei-2026-12",
+ "meta": {
+  "title": "해가 가장 짧은 닷새 — 타이베이, 저녁이 강물에 번질 때 · 2026.12.18–12.22 · 판 v5",
+  "description": "타이베이 12월 4박 5일 맞춤 여행서 · 출발 전 판 v5 · 2026-12-04",
+  "lang": "ko"
+ },
+ "art_brief": {
+  "pack": "오리지널 (기본 스타일 팩) · 타이베이 2026-12판",
+  "seed": {
+   "type": "song",
+   "title": "淡水暮色",
+   "year": 1957,
+   "credit": "작사 葉俊麟 · 작곡·노래 洪一峰",
+   "borrowed": "정서·시대 결·레코드라는 물건의 형식",
+   "not_borrowed": "가사·음원·멜로디·재킷 이미지·로고·얼굴"
+  },
+  "title": "해가 가장 짧은 닷새",
+  "subtitle": "타이베이, 저녁이 강물에 번질 때",
+  "verse": {
+   "text": "冬至在月中，霜雪兩頭空",
+   "kind": "실재 민간 속담",
+   "ko": "동지가 달 한가운데 드는 해엔, 눈도 서리도 비켜 간다",
+   "src": [
+    "https://en.cofacts.tw/article/3etmldpkgfaph",
+    "https://uptogo.com.tw/?p=1592955"
+   ]
+  },
+  "medium": "수채 담채 + 세피아 펜 + 1950s LP 재킷 오프셋 인쇄 결(판 어긋남·망점)",
+  "stage": "motion",
+  "line": "세피아 먹 끊기는 한 선, 색면이 선 밖으로 1~3px 넘침, 랜드마크는 등불 금 한 선 겹침",
+  "texture": [
+   "coldpress paper grain",
+   "wet edge",
+   "bleed displacement",
+   "halftone on darks",
+   "1-2px orange plate misregistration"
+  ],
+  "constants": {
+   "paper": "#F3ECDF",
+   "ink": "#3B2A24",
+   "skin": "#F4E3D3",
+   "gold": "#C9A15A",
+   "filters": [
+    "wc-bleed",
+    "wc-edge",
+    "press-grain"
+   ]
+  },
+  "palette": {
+   "tamsui-dusk": "#E9A07A",
+   "guanyin-violet": "#8E7BA3",
+   "river-silt": "#5F7C82",
+   "night-river": "#1E2836",
+   "lantern-gold": "#C9A15A",
+   "redbrick-fort": "#A4472F",
+   "mullet-roe": "#C8682A",
+   "tangyuan-white": "#F5EFE4",
+   "sulphur-steam": "#B9C7A2",
+   "miscanthus-silver": "#D8D2C2",
+   "northeast-rain": "#6E8594",
+   "paper-coldpress": "#F3ECDF",
+   "sepia-ink": "#3B2A24",
+   "skin-flat": "#F4E3D3"
+  },
+  "light": "16:30-17:35 magic hour (sunset 17:07-17:09); rain days = same gradient pressed to northeast-rain, lamps stronger",
+  "composition": "비대칭, 수평선 1/3, 원은 화면 밖으로 크롭, 인물 세로 2/3+ 한쪽, 하늘 여백 크게",
+  "fonts": {
+   "display": [
+    "Noto Serif TC 900",
+    "Bodoni Moda"
+   ],
+   "serif_ko": "Gowun Batang",
+   "body": "Pretendard",
+   "hand": [
+    "Nanum Pen Script",
+    "LXGW WenKai TC"
+   ]
+  },
+  "cover": "LP 재킷(-2°) + 왼쪽 오비 띠(시구) + 오른쪽으로 빠져나와 잘리는 레코드=해(라벨 mullet-roe), ★★ 인물 왼쪽 1/3 어깨 너머 돌아봄, 제목은 재킷 아래 테두리에 걸쳐 왼쪽 정렬",
+  "structure": "LP: Front Cover / Back Cover 트랙리스트 / Obi Notes(제철) / SIDE A T1-3 / SIDE B T4-5 / Singles(코디=싱글 재킷) / Liner Notes / Alternate Takes(차선책) / Hidden Track / Credits",
+  "motion": [
+   "disc slow spin",
+   "sun 1x sink 2-3%",
+   "river shimmer",
+   "map route draw",
+   "single sleeve slide-out",
+   "food/onsen steam"
+  ],
+  "food": "윤기=종이 여백, 농도=물감 농도, 김=흐린 붓 상승, 효과선·의성어 없음, 손글씨 메뉴명+맛 한마디",
+  "map": "담채 그림 지도, 숙소 중앙·실제 방위·수단/분·시각+할 일·☀/☾, 일몰 244° 금 화살표",
+  "season": [
+   "동지 12/22 04:50(음력 11/14)",
+   "숭어 어기·숭어알",
+   "낮 10h34m",
+   "동북 계절풍 비·안개",
+   "온천 성수기",
+   "끝물 은빛 억새"
+  ],
+  "render_tier": "free (inline SVG/CSS + SVG/CSS motion)"
+ },
+ "nav": [
+  {
+   "href": "#back",
+   "html": "한눈에"
+  },
+  {
+   "href": "#season",
+   "html": "🌿 제철"
+  },
+  {
+   "href": "#d1",
+   "html": "<b>1일</b>12/18 금"
+  },
+  {
+   "href": "#d2",
+   "html": "<b>2일</b>12/19 토"
+  },
+  {
+   "href": "#d3",
+   "html": "<b>3일</b>12/20 일"
+  },
+  {
+   "href": "#d4",
+   "html": "<b>4일</b>12/21 월 ★★"
+  },
+  {
+   "href": "#d5",
+   "html": "<b>5일</b>12/22 화 동지"
+  },
+  {
+   "href": "#singles",
+   "html": "코디 22장"
+  },
+  {
+   "href": "#notes",
+   "html": "돈과 준비물"
+  },
+  {
+   "href": "#alt",
+   "html": "비 올 때 · 틀어질 때"
+  },
+  {
+   "href": "#credits",
+   "html": "출처"
+  }
+ ],
+ "cover": {
+  "sr_title": "해가 가장 짧은 닷새 — 타이베이, 저녁이 강물에 번질 때 · 2026.12.18–12.22 · 판 v5",
+  "svg_desk": "cover_desk_plain",
+  "svg_mob": "cover_mob_plain",
+  "headline_html": "해가 <em>가장 짧은</em> 닷새",
+  "title": "타이베이, 저녁이 강물에 번질 때",
+  "dates": "2026.12.18 — 12.22",
+  "place_line": "臺北 · 淡水",
+  "sun_line": "☀ 06:34 · ☾ 17:09 · 낮 10h 35m · 244° 서남서",
+  "scene_line": "12.21 MON 동지 전야 · 淡水 情人橋 단수이 연인의 다리 · ↓ SIDE A",
+  "edition": "TPE-1218 · 33⅓ R.P.M. · 판 v4 · 2026-12-04",
+  "badge": {
+   "head": "冬至",
+   "lines": [
+    "12/22",
+    "04:50"
+   ],
+   "foot": "마지막 날 새벽"
+  },
+  "record_time": "17:09",
+  "record_arc": "SIDE B · TRACK 4 · 冬至前夜 · 12.21 MON · 淡水 TAMSUI · 33⅓ R.P.M. ·",
+  "seal": "PRIVATE PRESSING · TAIPEI · 1218 ·"
+ },
+ "sections": [
+  {
+   "type": "sheet",
+   "id": "back",
+   "cls": [
+    "back"
+   ],
+   "style": "",
+   "html": "<div class=\"kick\">Back Cover · 재킷 뒷면</div>\n<div class=\"back-grid\">\n<div>\n<h2 class=\"sheet-title\">닷새, 다섯 트랙</h2>\n<p class=\"lead\">해가 1년 중 가장 짧은 닷새입니다. 날마다 해가 지는 17시 남짓을 중심에 두고, 하늘 → 산 → 바다 → 강 하구 → 다시 하늘로 풍경을 바꿔 가며 짰습니다.</p>\n<div class=\"side-h\">SIDE A</div>\n<ol class=\"tracks\">\n<li><span class=\"tn\">1</span><span class=\"tt\"><a href=\"#d1\">하늘 → 도시의 강</a><small>김포 오후 비행 · 다다오청 부두의 해 진 뒤 26분 · 숭어 철 첫 밤</small></span><span class=\"tm\">12/18 금 · ☾ 17:07</span></li>\n<li><span class=\"tn\">2</span><span class=\"tt\"><a href=\"#d2\">산 — 끝물 억새와 화산 능선</a><small>시장 아침 국수 · 칭톈강 바람 · 다툰산 일몰 · 채소 국물 양고기 냄비</small></span><span class=\"tm\">12/19 토 · ☾ 17:08</span></li>\n<li><span class=\"tn\">3</span><span class=\"tt\"><a href=\"#d3\">바다 — 북쪽 끝 겨울 바다, 밤은 온천</a><small>완리 게 찜 · 맨 북쪽 곶 바람길 · 방파제 노을 · Villa 32 탕</small></span><span class=\"tm\">12/20 일 · ☾ 17:08</span></li>\n</ol>\n<div class=\"side-h\">SIDE B</div>\n<ol class=\"tracks\">\n<li><span class=\"tn\">4</span><span class=\"tt\"><a href=\"#d4\">붉은 벽돌 언덕과 강 하구 ★★</a><small>온천 아침 · 홍마오청 · 단수이 연인의 다리 노을 · 동지 전야 정찬</small></span><span class=\"tm\">12/21 월 · ☾ 17:09</span></li>\n<li><span class=\"tn\">5</span><span class=\"tt\"><a href=\"#d5\">동지 — 새벽의 도시 → 하늘</a><small>04:50 동지 · 짠 탕위안 한 그릇 · 14:30 귀국 비행</small></span><span class=\"tm\">12/22 화 · ☀ 06:34</span></li>\n</ol>\n<p class=\"small muted\">뒤에 더: <a href=\"#singles\">코디 22장 모아 보기</a> · <a href=\"#notes\">돈 · 준비물 · 연락처</a> · <a href=\"#alt\">비 올 때 · 틀어질 때</a> · <a href=\"#hidden\">동지 다음 날</a> · <a href=\"#credits\">출처</a></p>\n</div>\n<div>\n<a aria-label=\"표지 룩 카드로 가기\" href=\"#s13\"><figure class=\"thumb\">{{svg:back_thumb}}</figure></a>\n<div class=\"thumb-cap\">표지 룩 — 12/21 17:09 단수이, 잉크 네이비 코트와 앰버 새틴</div>\n<h3 style=\"margin-top:22px\">한눈 요약</h3>\n<dl class=\"glance\">\n<dt>동행</dt><dd>50대 남성 · 40대 여성, 연인 두 분 · 타이베이 처음 방문 <span class=\"tag as\">⚠ 가정</span></dd>\n<dt>날짜·박수</dt><dd><span class=\"nw\">2026-12-18(금) – 12-22(화)</span> · 4박 5일</dd>\n<dt>교통</dt><dd>가는 편 김포 → 쑹산 <span class=\"nw\">BR155 13:50 → 15:35</span> · 오는 편 쑹산 → 김포 <span class=\"nw\">BR156 14:30 → 18:00</span> · 시내는 호텔 차·대절 차·택시</dd>\n<dt>숙소</dt><dd>만다린 오리엔탈 타이베이 2박 → 베이터우 Villa 32 1박(객실 온천) → 만다린 1박</dd>\n<dt>두 축</dt><dd>① 제철 미식(숭어 · 겨울 냄비 · 완리 게 끝물 · 동지 탕위안) ② 해 질 녘 자연(산 · 바다 · 강 하구 · 온천 김)</dd>\n<dt>식사 흐름</dt><dd>기내 생선 → 숭어 한 상 → 시장 청새치 국수 → 산의 백숙 → 채소 국물 양고기 → 호텔 죽 → 게 찜 → 숭어알 파스타 → 차와 귤 → 온천 라멘 → 광둥 정찬 → 위스키 한 잔 → 동지 짠 탕위안</dd>\n<dt>풍경 흐름</dt><dd>구름 위 오후 해 → 강가의 남은 빛 → 은빛 억새 능선 → 북해안 방파제 노을 → 숲속 온천 김 → 붉은 벽돌 언덕 → 강 하구 노을 → 동지의 첫 빛 → 다시 하늘</dd>\n<dt>판</dt><dd>v3 · 출발 전 판(답 받기 전) · 2026-12-04 작성 · 출발까지 <span class=\"num\">14일</span></dd>\n</dl>\n</div>\n</div>\n<div class=\"ask\" id=\"ask\">\n<div class=\"k\">BEFORE WE PRESS · 먼저 두 가지만 여쭐게요</div>\n<h3>이 두 답에 따라 기획서의 길잡이 분량이 달라집니다</h3>\n<ol>\n<li><b>타이베이에 몇 번 가 보셨나요?</b></li>\n<li><b>모두 합쳐 몇 박쯤 머무셨나요?</b> <span class=\"small muted\">(기억에 남는 곳 · 다시 가고 싶은 곳이 있으면 함께)</span></li>\n</ol>\n<p>지금 판은 <b>처음 가신다고 가정</b>하고 짰습니다 — 동네 감 잡기 지도와 음식마다 「익숙한 것에 빗댄 한 줄」을 넣었습니다. 여러 번 가 보셨다면 길잡이는 줄이고, 만다린·Villa 32·단수이 같은 좋은 곳은 그대로 두되 지난번과 다른 시간대의 장면을 하나씩 넣습니다.</p>\n</div>\n<div class=\"why\">\n<div><b>붐비는 곳은 뺐습니다</b>호객·인파가 싫다고 하셔서, 유명 명소 대신 시간대가 비는 강가·산·온천을 골랐습니다.</div>\n<div><b>단 것 대신 맑고 진한 국물</b>동지 탕위안도 짠 쪽으로, 기름·튀김은 메뉴마다 <span class=\"nw\">⛔ 표시로</span> 걸렀습니다.</div>\n<div><b>평소보다 한 단계 과감한 색</b>버건디 새틴 · 앰버 새틴처럼, 해 질 녘 빛에서 가장 살아나는 색으로 맞췄습니다.</div>\n</div>\n<div class=\"sem info\"><b>이번 판에서 바뀐 것</b> — ① 그림 속 옷을 글과 맞췄습니다(C10 카디건 · C12 발목 코트와 목 스카프 · 비치던 데님) — 그분 곁의 남성도 글에 적힌 옷 색으로 그렸습니다. ② ★★ 날씨 교체를 12/19 ↔ 12/21 오후 맞바꿈 한 가지로 줄이고, 「붐빔 · 짠맛 · 몸 녹이기」 신호 줄을 차선책 지도에 더했습니다. ③ 일몰 시각을 출처 가운데 늦은 값 하나로 통일했습니다(12/19 17:08 · 12/21 17:09).</div>\n<details id=\"assume\">\n<summary>⚠ 가정 — 아직 여쭙지 못해 정해 둔 것 8가지 (펼쳐 보기)</summary>\n<table>\n<thead><tr><th>#</th><th>정한 것</th><th>답이 오면 바뀌는 곳</th></tr></thead>\n<tbody>\n<tr><td>1</td><td><b>익숙함 = 처음</b>(타이베이를 잘 모르는 분 기준). 그래서 <a href=\"#guide\">동네 감 잡기</a> 지면과 음식마다 「익숙한 것에 빗댄 한 줄」을 넣었습니다.</td><td>여러 번 가 보셨다면 길잡이를 결론 한 줄로 줄이고, 다시 가는 곳엔 지난번과 다른 장면을 하나 넣습니다. 좋은 곳(만다린·Villa 32·단수이)은 가 보셨어도 그대로 둡니다.</td></tr>\n<tr><td>2</td><td>동행: 50대 남성 + 40대 여성, 연인 · 로맨틱한 겨울 여행</td><td>코디·식당 좌석·💞 관계 이유</td></tr>\n<tr><td>3</td><td>날짜: 12/18(금) ~ 12/22(화) 4박 5일 · 서울 출발 · 김포–쑹산</td><td>항공·일몰 시각·요일별 휴무 전부</td></tr>\n<tr><td>4</td><td>취향: 제철·현지 정통 미식, 바다·산·온천, 붐빔·호객 싫음, 쇼핑 최소</td><td>장소·끼니 선택</td></tr>\n<tr><td>5</td><td>코디: 동행 위주(남성 한 줄) · 우아함 6 : 발랄함 4 · 「평소보다 한 단계 과감」 · 굽은 미들힐까지</td><td>코디 카드 22장</td></tr>\n<tr><td>6</td><td>음식: 단 음식 적게 · 동행은 기름·튀김에 약함 · 진한 국물 좋아함 · 와인·위스키 조금</td><td>Must Order·⛔·입맛 한 그릇</td></tr>\n<tr><td>7</td><td>예산: 럭셔리 맞춤(아끼지 않되 과하지 않게) · 페이스 여유</td><td>숙소·좌석 등급·대절 차</td></tr>\n<tr><td>8</td><td>멀미·추위·평소 약: 모름 → 멀미약·얇은 발열 레깅스·소화제를 준비물에 「⚠ 가정」으로 넣음</td><td>준비물·Day 2 산길</td></tr>\n</tbody>\n</table>\n<h4 style=\"margin-top:14px\">여쭤볼 것 (운영자가 그대로 보내면 됩니다)</h4>\n<ol>\n<li><b>타이베이에 몇 번 가 보셨나요? 모두 합쳐 몇 박쯤 머무셨나요?</b> (맨 위 <a href=\"#ask\">먼저 여쭙는 두 가지</a>와 같은 질문입니다.)</li>\n<li>동행분이 산길 차 이동에서 멀미를 하시나요? 평소 드시는 약이 있으신가요?</li>\n<li>코디를 「평소보다 한 단계 과감」으로 잡아도 될까요? 여행에서 잘 어울렸던 옷 한두 벌을 알려 주시면 그 결로 맞춥니다.</li>\n<li>추위를 많이 타시나요? 굽은 4~5cm 블록힐이면 편하신가요?</li>\n<li>가방은 하나로 다니시나요, 장면마다 바꾸시나요? 캐시미어·울에 민감한 소재가 있나요?</li>\n</ol>\n</details>"
+  },
+  {
+   "type": "sheet",
+   "id": "guide",
+   "cls": [],
+   "style": "",
+   "html": "<div class=\"kick\">First Listen · 처음이신 분께</div>\n<h2 class=\"sheet-title\">타이베이, 동네 감 잡기</h2>\n<div class=\"concl\"><b>결론 —</b> 숙소는 도심 동쪽 공항 옆, 산은 북쪽, 바다는 그 너머 북쪽 끝, 노을은 북서쪽 강 하구입니다. 차로 30~50분씩 바깥으로 나갔다가 밤에 돌아오는 닷새입니다.</div>\n<div class=\"guide-grid\">\n<figure class=\"mapfig\">\n{{svg:map_guide}}\n    <figcaption>동네 감 잡기 개념도 · 위가 북쪽 · ☾ = 해 지는 장면을 두는 곳 · 점 색은 아래 범례와 같습니다.</figcaption>\n</figure>\n<div>\n<h3>동네의 결</h3>\n<ul>\n<li><b>둔화북로(숙소)</b> — 공항 옆 업무 동네. 관광 동선 밖이라 밤이 조용합니다.</li>\n<li><b>다다오청·중산</b> — 강가 옛 상가와 골목. 첫날 저녁과 마지막 날 한낮에 갑니다.</li>\n<li><b>양밍산</b> — 도심 북쪽 화산 산지. 바람이 세고 시내보다 춥습니다.</li>\n<li><b>북해안</b> — 맨 북쪽 바다. 겨울 계절풍을 정면으로 받습니다.</li>\n<li><b>베이터우</b> — 산자락 온천 마을. 김이 해보다 먼저 올라옵니다.</li>\n<li><b>단수이</b> — 강이 바다로 나가는 하구. 붉은 벽돌 언덕과 노을.</li>\n</ul>\n<h3>이동 감각</h3>\n<div class=\"concl\"><b>결론 —</b> 걷는 거리는 짧게, 이동은 호텔 차·대절 차·택시로 둡니다. 12월 비와 페이스 여유 때문입니다.</div>\n<ul class=\"small\">\n<li>택시 기본요금 <span class=\"money\">NT$85</span>(1.25km), 이후 200m마다 NT$5 · 밤 23시~06시 +NT$20 · 팁 없음 <span class=\"muted\">(wantrich.chinatimes.com 2026-01 기사)</span></li>\n<li>쑹산 공항에서 타면 할증 NT$50이 붙는다는 기사가 있으나 원 출처를 다시 열지 못함 — <span class=\"tag as\">확인 필요</span></li>\n<li>산(Day 2)·바다(Day 3)는 <b>대절 차</b>를 권합니다 — 해 진 뒤 산길을 기사님이 내려오고, 정상 부근에서 내려 주고 아래서 기다릴 수 있습니다(요금 ⏳ 예약 때).</li>\n</ul>\n<h3>주의할 것</h3>\n<ul class=\"small\">\n<li><b>TWAC 도착 카드</b>는 공식 포털 twac.immigration.gov.tw에서만 무료로. 수수료 받는 사칭 사이트가 있습니다.</li>\n<li>비 오는 날 타일·돌바닥이 미끄럽습니다 — 고무창 신발을 주력으로 합니다.</li>\n<li>시장·노포·택시는 현금, 호텔·고급 식당은 카드.</li>\n<li>콘센트는 110V · 납작한 2핀(A·B형) — 한국 플러그는 꽂히지 않습니다.</li>\n</ul>\n</div>\n</div>\n<div class=\"skip\">\n<h3>일부러 뺀 곳 — 그리고 이유</h3>\n<ul class=\"small\">\n<li><b>타이베이 101 · 스린 야시장</b> — 처음 가는 분이 가장 먼저 떠올리는 곳이지만, 저녁 시간대가 가장 붐빕니다. 이번 닷새는 그 시간을 강가·산의 해 질 녘에 썼습니다.</li>\n<li><b>지우펀</b> — 오후~해 질 녘 인파가 몰리는 골목이라 「붐빔·호객 싫음」과 정면으로 부딪힙니다. 북해안 노을은 푸구이자오 쪽에서 봅니다.</li>\n<li><b>고궁박물원</b> — 반나절 실내 관람이라 맑은 날엔 빼고, 비 오는 날 차선책 후보로만 둡니다.</li>\n<li>꼭 보고 싶은 곳이 있으면 알려 주세요. 그 시간대와 동선에 맞춰 자리를 찾겠습니다.</li>\n</ul>\n</div>"
+  },
+  {
+   "type": "sheet",
+   "id": "season",
+   "cls": [
+    "obi"
+   ],
+   "style": "",
+   "html": "<div class=\"kick\">Obi Notes · 이 시기 이 땅에서만</div>\n<h2 class=\"sheet-title\">이 닷새에만 있는 것</h2>\n<p class=\"lead\">이 목록이 모든 선택의 출발점입니다. 장면·끼니·코디마다 붙은 <span class=\"tag\">🌿</span> 꼬리표를 누르면 여기로 옵니다. 철이 아닌 것은 유명해도 넣지 않았습니다.</p>\n<div class=\"sz-list\">\n<div class=\"sz\" id=\"sz-solstice\"><h3>동지 <span class=\"han\">冬至</span></h3><p><b class=\"nw\">12/22(화) 04:50</b> · 음력 11월 14일. 마지막 날 새벽이 동지이고, 넷째 밤이 동지 전야입니다. 탕위안을 먹는 날 — 단 것을 적게 드시니 <b>짠 탕위안</b>으로.</p><p class=\"use\">쓰인 곳: 표지 · T4 저녁 · T5 전체 · M11~M13 · C13~C15</p><details class=\"src\"><summary>출처</summary>health.tvbs.com.tw/regimen/359330 · 홍콩천문대 2026 절기표 my.weather.gov.hk/en/gts/astron2026/files/2026SolarTerms24.pdf · starwalk.space 동지 기사 · 확인 2026-12-03</details></div>\n<div class=\"sz\" id=\"sz-shortday\"><h3>해가 가장 짧은 닷새</h3><p>일출 <span class=\"nw\">06:32–06:34</span> · 일몰 <span class=\"nw\">17:07–17:09</span> · 낮 <span class=\"nw\">10시간 34분</span> · 해는 서남서 <span class=\"nw\">244°</span>로 집니다. 날마다 해 지는 자리를 하나씩 둡니다.</p><p class=\"use\">쓰인 곳: 표지 · 날마다 일몰 장면 · C1·C2·C6·C9·C12·C13</p><details class=\"src\"><summary>출처</summary>time.now/taipei/sun · timeanddate.com/sun/taiwan/taipei · NOAA 계산(사실 점검표 F01–F09) · 확인 2026-12-03</details></div>\n<div class=\"sz\" id=\"sz-roe\"><h3>숭어 어기 · 숭어알 <span class=\"han\">烏魚 · 烏魚子</span></h3><p>동지 전후 열흘 안팎이 야생 숭어 성어기, 알이 가장 차오르는 때입니다. 부위 요리(모래주머니·부레)도 이 철에만.</p><p class=\"use\">쓰인 곳: 표지 레코드 라벨 색 · M2 · M8 · C3</p><details class=\"src\"><summary>출처</summary>농업부 moa.gov.tw/ws.php?id=2505836 · 미쉐린 가이드 숭어알 기사 · 확인 2026-12-03</details></div>\n<div class=\"sz\" id=\"sz-pot\"><h3>겨울 보양 냄비 <span class=\"han\">補冬 · 菜心羊</span></h3><p>입동부터 겨울은 「補冬」 냄비의 철. 아차이의 <b>菜心羊</b>은 겨울에만 내는 채소 국물 양고기 냄비(여름엔 竹筍羊)입니다.</p><p class=\"use\">쓰인 곳: M5 · C7</p><details class=\"src\"><summary>출처</summary>supertaste.tvbs.com.tw/amp/kids/357614 · news.tvbs.com.tw/life/4046385 · 확인 2026-12-03</details></div>\n<div class=\"sz\" id=\"sz-crab\"><h3>완리 게 끝물 <span class=\"han\">萬里蟹</span></h3><p>9~12월이 철, 12월 하순은 끝물입니다. 花蟹·三點蟹·石蟳 셋을 묶은 이름 — 화해는 등딱지의 주황 꽃무늬가 이름표.</p><p class=\"use\">쓰인 곳: M7 · C8a</p><details class=\"src\"><summary>출처</summary>nownews.com/news/5951055 · 미쉐린 「Enjoy Wanli Crabs」 기사 · 확인 2026-12-03/04</details></div>\n<div class=\"sz\" id=\"sz-grass\"><h3>끝물 은빛 억새 <span class=\"han\">芒草</span></h3><p>절정은 11월. 12월엔 바람에 흩날리며 지는 끝물이라 <b>남은 억새가 적을 수 있습니다</b> — 「절정」이라 쓰지 않습니다.</p><p class=\"use\">쓰인 곳: T2 · C5 · C6</p><details class=\"src\"><summary>출처</summary>vivianexplore.tw/yangmingshan-miscanthus · 확인 2026-12-03</details></div>\n<div class=\"sz\" id=\"sz-monsoon\"><h3>동북 계절풍의 <span class=\"nw\">비·안개</span> <span class=\"han\">東北季風</span></h3><p>타이베이 12월 강수일 평년 <span class=\"nw\">13.1일</span>, 평균 최고 21.0°C · 최저 16.0°C. 북해안은 바람받이라 더 잦습니다. 닷새 중 2~3일은 비 각오 — 비는 「처마·탕·냄비」 장면으로 바꿉니다.</p><p class=\"use\">쓰인 곳: 날마다 비 판정 칸 · T3 · C8a·C8b·C9</p><details class=\"src\"><summary>출처</summary>중앙기상서 평년값(1991–2020, 위키백과 기후표 인용) · CWA 2025-12 기후월보 · 확인 2026-12-03</details></div>\n<div class=\"sz\" id=\"sz-onsen\"><h3>온천 성수기 <span class=\"han\">北投溫泉</span></h3><p>겨울이 베이터우 성수기입니다. 차가운 공기 속 객실 탕의 김 — 「바다의 바람 → 탕의 김」 대비의 한가운데.</p><p class=\"use\">쓰인 곳: T3 밤 · T4 아침 · M9·M10 · C10·C11</p><details class=\"src\"><summary>출처</summary>vivianexplore.tw/taipei-hot-springs-season · 확인 2026-12-03</details></div>\n<div class=\"sz\" id=\"sz-moon\"><h3>차오르는 달</h3><p>보름은 <span class=\"nw\">12/24 09:28</span>(대만), 2026년 가장 큰 보름달. 여행 내내 밤마다 달이 차오릅니다.</p><p class=\"use\">쓰인 곳: C10 그림 속 달 · 히든 트랙</p><details class=\"src\"><summary>출처</summary>starwalk.space/en/news/full-moon-december-cold-moon · moongiant.com · 확인 2026-12-03</details></div>\n<div class=\"sz unused\"><h3>미사용 — 네이후 딸기 첫물</h3><p>12월 시작 · 온실이라 비에도 가능. 동선 밖이고 단 것을 적게 드셔서 쓰지 않음.</p><details class=\"src\"><summary>출처</summary>travel.yam.com/article/132702</details></div>\n<div class=\"sz unused\"><h3>미사용 — 관두 겨울 철새 · 이란 금귤</h3><p>관두 자연공원은 월요일 휴원(단수이 날이 월요일). 이란 금귤은 하루 거리라 이번엔 뺌.</p><details class=\"src\"><summary>출처</summary>gd-park.org.tw 참관 수칙 · smiletaiwan.cw.com.tw/article/2734</details></div>\n<div class=\"sz unused\"><h3>넣지 않는 것 — 철이 아님·붐빔</h3><p>竹子湖 칼라(3~6월) · 천등(정월) · 벚꽃 · 억새 「절정」 · 반차오 성탄성(매우 붐빔, 12/27까지).</p><details class=\"src\"><summary>출처</summary>moa.gov.tw/ws.php?id=2513093 · news.tvbs.com.tw/life/4039630</details></div>\n</div>"
+  },
+  {
+   "type": "sheet",
+   "id": "legend",
+   "cls": [],
+   "style": "padding-top:20px",
+   "html": "<div class=\"kick\">Legend · 읽는 법</div>\n<div class=\"legend\">\n<div class=\"box\"><h3>식성 아이콘 (이 일행에서)</h3><p>🍲 진한 국물 — 좋아하심<br/>🫒 기름·튀김 — 그분께 부담이라 피함<br/>🍬 단맛 — 적게<br/>🍷 와인·위스키 — 조금<br/>⛔ 이 메뉴는 빼기(누가·왜 함께)</p></div>\n<div class=\"box\"><h3>예약 태그 4종</h3><p><span class=\"pill p-conf\">✅ CONFIRMED</span> 확정(회신 원문 받음)<br/><span class=\"pill p-walk\">🚶 WALK-IN</span> 예약 없이 가는 곳<br/><span class=\"pill p-book\">📞 TO-BOOK</span> 지금 예약할 곳<br/><span class=\"pill p-need\">⏳ NEEDS-CONFIRM</span> 영업·메뉴 확인 필요</p><p class=\"small muted\">v1에는 ✅가 없습니다 — 가정은 확정으로 올리지 않습니다.</p></div>\n<div class=\"box\"><h3>지도 장소 색 · 기호</h3><p><span class=\"dot\" style=\"background:#A4472F\"></span>숙소·식사  <span class=\"dot\" style=\"background:#4F6B3E\"></span>자연·유적<br/><span class=\"dot\" style=\"background:#1E2836\"></span>공항·교통  <span class=\"dot\" style=\"background:#C8682A\"></span>일몰 장소<br/>━ 차 15분 이상 · ┅ 가까운 길 · ☀/☾ 일출·일몰 · <span class=\"tag tv\">📺</span> 방송 장소 재료 · <span class=\"tag\">🌿</span> 제철</p></div>\n</div>"
+  },
+  {
+   "type": "day",
+   "id": "d1",
+   "style": "--track-accent:var(--river-silt)",
+   "no": "01",
+   "side": "SIDE A",
+   "date_line": "TRACK 1 · 2026.12.18 FRI · 이동 4회",
+   "title": "하늘 → 도시의 강",
+   "mood": "오른쪽 창으로 먼저 저물고, 강가에선 해 진 뒤 26분이 더 남는다",
+   "transition_html": "어제 → 오늘: 서울의 겨울 → 구름 위에서 내려와 강가의 남은 빛 · <a class=\"tag\" href=\"#sz-shortday\">🌿 해가 가장 짧은 닷새</a><a class=\"tag\" href=\"#sz-roe\">🌿 숭어 어기</a>",
+   "sun_html": "☀ <b>06:32</b> · ☾ <b>17:07</b><span>시민박명 끝 17:33 · 해 지는 쪽 244°</span>",
+   "body": [
+    {
+     "kind": "daytop",
+     "flip": false,
+     "map": "map_d1",
+     "map_caption": "Track 1 그림 지도 · 숙소(만다린) 가운데 · 선 위 수단과 분 · 이동 분은 추정(≈)",
+     "side_html": "<div class=\"sem caution\"><b>비 판정</b> — 전날 21:00 · 당일 07:00 중앙기상서 예보. 강수확률 60% 이상 / 시내 최저 12°C 이하 중 하나면 <a href=\"#d1-rain\">비 판</a>으로: 다다오청 부두 → 디화제 처마길 등불 산책, 명푸는 그대로.</div>\n<h3>경계 조건 — 도착이 첫날을 정한다</h3>\n<table class=\"ladder\"><tbody>\n<tr><td>15:35</td><td>쑹산 착륙(BR155 금요일 시간표 ✔)</td></tr>\n<tr><td>≈16:00</td><td>입국·짐 — 소요는 당일 줄에 따라 ≈</td></tr>\n<tr><td>16:10</td><td>호텔 도착(차 5~10분 ✔ 호텔 안내)</td></tr>\n<tr><td>16:35</td><td>환복 15분 → 17:00 강가 = 일몰 17:07보다 7분 앞</td></tr>\n</tbody></table>\n<div class=\"go\"><b>16:15 판단</b> — 착륙이 늦거나 입국 줄이 길어 <b>16:15까지 공항을 못 나오면</b> 호텔을 거치지 않습니다. 공항에서 <b>대절 차</b>로 바로 다다오청 부두(≈20분)로 가고, 짐은 차에 둔 채 명푸 → 호텔 순으로 싣고 갑니다. 옷은 기내 룩(C1) 그대로, C2의 코트와 부츠만 기내 가방에 — 차 안에서 신발만 바꿉니다. <span class=\"small muted\">대절 차 공항 픽업 요금 ⏳ 예약 때</span></div>\n<div class=\"sem warn\"><b>일몰 역산 미달 −7분</b> — 착륙이 15:35라 일몰 −60분 도착이 불가능합니다. 그래서 해가 아니라 <b>「해 진 뒤 26분」</b>(17:07 → 박명 끝 17:33)을 이날의 장면으로 잡았습니다.</div>\n<p class=\"small\">컨디션: 비행 2시간 45분 남짓 + 오후 도착 → 첫날은 걷는 거리 짧게, 저녁 한 끼에 힘을 줍니다.</p>"
+    },
+    {
+     "kind": "timeline",
+     "head": [
+      "시각",
+      "장면 · 할 일",
+      "이동 · 비용"
+     ],
+     "rows": [
+      {
+       "kind": "stay",
+       "time": "11:30",
+       "time_note": "S1 가는 길",
+       "what_html": "<b class=\"nm\">김포 국제선 라운지 → BR155 비즈니스석</b> — 가볍게 한 잔, 오른쪽 창의 오후 해. <a href=\"#s1\">코디 C1</a> · <a href=\"#m1\">끼니 M1</a><br/><span class=\"small\">체류 4시간(공항 2h + 비행 2h45m)</span>",
+       "what_cls": "a",
+       "cost_html": "항공권 요금 ⏳ 예약 때 · <span class=\"pill p-book\">📞 TO-BOOK 즉시</span>"
+      },
+      {
+       "kind": "mv",
+       "time": "15:35",
+       "time_note": "",
+       "what_html": "쑹산 착륙 → 입국 → <b>호텔 차</b> 만다린 오리엔탈",
+       "what_cls": "",
+       "cost_html": "차 <span class=\"dur\">5~10분</span> ✔ · 호텔 차 요금 ⏳ / 택시면 미터 <span class=\"money\">NT$85~</span>"
+      },
+      {
+       "kind": "stay",
+       "time": "16:10",
+       "time_note": "체크인",
+       "what_html": "<b class=\"nm\">만다린 오리엔탈 체크인</b> (158 Dunhua N. Rd)\n     <div class=\"inbox\"><b>체크인 점검</b><ul class=\"chk\"><li>조식 포함 범위(Café 이름·시간)</li><li>보증금 금액·카드 홀드 해제 시점</li><li><b>12/20~21 큰 짐 보관</b>(베이터우 1박 동안)</li><li>12/21 재입실 객실 창 방향 — 12/22 06:34 첫 빛</li><li>부대비용 분리 청구 가능 여부</li></ul>\n     질문 한 문장: <i>“Could you keep our large suitcase from the 20th to the 21st, while we stay one night in Beitou?”</i></div>",
+       "what_cls": "a",
+       "cost_html": "객실 요금 ⏳ 예약 때"
+      },
+      {
+       "kind": "opt",
+       "time": "16:35",
+       "time_note": "",
+       "what_html": "환복 슬롯 15분 — 기내 니트 셋업 → C2 룩, 로퍼 → 방수 앵클부츠",
+       "what_cls": "",
+       "cost_html": "—"
+      },
+      {
+       "kind": "mv",
+       "time": "16:40",
+       "time_note": "",
+       "what_html": "택시 → 다다오청 부두 <span class=\"say\">기사님께: <span class=\"kai\">請到大稻埕碼頭</span> — 칭 다오 다다오청 마터우 (다다오청 부두로 가 주세요)</span>",
+       "what_cls": "",
+       "cost_html": "택시 <span class=\"dur\">≈20분</span> · 미터 <span class=\"money\">NT$85~</span>"
+      },
+      {
+       "kind": "stay",
+       "time": "17:00",
+       "time_note": "S2 ☾17:07",
+       "what_html": "<b class=\"nm\">다다오청 부두 大稻埕碼頭</b> — 강 건너 관음산 쪽 남은 빛, 쑹산으로 내려앉는 비행기 불빛. 17:33 박명 끝까지 강변을 걷습니다. <a href=\"#s2\">코디 C2</a>\n<span class=\"hist\"><b>역사</b> 19세기 후반 차·직물을 실어 내던 강 항구 → 강바닥이 얕아지며 항구 기능은 쇠퇴 → 지금은 강변 공원 부두와 옛 상가 거리(디화제) · 이 달엔 해가 17:07에 강 건너로 집니다 · 입장료 없음 <span class=\"muted\">(연혁: 위키백과 「Dadaocheng」 일반 서술 · 일몰 방향 gvm.com.tw/article/101139)</span></span>",
+       "what_cls": "a",
+       "cost_html": "체류 <span class=\"dur\">40분</span> · 무료"
+      },
+      {
+       "kind": "mv",
+       "time": "17:40",
+       "time_note": "",
+       "what_html": "택시 → 명푸",
+       "what_cls": "",
+       "cost_html": "택시 <span class=\"dur\">≈10분</span> · 미터 <span class=\"money\">NT$85~</span>"
+      },
+      {
+       "kind": "stay",
+       "time": "18:00",
+       "time_note": "S3",
+       "what_html": "<b class=\"nm\">명푸 明福台菜海產</b> — 골목 속 작은 방의 숭어 한 상. <a href=\"#m2\">끼니 M2</a> · <a href=\"#s3\">코디 C3</a>\n<span class=\"say\">자리에서: <span class=\"kai\">我們有訂位，姓○</span> — 워먼 여우 딩웨이, 싱 ○ (예약했어요, 성은 ○입니다)</span>",
+       "what_cls": "a",
+       "cost_html": "체류 <span class=\"dur\">1시간 45분</span> · 금액 ⏳(메뉴판 시가)"
+      },
+      {
+       "kind": "band",
+       "html": "✦ 19:45 까지 확정 ✦"
+      },
+      {
+       "kind": "mv",
+       "time": "19:45",
+       "time_note": "",
+       "what_html": "택시 → 호텔. 들어가 쉬기.",
+       "what_cls": "",
+       "cost_html": "택시 <span class=\"dur\">≈10분</span> · 미터 <span class=\"money\">NT$85~</span>"
+      },
+      {
+       "kind": "opt",
+       "time": "OPTION",
+       "time_note": "",
+       "what_html": "<b>A 차분히</b>: 부두 생략, 호텔에서 쉬다 18:00 명푸 직행(조정법: 17:40 출발) · <b>B 조금 더</b>: 부두 뒤 디화제 처마길(亭仔腳) 10분 걷기 · <b>풀</b> = 위 표 그대로 / <b>가볍게</b> = A",
+       "what_cls": "",
+       "cost_html": "—"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "id": "s1",
+     "variant": [],
+     "code": "S1 · C1",
+     "line_html": "DEPARTURE · 12/18 11:30–15:35 · 김포 라운지 → BR155 기내 <span class=\"lv\">☆→★</span> <a class=\"tag\" href=\"#sz-shortday\">🌿 짧은 해</a>",
+     "look": "look_s1",
+     "cols": [
+      "<h4>장면 · 가는 길</h4>\n<p>비즈니스석 오른쪽 창으로 오후 해가 들고, 다리를 꼰 채 구름 바다를 봅니다.</p>\n<h4>항공 — 여행의 첫 장면</h4>\n<ul class=\"small\">\n<li><b>편</b>: EVA Air <b>BR155</b> 김포 13:50 → 쑹산 15:35 · 금·토 운항(2026-10-30부터 시간표) ✔ · 기종 A321</li>\n<li><b>좌석</b>: 비즈니스(2클래스, 약 8석 — 제3자 좌석도 ⚠ 예약 화면 확인) · 남서로 내려가는 오후 비행이라 <b>진행 방향 오른쪽(서쪽) 창</b>이 해 쪽 — 오른쪽 창가 2석 요청(항로는 예약 때 ⏳)</li>\n<li><b>기내식</b>: 노선 기준 예시·확인 필요 — 동행은 「가벼운 생선/중식 + 디저트 빼기」로 요청</li>\n<li><b>특별식 신청 마감</b>: 출발 24시간 전까지 EVA 온라인 Meal Order · 목록 밖 특별식은 예약센터 ✔ evaair.com (예약 직후 확인)</li>\n<li><b>어매니티·기내 와인</b>: 단거리 노선 — 제공 여부·리스트 확인 필요 ⏳</li>\n<li><b>라운지</b>: 김포 국제선, 이용 라운지는 예약 등급 기준 확인 ⏳</li>\n<li>대안: 금요일 같은 노선은 저비용 편뿐(편명·시각 ⏳) — 같은 경험 아님</li>\n</ul>",
+      "<h4>배경색 → 톤</h4><p>회백 기내벽 · 세피아 가죽 좌석 · 복숭아 창빛 → 오트밀 톤온톤, 벽돌 코트 한 장만 띄워 「내리면 여행」 신호.</p>\n<h4>The Look</h4>\n<ol><li>오트밀 캐시미어 와이드 니트 팬츠 — 하이웨이스트, 발등 덮는 기장 약 105cm</li><li>같은 색 캐시미어 크루넥 니트 — 엉덩이 위 기장</li><li>벽돌 울 랩 코트(무릎 아래) — 소매를 꿰지 않고 어깨에, 냉방 담요 역할</li></ol>\n<h4>Palette</h4><div class=\"swatches\"><span class=\"sw\" style=\"--c:#A4472F\">홍마오청 벽돌</span><span class=\"sw\" style=\"--c:#E2D3BC\">탕위안 쌀빛 오트밀</span><span class=\"sw\" style=\"--c:#5A3A2A\">먹 세피아</span><span class=\"sw\" style=\"--c:#C8682A\">숭어알 주황</span></div>",
+      "<h4>Essentials — 신발 먼저</h4>\n<p class=\"shoe\">세피아 가죽 로퍼 — 공항 바닥·보안 검색·기내에서 벗고 신기 쉬움</p>\n<p>세피아 토트(손잡이에 숭어알 주황 트윌리) · 안대 · 여권 · TWAC 제출 화면</p>\n<h4>Mood</h4><p class=\"moodline\">해는 오른쪽 창에서 먼저 기운다</p>\n<p class=\"pick\"><b>💡 추천 1안</b> 오트밀 니트 셋업 + 어깨에 걸친 벽돌 코트 + 세피아 로퍼 — 회백 기내에 오트밀 톤온톤, 벽돌 한 점이면 편한데 이미 여행 사진입니다.</p>\n<p class=\"small\">남성 한 줄: 네이비 니트 · 차콜 울 오버코트 · 로퍼 · 환복 슬롯: 16:35 호텔 15분</p>"
+     ]
+    },
+    {
+     "kind": "meal",
+     "id": "m1",
+     "variant": [],
+     "code": "M1",
+     "title": "창가 쟁반의 담백한 생선 한 접시",
+     "tags_html": "",
+     "relay": "(출발) → 땅에 내리기 전엔 가볍게",
+     "food": "food_m1",
+     "fields": [
+      {
+       "k": "원하는 경험",
+       "v": "구름 위 첫 끼 — 오늘 밤 숭어 식탁을 위해 배는 반만"
+      },
+      {
+       "k": "💞 관계 이유",
+       "v": "창가 두 자리에서 같은 해를 보며 여행의 첫 끼를 나눕니다"
+      },
+      {
+       "k": "1순위",
+       "v": "BR155 비즈니스 기내식 — <b>노선 기준 예시·확인 필요</b> <span class=\"pill p-need\">⏳ NEEDS-CONFIRM</span>"
+      },
+      {
+       "k": "백업 / 둘 다 안 되면",
+       "v": "같은 편 다른 선택지 / 라운지 가벼운 한 접시 + 착륙 뒤 호텔 차 한 잔"
+      },
+      {
+       "k": "Must Order",
+       "v": "<ul class=\"must\"><li class=\"star\">清蒸魚 류 생선 선택(생강채·파채) — 「= 생선찜 백반의 담백함」 ★필수</li><li>흰 밥 반 공기</li><li>따뜻한 차(우롱 계열이 있으면)</li></ul>"
+      },
+      {
+       "k": "⛔",
+       "v": "디저트 — 동행 🍬 단 것 적게 · 튀김 반찬 — 동행 🫒"
+      },
+      {
+       "k": "시간 · 금액",
+       "v": "기내 서비스 시간 안 · 항공권 포함"
+      },
+      {
+       "k": "탈락 후보",
+       "v": "저비용 TW·ZE 편 — 기내식 경험 없음 · 금요일 CI261 — 금요일 미운항(사실 재조회)"
+      }
+     ],
+     "after_html": ""
+    },
+    {
+     "kind": "scene",
+     "id": "s2",
+     "variant": [
+      "r"
+     ],
+     "code": "S2 · C2",
+     "line_html": "BLUE HOUR · 12/18 17:00–17:40 · 다다오청 부두 <span class=\"lv\">★ 첫 밤</span> <a class=\"tag\" href=\"#sz-shortday\">🌿 일몰 17:07</a>",
+     "look": "look_s2",
+     "cols": [
+      "<h4>장면</h4><p>해는 조금 전에 졌습니다. 강 건너 관음산 위 남은 빛이 강물에 번지는 26분을 걷습니다.</p><h4>배경색 → 톤</h4><p>남색→보라 하늘, 청회 강, 등불 금점 → 보색. 카멜과 버건디의 따뜻한 중명도가 차가운 블루 아워에서 인물을 띄웁니다.</p>",
+      "<h4>The Look</h4><ol><li>다다오청 홍차 버건디 새틴 플리츠 미디 스커트 — 종아리 중간 약 80cm, 초콜릿 타이츠</li><li>먹 초콜릿 파인 게이지 터틀넥(스커트에 넣어) + 크림 실크 스카프 한 번 두름</li><li>등불 카멜 더블페이스 울 코트 — 종아리 중간 약 110cm, 노치 라펠, 열어 입기</li></ol><h4>Palette</h4><div class=\"swatches\"><span class=\"sw\" style=\"--c:#6E2433\">다다오청 홍차 버건디</span><span class=\"sw\" style=\"--c:#B98A4E\">등불 카멜</span><span class=\"sw\" style=\"--c:#2E2220\">먹 초콜릿</span><span class=\"sw\" style=\"--c:#F2EADB\">탕위안 크림</span></div>",
+      "<h4>Essentials — 신발 먼저</h4><p class=\"shoe\">다크 초콜릿 고무창 방수 레이스업 앵클부츠(굽 3cm) — 강변 돌바닥·저녁 이슬, 명푸까지 갈아 신을 곳 없음</p><p>작은 초콜릿 숄더백 · 금 링 귀걸이 · 벽돌 립</p><h4>Mood</h4><p class=\"moodline\">17:07 해는 졌고, 강은 아직 금빛이다</p><p class=\"pick\"><b>💡 추천 1안</b> 카멜 코트(열어) + 초콜릿 터틀넥 + 버건디 새틴 플리츠 + 방수 앵클부츠 — 차가운 블루 아워에 새틴 광택, 해 진 뒤에도 인물에 빛이 남는 사진.</p><p class=\"small\">남성 한 줄: 차콜 울 오버코트 · 회청 머플러 · 짙은 슬랙스 · 환복 없음(C3까지)</p>"
+     ]
+    },
+    {
+     "kind": "scene",
+     "id": "s3",
+     "variant": [],
+     "code": "S3 · C3",
+     "line_html": "EVENING · 12/18 18:00–19:45 · 명푸 <span class=\"lv\">★</span> <a class=\"tag\" href=\"#sz-roe\">🌿 숭어 어기</a>",
+     "look": "look_s3",
+     "cols": [
+      "<h4>장면</h4><p>골목 속 작은 방, 펜던트 등 아래 흰 식탁보. 실내 모습은 그림이 지은 분위기이고 실제 내부가 아닙니다. 그림 속 접시는 숭어 요리를 뜻하며, ★ 필수는 <a href=\"#m2\">烏魚腱</a>입니다.</p><h4>배경색 → 톤</h4><p>호박색 벽·나무 징두리·흰 식탁보 → 같은 따뜻한 계열이지만 버건디·먹 초콜릿이 훨씬 깊어 톤온톤 안에서 실루엣이 섭니다.</p>",
+      "<h4>The Look — C2 룩 그대로, 바꿀 것</h4><ol><li>버건디 새틴 플리츠 미디 — 앉으면 주름이 무릎 위에 고임</li><li>먹 초콜릿 터틀넥 — 코트를 벗어 상체가 가늘고 길게</li><li>카멜 코트는 벗어 팔·의자에, 크림 실크 스카프만 목에 매듭을 옆으로</li></ol><h4>Palette</h4><div class=\"swatches\"><span class=\"sw\" style=\"--c:#6E2433\">홍차 버건디</span><span class=\"sw\" style=\"--c:#2E2220\">먹 초콜릿</span><span class=\"sw\" style=\"--c:#F2EADB\">탕위안 크림</span><span class=\"sw\" style=\"--c:#B98A4E\">등불 카멜(벗어 든 코트)</span></div>",
+      "<h4>Essentials — 신발 먼저</h4><p class=\"shoe\">C2와 같은 방수 앵클부츠 — 택시로 바로, 굽 있는 신발은 C14 실내에서만</p><p>작은 숄더백(식탁 아래) · 금 링 · 벽돌 립 · 쪽머리에 금 핀</p><h4>Mood</h4><p class=\"moodline\">코트를 벗는 사이, 숭어 한 상이 먼저 반짝인다</p><p class=\"pick\"><b>💡 추천 1안</b> C2 룩 + 코트만 벗기 + 크림 스카프는 목에 — 호박빛 작은 방에 깊은 버건디 새틴, 첫 밤 식탁에서 옷이 조명처럼 빛납니다.</p><p class=\"small\">남성 한 줄: 오버코트를 벗고 네이비 니트에 셔츠 깃 · 환복 없음</p>"
+     ]
+    },
+    {
+     "kind": "meal",
+     "id": "m2",
+     "variant": [
+      "r"
+     ],
+     "code": "M2",
+     "title": "골목 속 작은 방의 숭어 한 상",
+     "tags_html": "<a class=\"tag\" href=\"#sz-roe\">🌿 숭어 어기</a>",
+     "relay": "공중·쟁반·혼자 먹는 식 → 땅 · 대만 가정식 정찬 · 둘이 나눠 먹기",
+     "food": "food_m2",
+     "fields": [
+      {
+       "k": "원하는 경험",
+       "v": "숭어 철 첫 밤 — 작은 방, 가까운 식탁, 이야기"
+      },
+      {
+       "k": "💞 관계 이유",
+       "v": "여섯 테이블 안팎(블로그 기준 ⚠)의 작은 방이라 목소리를 낮추고 한 접시를 나눠 먹게 됩니다 — 첫 밤에 서로의 속도를 맞추는 자리"
+      },
+      {
+       "k": "1순위",
+       "v": "<b>명푸 明福台菜海產</b> · 미쉐린 1스타 · 中山北路二段137巷18-1號 · 12:00–14:00 / 18:00–21:00 · 목요일 휴무(12/18 금 영업) ✔ · ☎ 02-2562-9287 · 전화 예약만, 약 2주 전 권장 <span class=\"pill p-book\">📞 TO-BOOK 즉시</span>"
+      },
+      {
+       "k": "백업",
+       "v": "<b>산하이러우 山海樓</b> · 미쉐린 1스타 · 1930년대 저택 · 저녁 18:00–21:30 · 매일 <span class=\"pill p-book\">📞 TO-BOOK</span>"
+      },
+      {
+       "k": "3순위",
+       "v": "<b>신예 타이차이 창시점 欣葉台菜 創始店</b> · 미쉐린 가이드 수록 · 中山區雙城街34之1號 · 명푸와 같은 중산 골목권, 큰 식당이라 두 곳보다 자리 잡기가 쉬운 쪽(좌석·예약 방식 ⏳) · 튀김 요리는 빼고 주문 <span class=\"muted small\">(미쉐린 가이드 대만 「Shin Yeh Taiwanese Cuisine」 · 2026-12-04 확인)</span>"
+      },
+      {
+       "k": "결정 기한",
+       "v": "<b class=\"nw\">12/9(수)</b>까지 명푸 확답이 없으면 산하이러우로, <b class=\"nw\">12/11(금)</b>까지 그것도 안 되면 3순위로 확정합니다. 마지막 안전판은 만다린 호텔 안 식당(이동 0분)."
+      },
+      {
+       "k": "Must Order",
+       "v": "<ul class=\"must\"><li class=\"star\">烏魚腱 숭어 모래주머니 — 「= 닭똥집보다 부드럽게 씹히는 바다의 근위」 ★필수 (조리법은 그날 ⏳)</li><li>魚膘 숭어 부레 — 「= 쫀득한 어묵 껍질 같은 고소함」(미쉐린 소개 언급 · 그날 있는지 ⏳)</li><li>野菜山蘇 산고사리 볶음 — 「= 아삭한 고사리나물」 산뜻한 쉼표(메뉴 ⏳)</li><li>맑은 탕 한 그릇 — 진한 국물 보완(메뉴 ⏳)</li></ul>"
+      },
+      {
+       "k": "⛔ 누가 · 왜",
+       "v": "佛跳牆 — 동행 🫒 튀긴 재료 + 사전 주문 · 白切土雞 — 내일 점심 산의 닭과 겹침"
+      },
+      {
+       "k": "시간 상한",
+       "v": "<span class=\"dur\">1시간 45분</span>"
+      },
+      {
+       "k": "금액",
+       "v": "확인 필요 ⏳ — 메뉴판 시가 기준, 예약 전화 때 2인 예산 여쭙기"
+      },
+      {
+       "k": "탈락 후보",
+       "v": "진펑라이 金蓬萊 — 톈무라 첫날 동선이 멀고 대표 메뉴 排骨酥가 튀김 🫒 · 딘타이펑 — 붐빔·관광 동선"
+      }
+     ],
+     "after_html": ""
+    },
+    {
+     "kind": "alts",
+     "id": "d1-rain",
+     "title": "🔁 오늘의 차선책 — Track 1",
+     "rows": [
+      {
+       "k": "비",
+       "v": "다다오청 부두 → 디화제 처마길(亭仔腳) 등불 산책 17:07~17:33 · 명푸 그대로 · C2 → 트렌치·우산 판(같은 부츠)"
+      },
+      {
+       "k": "실망(식당)",
+       "v": "명푸 예약 실패 → 산하이러우 → 신예 창시점(결정 기한 12/9 · 12/11)"
+      },
+      {
+       "k": "느끼함",
+       "v": "명푸 주문을 탕·채소 위주로 · 다음 아침 맑은 청새치 국수 유지"
+      },
+      {
+       "k": "피로",
+       "v": "부두 생략(OPTION A)"
+      },
+      {
+       "k": "과지출",
+       "v": "백업 산하이러우 대신 명푸 유지(가격대 확인 ⏳)"
+      },
+      {
+       "k": "항공 지연",
+       "v": "16:15까지 공항을 못 나오면 대절 차로 부두 직행(짐은 차에) · 17:33 박명 끝을 넘기면 부두 생략 → 명푸 19:00으로 늦춤 전화(⏳ 가능 여부) · 21:00 마감 전 착석이 한계"
+      }
+     ]
+    },
+    {
+     "kind": "cost",
+     "html": "<b>Track 1 예상 비용(타임라인 칸 합)</b> — 확인된 금액: 택시 기본요금 4회분 <span class=\"money\">NT$340~</span>(미터 실제는 더 나옴). 항공·호텔·명푸·호텔 차 = ⏳ 예약 때 확인. 확인되지 않은 금액은 합계에 넣지 않았습니다."
+    }
+   ]
+  },
+  {
+   "type": "day",
+   "id": "d2",
+   "style": "--track-accent:#7d8a6a",
+   "no": "02",
+   "side": "SIDE A",
+   "date_line": "TRACK 2 · 2026.12.19 SAT · 이동 5회",
+   "title": "산 — 끝물 억새와 화산 능선",
+   "mood": "은빛 억새가 오후 네 시에 금빛으로 바뀌고, 능선이 먼저 어두워진다",
+   "transition_html": "어제 → 오늘: 도시의 강 → 바람 부는 화산 풀밭 · <a class=\"tag\" href=\"#sz-grass\">🌿 끝물 억새</a><a class=\"tag\" href=\"#sz-pot\">🌿 겨울 보양 냄비</a><a class=\"tag\" href=\"#sz-shortday\">🌿 짧은 해</a>",
+   "sun_html": "☀ <b>06:33</b> · ☾ <b>17:08</b><span>time.now 17:07 · timeanddate·NOAA 17:08 — 1분 차, 늦은 값 기준</span>",
+   "body": [
+    {
+     "kind": "daytop",
+     "flip": true,
+     "map": "map_d2",
+     "map_caption": "Track 2 그림 지도 · 숙소 가운데 · 산길 구간은 대절 차 · 이동 분 ≈",
+     "side_html": "<div class=\"sem caution\"><b>비 판정</b> — 전날 21:00 · 당일 07:00. 강수확률 60% 이상 / 양밍산 강풍 / 시내 최저 12°C 이하면 <a href=\"#d2-rain\">비 판</a>: 산 전부 → 융러시장·디화제 차 가게 + 호텔 스파 오후, 점심은 산하이러우 12:00, 냄비는 그대로(비 오면 더 맞음).</div>\n<div class=\"sem caution\"><b>안개 판정 — 14:30, 차 안에서</b> — 12월 양밍산은 동북 계절풍 탓에 비가 없어도 산이 구름 속에 드는 날이 잦습니다. 다툰산 일몰은 <b>장담할 수 없는 장면</b>입니다. 기사님께 산 위 시야를 묻고, 구름 속이면 다툰산을 접고 일찍 시내로 내려와 호텔에서 쉽니다(아차이 냄비 18:40은 그대로).</div>\n<h3>일몰 역산</h3>\n<table class=\"ladder\"><tbody>\n<tr><td>17:08</td><td>다툰산 일몰(두 출처 17:08)</td></tr>\n<tr><td>15:55</td><td>전망대 도착 = <b>일몰 −73분 ✅</b></td></tr>\n<tr><td>15:30</td><td>죽자호 쪽에서 차 ≈15분</td></tr>\n<tr><td>17:35</td><td>박명 끝 무렵 하산 — 어두운 산길은 기사님이 운전</td></tr>\n</tbody></table>\n<div class=\"sem warn\"><b>확인 필요</b> — 다툰산 정상 부근 차량 진입·주말 주차 근거를 찾지 못했습니다. 기사님이 내려 주고 아래서 기다리는 방식으로 짭니다. 걸어 오르면 鞍部 등산로 편도 0.9km(왕복 약 1.5시간) — 해 진 뒤 내려오는 길이라 권하지 않습니다. 서쪽 시야가 트였는지도 사진으로 확인하지 못했습니다.</div>\n<p class=\"small\">컨디션: 하루 종일 호텔에 돌아가지 않는 날 — 바탕옷 하나에 겉옷을 차 안에서 바꿉니다. 굽은 산길이라 동행 멀미 여부를 여쭙니다(⚠ 가정).</p>"
+    },
+    {
+     "kind": "timeline",
+     "head": [
+      "시각",
+      "장면 · 할 일",
+      "이동 · 비용"
+     ],
+     "rows": [
+      {
+       "kind": "opt",
+       "time": "08:00",
+       "time_note": "",
+       "what_html": "환복 — Day 2 바탕옷(주황 케이블 니트 + 차콜 크롭 슬랙스) + 크림 스카프 두 번 감기",
+       "what_cls": "",
+       "cost_html": "—"
+      },
+      {
+       "kind": "mv",
+       "time": "08:15",
+       "time_note": "",
+       "what_html": "택시 → 융러시장(다다오청)",
+       "what_cls": "",
+       "cost_html": "택시 <span class=\"dur\">≈25분</span> · 미터 <span class=\"money\">NT$85~</span>"
+      },
+      {
+       "kind": "stay",
+       "time": "08:30",
+       "time_note": "S4",
+       "what_html": "<b class=\"nm\">융러시장 1층 · 민러 청새치 쌀국수 民樂旗魚米粉</b> <a class=\"tag tv\" href=\"#tv\">📺 장소 재료</a> — 서서 먹는 맑은 생선 국물, 3대가 사는 시장 산책. <a href=\"#m3\">끼니 M3</a> · <a href=\"#s4\">코디 C4</a>\n<span class=\"say\">주문: <span class=\"kai\">兩碗旗魚米粉，謝謝</span> — 량 완 치위 미펀, 셰셰 (청새치 쌀국수 두 그릇이요)</span>\n<span class=\"hist\"><b>역사</b> 100년 넘은 원단 시장 → 1층은 먹거리·식재료, 2~3층은 원단·맞춤 가게 → 지금 보이는 것: 아침 노점과 천 가게가 한 건물에 · 이 달: 시장 아침 공기가 가장 서늘한 철 · 입장 무료, 노점 촬영은 한마디 묻고 <span class=\"muted\">(wikitree.co.kr/articles/1176317 · 세계테마기행 2026-11-26 소개)</span></span>",
+       "what_cls": "a",
+       "cost_html": "체류 <span class=\"dur\">70분</span> · 금액 ⏳(현금)"
+      },
+      {
+       "kind": "mv",
+       "time": "09:40",
+       "time_note": "",
+       "what_html": "<b>대절 차</b> → 양밍산 칭톈강 · 차 안에서 스카프 풀고 케이프·비니 더하기",
+       "what_cls": "",
+       "cost_html": "차 <span class=\"dur\">≈45분</span> · 대절 요금 ⏳ 예약 때 <span class=\"pill p-book\">📞 TO-BOOK</span>"
+      },
+      {
+       "kind": "stay",
+       "time": "10:30",
+       "time_note": "S5",
+       "what_html": "<b class=\"nm\">칭톈강 擎天崗 초원</b> — 끝물 은빛 억새·바람 속 돌길 산책 1시간. 주말이라 오전이 덜 붐빕니다. <a href=\"#s5\">코디 C5</a>\n<span class=\"hist\"><b>역사</b> 화산 활동이 만든 대지 위 초원 → 오래 방목지로 쓰이며 낮은 풀밭이 유지됨 → 지금 보이는 것: 넓은 풀밭과 산책 돌길 · 이 달: 억새는 흩날리며 지는 끝물(절정 아님) · 무료 <span class=\"muted\">(연혁 세부는 양밍산 국가공원 안내로 확인 ⏳)</span><br/><b>주의</b> 초원에는 반쯤 야생으로 지내는 물소가 있습니다 — 가까이 가거나 뒤따라 사진을 찍지 않습니다(입구에 「소를 건드리지 말 것」 경고판) <span class=\"muted\">(mirrormedia.mg/story/20180212inv003 · 2018 기사 기준)</span></span>",
+       "what_cls": "a",
+       "cost_html": "체류 <span class=\"dur\">1시간 45분</span> · 무료"
+      },
+      {
+       "kind": "mv",
+       "time": "12:15",
+       "time_note": "",
+       "what_html": "대절 차 → 쑹주위안",
+       "what_cls": "",
+       "cost_html": "차 <span class=\"dur\">≈20분</span>"
+      },
+      {
+       "kind": "stay",
+       "time": "12:40",
+       "time_note": "S5'",
+       "what_html": "<b class=\"nm\">쑹주위안 土雞城 松竹園</b> (士林區永公路546號) — 산마루의 백숙 점심. <a href=\"#m4\">끼니 M4</a> · <a href=\"#s5p\">코디 C5'</a>",
+       "what_cls": "a",
+       "cost_html": "체류 <span class=\"dur\">80분</span> · 금액 ⏳"
+      },
+      {
+       "kind": "opt",
+       "time": "14:00",
+       "time_note": "",
+       "what_html": "차 안 휴식 또는 근처 카페(⏳ 장소 미확정) · 15:30 출발 전 스카프를 어깨 숄로, 장갑",
+       "what_cls": "",
+       "cost_html": "—"
+      },
+      {
+       "kind": "mv",
+       "time": "15:30",
+       "time_note": "",
+       "what_html": "대절 차 → 다툰산 전망대 아래",
+       "what_cls": "",
+       "cost_html": "차 <span class=\"dur\">≈15분</span>"
+      },
+      {
+       "kind": "stay",
+       "time": "15:55",
+       "time_note": "S6 ☾17:08",
+       "what_html": "<b class=\"nm\">다툰산 大屯山 주봉 전망대</b> — 은빛 억새가 금빛으로, 17:08 일몰. 주봉 꼭대기는 비개방, 항공 관제 시설 앞 전망대까지. <a href=\"#s6\">코디 C6</a>",
+       "what_cls": "a",
+       "cost_html": "체류 <span class=\"dur\">1시간 40분</span> · 무료"
+      },
+      {
+       "kind": "band",
+       "html": "✦ 17:35 하산 확정 — 어두운 산길은 걷지 않음 ✦"
+      },
+      {
+       "kind": "mv",
+       "time": "17:35",
+       "time_note": "",
+       "what_html": "대절 차 → 시내 아차이 · 문 앞에서 케이프·숄 벗기",
+       "what_cls": "",
+       "cost_html": "차 <span class=\"dur\">≈50분</span>"
+      },
+      {
+       "kind": "stay",
+       "time": "18:40",
+       "time_note": "S7",
+       "what_html": "<b class=\"nm\">아차이 채소 양고기 냄비 阿財蔬菜羊肉爐</b> (長安東路) — 시끌한 동네 냄비집의 겨울 한정 菜心羊. <a href=\"#m5\">끼니 M5</a> · <a href=\"#s7\">코디 C7</a>\n<span class=\"say\">자리에서: <span class=\"kai\">我們有訂位，姓○</span> — 워먼 여우 딩웨이, 싱 ○</span>",
+       "what_cls": "a",
+       "cost_html": "체류 <span class=\"dur\">90분</span> · 2인 1냄비 <span class=\"money\">NT$1,000</span>(보도 기준) + 추가 재료 ⏳"
+      },
+      {
+       "kind": "mv",
+       "time": "20:10",
+       "time_note": "",
+       "what_html": "택시 → 호텔",
+       "what_cls": "",
+       "cost_html": "택시 <span class=\"dur\">≈15분</span> · 미터 <span class=\"money\">NT$85~</span>"
+      },
+      {
+       "kind": "opt",
+       "time": "OPTION",
+       "time_note": "",
+       "what_html": "<b>가볍게</b>: 시장 아침 생략 → 호텔 조식 후 10:00 출발(칭톈강 ≈10:45 도착, 산책 30분 줄임) · <b>풀</b> = 위 표 그대로",
+       "what_cls": "",
+       "cost_html": "—"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "id": "s4",
+     "variant": [
+      "r",
+      "lite"
+     ],
+     "code": "S4 · C4",
+     "line_html": "MORNING · 12/19 08:30–09:40 · 융러시장 민러 청새치 쌀국수 <span class=\"lv\">☆</span> <a class=\"tag\" href=\"#sz-monsoon\">🌿 서늘한 시장 아침</a>",
+     "look": "look_s4",
+     "cols": [
+      "<h4>장면</h4><p>시장 입구 노점에서 그릇을 들고 서서, 맑은 생선 국물에 아침을 데웁니다. 노점 생김새는 일반적인 시장 노점으로 그렸고, 천에 쓴 글자는 요리 이름이지 상호가 아닙니다.</p><h4>배경색 → 톤</h4><p>회갈색 회랑·스테인리스·젖은 회녹색 바닥 → 보색. 숭어알 주황 니트 한 벌이 흐린 시장에서 가장 먼저 보입니다.</p>",
+      "<h4>The Look</h4><ol><li>안산암 차콜 울 크롭 스트레이트 슬랙스 — 발목 위 7cm, 젖은 바닥에 밑단이 닿지 않음</li><li>숭어알 주황 케이블 피셔맨 니트 — 엉덩이 덮는 약 68cm, 오늘 하루의 바탕옷</li><li>크림 캐시미어 큰 스카프 — 목에 두 번(오후엔 숄로, C13 바람 스카프와 같은 한 장)</li></ol><h4>Palette</h4><div class=\"swatches\"><span class=\"sw\" style=\"--c:#C8682A\">숭어알 주황</span><span class=\"sw\" style=\"--c:#F2EADB\">탕위안 크림</span><span class=\"sw\" style=\"--c:#3A3836\">안산암 차콜</span><span class=\"sw\" style=\"--c:#3D2A22\">다크 초콜릿</span></div>",
+      "<h4>Essentials — 신발 먼저</h4><p class=\"shoe\">방수 레이스업 앵클부츠(굽 3cm) — 젖은 시장 바닥 → 산길·풀밭까지 하루 한 켤레</p><p>작은 초콜릿 크로스백(두 손으로 그릇) · 진주 귀걸이 · 낮은 포니테일 · 집게핀은 가방에(저녁용)</p><h4>Mood</h4><p class=\"moodline\">맑은 국물 한 모금에 아침이 데워진다</p><p class=\"pick\"><b>💡 추천 1안</b> 주황 케이블 니트 + 차콜 크롭 슬랙스 + 크림 스카프 두 번 + 방수 부츠 — 회색 시장에 주황 한 점, 서서 먹는 아침이 그림엽서가 됩니다.</p><p class=\"small\">남성 한 줄: 네이비 퀼팅 재킷 · 그레이 니트 · 짙은 치노 · 환복: 09:40 차 안</p>"
+     ]
+    },
+    {
+     "kind": "meal",
+     "id": "m3",
+     "variant": [],
+     "code": "M3",
+     "title": "시장 입구의 맑은 청새치 국수",
+     "tags_html": "",
+     "relay": "저녁 정찬 · 실내 · 앉아서 → 아침 노점 · 서서 · 맑은 국물",
+     "food": "food_m3",
+     "fields": [
+      {
+       "k": "원하는 경험",
+       "v": "시장 아침, 서서 먹는 맑은 한 그릇 🍲"
+      },
+      {
+       "k": "💞 관계 이유",
+       "v": "그릇 둘을 들고 나란히 선 아침 — 어젯밤 정찬과 반대로 가볍고 웃게 되는 자리"
+      },
+      {
+       "k": "1순위",
+       "v": "<b>민러 청새치 쌀국수 民樂旗魚米粉</b> · 民樂街3號 · 아침부터 정오 무렵, 품절 시 마감(리뷰 기준 — 공식 시간 없음) <span class=\"pill p-walk\">🚶 WALK-IN</span><span class=\"pill p-need\">⏳ 시간 확인</span> · 방송은 시장(장소)만 가져왔고, 이 가게는 「맑은 생선 국물 아침」 기준으로 따로 골랐습니다"
+      },
+      {
+       "k": "백업 / 둘 다 안 되면",
+       "v": "만다린 조식 뷔페(이름 ⏳) / 시장 생략 OPTION — 호텔 조식 후 10:00 출발"
+      },
+      {
+       "k": "Must Order",
+       "v": "<ul class=\"must\"><li class=\"star\">旗魚米粉湯 청새치 쌀국수탕 — 「= 맑은 대구탕에 말아 먹는 가는 국수」 ★필수</li><li>생선 껍질·살 추가 — 「= 어묵 대신 진짜 생선 살」(메뉴 ⏳)</li><li>데친 채소 한 접시(있으면 ⏳)</li></ul>"
+      },
+      {
+       "k": "⛔ 누가 · 왜",
+       "v": "튀김 곁들이 — 동행 🫒 · 같은 골목 林合發油飯(기름밥 🫒) · 永樂雞捲(튀김 🫒)"
+      },
+      {
+       "k": "시간 상한 · 금액",
+       "v": "<span class=\"dur\">30분</span> · 현금 ⏳"
+      },
+      {
+       "k": "탈락 후보",
+       "v": "林合發油飯 · 永樂雞捲 — 기름·튀김"
+      }
+     ],
+     "after_html": ""
+    },
+    {
+     "kind": "scene",
+     "id": "s5",
+     "variant": [],
+     "code": "S5 · C5",
+     "line_html": "DAYTIME · 12/19 10:30–12:15 · 칭톈강 초원 <span class=\"lv\">★</span> <a class=\"tag\" href=\"#sz-grass\">🌿 끝물 억새</a>",
+     "look": "look_s5",
+     "cols": [
+      "<h4>장면</h4><p>바람 부는 화산 풀밭, 은빛 억새 사이 돌길을 케이프 자락을 날리며 걷습니다. 뒤 능선은 분위기로 그렸고 정확한 지형 배치는 아닙니다.</p><h4>배경색 → 톤</h4><p>은회 하늘·베이지 억새·탁한 녹회 능선 → 보색과 명도 대비. 짙은 청록 케이프 속 주황 니트.</p>",
+      "<h4>The Look — 하의 그대로, 겉옷으로 바꿈</h4><ol><li>차콜 크롭 슬랙스 — 풀밭 이슬에 밑단이 젖지 않음</li><li>주황 케이블 니트 — 케이프 앞트임 사이로</li><li>화산 이끼 청록 울 케이프(엉덩이 아래 약 80cm, 팔트임) + 억새 은빛 립 비니</li></ol><h4>Palette</h4><div class=\"swatches\"><span class=\"sw\" style=\"--c:#2F5E5C\">화산 이끼 청록</span><span class=\"sw\" style=\"--c:#C8682A\">숭어알 주황</span><span class=\"sw\" style=\"--c:#D8D2C2\">억새 은빛</span><span class=\"sw\" style=\"--c:#3A3836\">안산암 차콜</span></div>",
+      "<h4>Essentials — 신발 먼저</h4><p class=\"shoe\">같은 방수 앵클부츠 — 풀밭·화산 돌길·젖은 흙, 산책 1시간</p><p>크로스백 · 가죽 장갑 · 은빛 비니</p><h4>Mood</h4><p class=\"moodline\">바람이 먼저 걸어가고, 케이프가 따라간다</p><p class=\"pick\"><b>💡 추천 1안</b> 청록 케이프 + 주황 니트 + 은빛 비니 + 차콜 슬랙스 + 방수 부츠 — 끝물 억새에 청록·주황 보색, 바람이 그림에 보이는 사진.</p><p class=\"small\">남성 한 줄: 카키 왁스 재킷 · 그레이 니트 · 트레킹화 · 점심 뒤 차 안 휴식</p>"
+     ]
+    },
+    {
+     "kind": "meal",
+     "id": "m4",
+     "variant": [
+      "r"
+     ],
+     "code": "M4",
+     "title": "산마루의 껍질 탱탱한 백숙 한 접시",
+     "tags_html": "",
+     "relay": "맑은 생선 국물 · 노점 → 닭 · 산채 · 앉은 식당",
+     "food": "food_m4",
+     "fields": [
+      {
+       "k": "원하는 경험",
+       "v": "바람 맞은 뒤 창밖 산을 보며 앉아 먹는 점심"
+      },
+      {
+       "k": "💞 관계 이유",
+       "v": "산책 뒤 마주 앉아 같은 접시를 집는 시간 — 오후 일몰까지 쉬어 가는 쉼표"
+      },
+      {
+       "k": "1순위",
+       "v": "<b>쑹주위안 土雞城 松竹園</b> · 미쉐린 빕구르망 ✔ · 士林區永公路546號 · ☎ 02-2861-6261 · 주말 ≈11:00–21:00(블로그) <span class=\"pill p-book\">📞 TO-BOOK</span><span class=\"pill p-need\">⏳ 시간</span>"
+      },
+      {
+       "k": "백업 / 둘 다 안 되면",
+       "v": "칭차이위안 青菜園(주말 개점 직후 만석 ⏳) / 대절 차로 베이터우 쪽 내려와 늦은 점심"
+      },
+      {
+       "k": "Must Order",
+       "v": "<ul class=\"must\"><li class=\"star\">白切土雞 토종닭 백숙 — 「= 껍질 탱탱한 백숙을 간장 마늘에 찍어」 ★필수</li><li>볶은 산채 野菜 — 「= 산나물 볶음」</li><li>닭 국물 한 그릇 🍲</li></ul>"
+      },
+      {
+       "k": "⛔ 누가 · 왜",
+       "v": "튀김 닭 — 동행 🫒"
+      },
+      {
+       "k": "시간 상한 · 금액",
+       "v": "<span class=\"dur\">80분</span> · ⏳"
+      },
+      {
+       "k": "탈락 후보",
+       "v": "관위안러우 — 영업 정보 미확보 · 칭톈강 매점 — 식사 아님"
+      }
+     ],
+     "after_html": ""
+    },
+    {
+     "kind": "scene",
+     "id": "s5p",
+     "variant": [
+      "lite"
+     ],
+     "code": "S5' · C5'",
+     "line_html": "LUNCH · 12/19 12:40–14:00 · 쑹주위안 산마루 점심 <span class=\"lv\">☆</span> <a class=\"tag\" href=\"#sz-grass\">🌿 창밖 끝물 억새</a>",
+     "look": "look_s5p",
+     "cols": [
+      "<h4>장면</h4><p>칭톈강 바람을 맞고 내려온 산마루 식당. 창밖 능선과 억새를 보며 백숙 국물로 몸을 데웁니다. 식당 안 모양과 창밖 구도는 그림이 지은 것입니다.</p><h4>배경색 → 톤</h4><p>밝은 크림 벽·흐린 은회 창빛 → 케이프를 벗어 숭어알 주황 니트가 주색이 되고, 청록은 의자 등받이로 물러납니다.</p>",
+      "<h4>The Look — C5 룩에서 케이프만 벗음</h4><ol><li>숭어알 주황 케이블 니트 — 소매를 손등까지 내려 국물 그릇을 감싸 듦</li><li>안산암 차콜 크롭 슬랙스 그대로</li><li>청록 케이프는 의자 등받이에 · 은빛 비니는 식탁 위 · 진주 귀걸이(C4와 같은 날)</li></ol><h4>Palette</h4><div class=\"swatches\"><span class=\"sw\" style=\"--c:#C8682A\">숭어알 주황</span><span class=\"sw\" style=\"--c:#3A3836\">안산암 차콜</span><span class=\"sw\" style=\"--c:#2F5E5C\">화산 이끼 청록</span><span class=\"sw\" style=\"--c:#D8D2C2\">억새 은빛</span></div>",
+      "<h4>Essentials — 신발 먼저</h4><p class=\"shoe\">같은 방수 앵클부츠 — 식당 바닥, 오후 다툰산까지 그대로</p><p>크로스백 · 가죽 장갑은 가방에</p><h4>Mood</h4><p class=\"moodline\">바람 맞은 뒤엔, 국물이 먼저 온다</p><p class=\"pick\"><b>💡 추천 1안</b> C5 룩 + 케이프는 의자에 + 비니는 식탁 위 + 니트 소매는 손등까지 — 오전 사진의 청록이 빠지고 주황 한 색이 남아, 같은 옷인데 다른 장이 됩니다.</p><p class=\"small\">남성 한 줄: 카키 왁스 재킷은 의자에 · 그레이 니트 · 점심 뒤 차 안 휴식</p>"
+     ]
+    },
+    {
+     "kind": "scene",
+     "id": "s6",
+     "variant": [
+      "r"
+     ],
+     "code": "S6 · C6",
+     "line_html": "SUNSET · 12/19 15:55–17:35 · 다툰산 주봉 전망대 <span class=\"lv\">★</span> <a class=\"tag\" href=\"#sz-shortday\">🌿 일몰 17:08</a><a class=\"tag\" href=\"#sz-grass\">🌿 역광 억새</a>",
+     "look": "look_s6",
+     "cols": [
+      "<h4>장면</h4><p>은빛 억새가 금빛으로 바뀌고 능선이 먼저 어두워집니다. 서쪽 시야는 확인하지 못해, 그림은 해를 먼 능선과 강 하구 위에만 두었습니다. 난간 모양은 그림이 지은 것입니다.</p><h4>배경색 → 톤</h4><p>보라→복숭아 노을, 역광 금빛 풀밭 → 청록은 노을의 보색. 크림 숄 가장자리가 금선이 됩니다.</p>",
+      "<h4>The Look — C5 + 레이어</h4><ol><li>같은 크롭 슬랙스 + 얇은 발열 레깅스(⚠ 추위 여부 여쭘)</li><li>주황 니트 + 청록 케이프</li><li>크림 캐시미어 큰 스카프를 어깨 숄로, 한쪽 끝은 바람에 · 비니는 손에</li></ol><h4>Palette</h4><div class=\"swatches\"><span class=\"sw\" style=\"--c:#2F5E5C\">화산 이끼 청록</span><span class=\"sw\" style=\"--c:#F2EADB\">탕위안 크림</span><span class=\"sw\" style=\"--c:#C8682A\">숭어알 주황</span><span class=\"sw\" style=\"--c:#3A3836\">안산암 차콜</span></div>",
+      "<h4>Essentials — 신발 먼저</h4><p class=\"shoe\">같은 방수 앵클부츠 — 나무 데크, 하산은 차</p><p>크로스백 · 가죽 장갑 · 손에 든 비니</p><h4>Mood</h4><p class=\"moodline\">17:08, 능선이 먼저 어두워진다</p><p class=\"pick\"><b>💡 추천 1안</b> C5 룩 + 크림 스카프를 숄로 + 비니는 손에 — 노을의 보색 청록과 역광 크림 숄, 실루엣만으로 알아보는 뒷모습.</p><p class=\"small\">남성 한 줄: C5 그대로 + 머플러 · 환복: 아차이 문 앞에서 케이프·숄만 벗기</p>"
+     ]
+    },
+    {
+     "kind": "scene",
+     "id": "s7",
+     "variant": [
+      "lite"
+     ],
+     "code": "S7 · C7",
+     "line_html": "EVENING · 12/19 18:40–20:10 · 아차이 양고기 냄비 <span class=\"lv\">☆</span> <a class=\"tag\" href=\"#sz-pot\">🌿 겨울 보양 냄비</a>",
+     "look": "look_s7",
+     "cols": [
+      "<h4>장면</h4><p>산바람을 맞은 뒤 소매를 걷고 김 오르는 냄비 쪽으로 몸을 숙입니다. 가게 안은 동네 냄비집의 일반 분위기로 그렸고, 메뉴판의 붓 자국은 글자가 아닙니다.</p><h4>배경색 → 톤</h4><p>호박빛 벽·김·나무 식탁 → 주황 니트가 톤온톤으로 녹아듦 — 「☆ 편안」 장면이라 맞는 선택.</p>",
+      "<h4>The Look — C6에서 벗기만</h4><ol><li>같은 차콜 크롭 슬랙스 — 낮은 의자에서도 밑단이 바닥에 안 닿음</li><li>주황 케이블 니트, 소매를 팔꿈치 아래까지 걷기</li><li>레이어 없음(벽 고리에) · 대모갑 집게핀 올림머리</li></ol><h4>Palette</h4><div class=\"swatches\"><span class=\"sw\" style=\"--c:#C8682A\">숭어알 주황</span><span class=\"sw\" style=\"--c:#3A3836\">안산암 차콜</span><span class=\"sw\" style=\"--c:#3D2A22\">다크 초콜릿</span><span class=\"sw\" style=\"--c:#C9A15A\">등불 금</span></div>",
+      "<h4>Essentials — 신발 먼저</h4><p class=\"shoe\">같은 방수 앵클부츠 — 기름기 있는 가게 바닥, 택시로 바로 호텔</p><p>크로스백 · 대모갑 집게핀 · 작은 금 링 · 벽돌 립</p><h4>Mood</h4><p class=\"moodline\">산바람 뒤, 소매를 걷고 김 속으로</p><p class=\"pick\"><b>💡 추천 1안</b> 케이프·스카프 벗고 소매 걷고 집게핀 — 시끌한 냄비집 김 속 걷어 올린 소매, 하루 끝의 편안함이 찍힙니다.</p><p class=\"small\">남성 한 줄: 재킷 벗고 그레이 니트 · 20:10 택시 → 호텔</p>"
+     ]
+    },
+    {
+     "kind": "meal",
+     "id": "m5",
+     "variant": [],
+     "code": "M5",
+     "title": "동네 냄비집의 채소 국물 양고기",
+     "tags_html": "<a class=\"tag\" href=\"#sz-pot\">🌿 겨울 한정</a>",
+     "relay": "백숙 · 담백 → 진한 냄비 · 양고기 · 시끌함 🍲",
+     "food": "food_m5",
+     "fields": [
+      {
+       "k": "원하는 경험",
+       "v": "산바람 뒤 뜨거운 김 — 시끌해도 좋은 집"
+      },
+      {
+       "k": "💞 관계 이유",
+       "v": "한 냄비를 함께 지켜보며 덜어 주는 저녁 — 하루 종일 바람 맞은 서로를 데우는 자리"
+      },
+      {
+       "k": "1순위",
+       "v": "<b>아차이 阿財蔬菜羊肉爐</b> · 長安東路 · 겨울 한정 「菜心羊」(여름 竹筍羊) ✔ · 예약 권장 ✔ · 번지·영업시간은 확인 필요 <span class=\"pill p-book\">📞 TO-BOOK</span><span class=\"pill p-need\">⏳ 번지·시간</span>"
+      },
+      {
+       "k": "백업 / 둘 다 안 되면",
+       "v": "라오스하오 老師好羊肉爐(藥膳 清燉 ⏳) / 호텔 룸서비스 국물 요리 ⏳"
+      },
+      {
+       "k": "Must Order",
+       "v": "<ul class=\"must\"><li class=\"star\">菜心羊 채소 국물 양고기 냄비 — 「= 맑은데 달큰한 배추 국물의 양고기 전골」 ★필수 · 2인 1냄비 NT$1,000(보도 기준)</li><li>겨울 배추·두부 추가 — 「= 전골 사리」</li><li>豆乳醬 두유 소스 찍어 먹기</li></ul>"
+      },
+      {
+       "k": "⛔ 누가 · 왜",
+       "v": "麻油 계열(참기름 냄비) — 동행 🫒 · 🍷 이날 위스키는 쉼"
+      },
+      {
+       "k": "시간 상한",
+       "v": "<span class=\"dur\">90분</span>"
+      },
+      {
+       "k": "탈락 후보",
+       "v": "푸창 福昌(홍소 국물 — 기름진 쪽) · 강무야 薑母鴨(참기름 🫒)"
+      }
+     ],
+     "after_html": ""
+    },
+    {
+     "kind": "alts",
+     "id": "d2-rain",
+     "title": "🔁 오늘의 차선책 — Track 2",
+     "rows": [
+      {
+       "k": "비",
+       "v": "양밍산 전부 → 융러시장·디화제 차 가게 + 호텔 스파 오후 · 점심 산하이러우 12:00 · 아차이 그대로 · C5·C6 → 실내 니트 판(케이프 빼기) · 일몰 대신 디화제 처마 아래 17:08(서쪽 골목 끝 ⏳) · 준비물에서 산 레이어 빼기"
+      },
+      {
+       "k": "실망(식당)",
+       "v": "쑹주위안 → 칭차이위안 / 저녁 실망 신호면 내일 저녁을 맑은 쪽으로"
+      },
+      {
+       "k": "느끼함",
+       "v": "저녁은 이미 맑은 채소 국물 菜心羊 — 그대로"
+      },
+      {
+       "k": "피로",
+       "v": "시장 생략 · 칭톈강 30분 · 다툰산만"
+      },
+      {
+       "k": "과지출",
+       "v": "대절 차 → 택시 + 버스 小15(젠탄역 → 칭톈강)"
+      },
+      {
+       "k": "추위 ≤12°C",
+       "v": "발열 레깅스·장갑 · 칭톈강 짧게 · 다툰산 체류 40분으로"
+      }
+     ]
+    },
+    {
+     "kind": "cost",
+     "html": "<b>Track 2 예상 비용(타임라인 칸 합)</b> — 확인된 금액: 아차이 菜心羊 2인 1냄비 <span class=\"money\">NT$1,000</span>(보도 기준) + 택시 기본요금 2회분 <span class=\"money\">NT$170~</span> = <span class=\"money\">NT$1,170~</span>. 대절 차·시장·쑹주위안 = ⏳."
+    }
+   ]
+  },
+  {
+   "type": "day",
+   "id": "d3",
+   "style": "--track-accent:var(--northeast-rain)",
+   "no": "03",
+   "side": "SIDE A",
+   "date_line": "TRACK 3 · 2026.12.20 SUN · 이동 4회 · 숙소 이동",
+   "title": "바다 — 북쪽 끝 겨울 바다, 밤은 온천",
+   "mood": "게 찜 김이 오르고, 바람 끝에서 해가 지면 밤은 온천 김으로 이어진다",
+   "transition_html": "어제 → 오늘: 산의 풀밭 → 북쪽 끝 곶과 파도 · <a class=\"tag\" href=\"#sz-crab\">🌿 완리 게 끝물</a><a class=\"tag\" href=\"#sz-monsoon\">🌿 계절풍 바다</a><a class=\"tag\" href=\"#sz-onsen\">🌿 온천 성수기</a>",
+   "sun_html": "☀ <b>06:33</b> · ☾ <b>17:08</b><span>두 출처 일치 · 박명 끝 17:33</span>",
+   "body": [
+    {
+     "kind": "daytop",
+     "flip": false,
+     "map": "map_d3",
+     "map_caption": "Track 3 그림 지도 · 숙소 가운데 → 밤에는 베이터우 Villa 32로 옮김 · 이동 분 ≈",
+     "side_html": "<div class=\"sem caution\"><b>비 판정</b> — 북해안은 바람받이라 비가 가장 잦습니다. 강수확률 60% 이상 / 북해안 강풍이면 <a href=\"#d3-rain\">비 판</a>: 바람길 빼고 게 점심만(실내석) → 이른 베이터우 → Villa 32 얼리 체크인 요청 → 오후 객실 탕 = 「비 → 탕」.</div>\n<div class=\"sem warn\"><b>⚠ 푸구이자오 등대 구역</b> — 2026-01-15부터 정비 공사로 폐쇄, 재개방 공고를 찾지 못했습니다(ctee.com.tw 2026-01-12). 그래서 등대 안으로 들어가는 대신 <b>바깥 해안 바람길에서 등대를 바라보는 장면</b>으로 짰습니다. 산책로까지 닫혀 있으면 푸지 어항 방파제 산책으로 바꿉니다. 평시엔 월요일 휴무·겨울 09:00–17:00. 12/17까지 재확인 🔥.</div>\n<h3>일몰 역산</h3>\n<table class=\"ladder\"><tbody>\n<tr><td>17:08</td><td>푸지 어항 일몰</td></tr>\n<tr><td>15:55</td><td>방파제 도착 = <b>일몰 −73분 ✅</b></td></tr>\n<tr><td>17:35</td><td>베이터우로 차 ≈50분 → 18:30 체크인</td></tr>\n</tbody></table>\n<p class=\"small\">해가 바다로 지는지 맞은편 해안선으로 지는지는 확인하지 못했습니다 — 겨울엔 구름이 많아 「구름 틈의 해」를 기대치로 둡니다.</p>"
+    },
+    {
+     "kind": "timeline",
+     "head": [
+      "시각",
+      "장면 · 할 일",
+      "이동 · 비용"
+     ],
+     "rows": [
+      {
+       "kind": "opt",
+       "time": "08:00",
+       "time_note": "",
+       "what_html": "환복 — C8 룩(브르통 줄무늬 · 카키 방수 파카 · 인디고 와이드 데님) · 1박 가방 꾸리기",
+       "what_cls": "",
+       "cost_html": "—"
+      },
+      {
+       "kind": "stay",
+       "time": "08:30",
+       "time_note": "S7' · M6",
+       "what_html": "<b class=\"nm\">호텔 창가 아침</b> — 흰 죽 한 그릇. <a href=\"#m6\">끼니 M6</a> · <a href=\"#s7p\">코디 C7'</a>",
+       "what_cls": "a",
+       "cost_html": "체류 <span class=\"dur\">60분</span> · 조식 포함 여부 ⏳"
+      },
+      {
+       "kind": "stay",
+       "time": "10:00",
+       "time_note": "체크아웃",
+       "what_html": "<b class=\"nm\">만다린 체크아웃(1박 비움)</b>\n<div class=\"inbox\"><b>체크아웃 점검</b><ul class=\"chk\"><li>큰 짐 보관표 받기(12/21 저녁 재입실까지)</li><li>12/18~19 부대비용 분리 청구 확인</li><li>12/21 재입실 예약·객실 창 방향 재확인</li></ul>\n     질문 한 문장: <i>“We’ll be back tomorrow evening — could you confirm our suitcase and our room for the 21st?”</i></div>",
+       "what_cls": "a",
+       "cost_html": "—"
+      },
+      {
+       "kind": "mv",
+       "time": "10:10",
+       "time_note": "",
+       "what_html": "<b>대절 차</b> → 구이허우 어항(북동쪽)",
+       "what_cls": "",
+       "cost_html": "차 <span class=\"dur\">≈50분</span> · 대절 요금 ⏳ <span class=\"pill p-book\">📞 TO-BOOK</span>"
+      },
+      {
+       "kind": "stay",
+       "time": "11:00",
+       "time_note": "S8a",
+       "what_html": "<b class=\"nm\">구이허우 어항 龜吼漁港 · 게 점심</b> — 일요일이라 개점 시각에 맞춰 붐빔을 피합니다. <a href=\"#m7\">끼니 M7</a> · <a href=\"#s8a\">코디 C8a</a>\n<span class=\"say\">게 고를 때: <span class=\"kai\">這隻花蟹，清蒸</span> — 저 즈 화셰, 칭정 (이 화해를 쪄 주세요)</span>",
+       "what_cls": "a",
+       "cost_html": "체류 <span class=\"dur\">90분</span> · 화해 2마리 <span class=\"money\">NT$800</span>(어부 시장 사례) · 그날 시가 ⏳"
+      },
+      {
+       "kind": "mv",
+       "time": "12:30",
+       "time_note": "",
+       "what_html": "대절 차 → 푸지 어항 입구(북쪽 끝)",
+       "what_cls": "",
+       "cost_html": "차 <span class=\"dur\">≈25분</span>"
+      },
+      {
+       "kind": "stay",
+       "time": "13:00",
+       "time_note": "S8b",
+       "what_html": "<b class=\"nm\">푸구이자오 해안 바람길 富貴角步道</b> — 맨 북쪽 곶까지 모래 산책로, 바람이 깎은 돌(風稜石) 사이. 등대는 멀리서. <a href=\"#s8b\">코디 C8b</a>\n<span class=\"hist\"><b>역사</b> 타이완 섬의 맨 북쪽 곶 → 바닷길을 비추는 흑백 줄무늬 팔각 등대가 섰음 → 지금 보이는 것: 바람이 모서리를 깎은 風稜石과 바람에 누운 나무 · 이 달: 동북 계절풍을 정면으로 받는 철 · 등대 구역은 공사 폐쇄(재개방 미확인) <span class=\"muted\">(taiwan.net.tw · travel.yam.com/article/114348 · ctee.com.tw)</span></span>",
+       "what_cls": "a",
+       "cost_html": "걸어서 <span class=\"dur\">10여 분</span> ✔ · 체류 <span class=\"dur\">≈1시간 45분</span>(어항 쪽 휴식 포함) · 무료"
+      },
+      {
+       "kind": "stay",
+       "time": "15:55",
+       "time_note": "S9 ☾17:08",
+       "what_html": "<b class=\"nm\">푸지 어항 방파제 富基漁港</b> — 어선 등불이 켜지는 방파제에서 담요 한 장에 싸여 노을. <a href=\"#s9\">코디 C9</a>",
+       "what_cls": "a",
+       "cost_html": "체류 <span class=\"dur\">1시간 40분</span> · 무료"
+      },
+      {
+       "kind": "band",
+       "html": "✦ 17:35 베이터우로 출발 확정 ✦"
+      },
+      {
+       "kind": "mv",
+       "time": "17:35",
+       "time_note": "",
+       "what_html": "대절 차 → 베이터우 Villa 32 · 큰 짐은 만다린에, 1박 가방만",
+       "what_cls": "",
+       "cost_html": "차 <span class=\"dur\">≈50분</span>"
+      },
+      {
+       "kind": "stay",
+       "time": "18:30",
+       "time_note": "체크인",
+       "what_html": "<b class=\"nm\">Villa 32 三二行館 체크인</b> (北投區中山路32號 · 객실 5개 · 객실마다 온천탕 · 16세 이상) → 세면·환복 30분\n     <div class=\"inbox\"><b>체크인 점검</b><ul class=\"chk\"><li>The Restaurant 저녁 19:30 예약 확인</li><li>객실 온천 사용 시간·주의(유황 — 금속 장신구 빼기)</li><li>내일 체크아웃 11:30 가능 여부(제3자 표기 12:00 ⚠)</li><li>부대비용 분리 청구 · 보증금</li><li>조식 시간·구성</li></ul>\n     질문 한 문장: <i>“Could we check out at 11:30 tomorrow, and is breakfast served in the garden room?”</i></div>",
+       "what_cls": "a",
+       "cost_html": "객실 요금 ⏳(제3자 비교 1박 약 US$749부터 ≈) <span class=\"pill p-book\">📞 TO-BOOK 즉시</span>"
+      },
+      {
+       "kind": "stay",
+       "time": "19:30",
+       "time_note": "S10",
+       "what_html": "<b class=\"nm\">The Restaurant(투숙객 식당) → 객실 탕</b> — 정원 끝 식탁의 이탈리아 코스와 와인 한 잔, 그다음 탕. <a href=\"#m8\">끼니 M8</a> · <a href=\"#s10\">코디 C10</a>",
+       "what_cls": "a",
+       "cost_html": "체류 <span class=\"dur\">2시간</span> + 탕 · 코스 가격 ⏳"
+      },
+      {
+       "kind": "opt",
+       "time": "OPTION",
+       "time_note": "",
+       "what_html": "<b>가볍게</b>: 바람길 생략 → 점심 뒤 어항 카페에서 쉬다 15:55 방파제 · <b>비</b>: 아래 비 판 · <b>풀</b> = 위 표 그대로",
+       "what_cls": "",
+       "cost_html": "—"
+      }
+     ]
+    },
+    {
+     "kind": "meal",
+     "id": "m6",
+     "variant": [
+      "r"
+     ],
+     "code": "M6",
+     "title": "호텔 창가의 죽 한 그릇",
+     "tags_html": "",
+     "relay": "진한 냄비 → 맑은 죽 · 조용",
+     "food": "food_m6",
+     "fields": [
+      {
+       "k": "원하는 경험",
+       "v": "바다 날 아침, 이동이 길어 가볍게"
+      },
+      {
+       "k": "💞 관계 이유",
+       "v": "어젯밤 냄비 이야기를 이어 가는 조용한 창가 아침"
+      },
+      {
+       "k": "1순위",
+       "v": "만다린 조식(카페 이름·시간은 호텔 안내로 재확인 ⏳) <span class=\"pill p-need\">⏳ NEEDS-CONFIRM</span>"
+      },
+      {
+       "k": "백업 / 둘 다 안 되면",
+       "v": "객실 조식 ⏳ / 차 안에서 편의점 두유 한 병"
+      },
+      {
+       "k": "Must Order",
+       "v": "<ul class=\"must\"><li class=\"star\">白粥 흰 죽 — 「= 흰죽에 간장 한 줄」 ★필수</li><li>燙青菜 데친 채소</li><li>따뜻한 차</li></ul>"
+      },
+      {
+       "k": "⛔ 누가 · 왜",
+       "v": "기름진 조식 — 동행 🫒, 점심 게 찜 전 속 비우기"
+      },
+      {
+       "k": "시간 상한 · 금액",
+       "v": "<span class=\"dur\">60분</span> · 조식 포함 여부 ⏳"
+      },
+      {
+       "k": "탈락 후보",
+       "v": "시내 아침 노점 — 이동이 길어 생략"
+      }
+     ],
+     "after_html": ""
+    },
+    {
+     "kind": "scene",
+     "id": "s7p",
+     "variant": [
+      "lite"
+     ],
+     "code": "S7' · C7'",
+     "line_html": "MORNING · 12/20 08:30–09:30 · 만다린 창가 아침 <span class=\"lv\">☆</span> <a class=\"tag\" href=\"#sz-monsoon\">🌿 바다 날 아침</a>",
+     "look": "look_s7p",
+     "cols": [
+      "<h4>장면</h4><p>어젯밤 냄비 다음 날 아침, 호텔 창가에서 흰 죽 한 그릇. 북해안으로 떠나기 전이라 가볍게 먹고, 파카는 의자에 걸어 둡니다. 조식 장소 이름과 실내 모양은 확인 전이라 그림이 지은 것입니다 ⏳.</p><h4>배경색 → 톤</h4><p>밝은 크림 벽·흐린 아침 창빛 → 흑백 줄무늬가 가장 또렷한 무늬가 되고, 인디고 데님과 카키 파카는 아래와 옆으로 물러납니다.</p>",
+      "<h4>The Look — 08:00에 입은 C8 룩, 파카만 벗음</h4><ol><li>흑백 브르통 줄무늬 니트 — 데님 허리에 넣어</li><li>인디고 하이웨이스트 와이드 데님</li><li>해초 카키 방수 후드 파카는 의자 등받이에 · 벽돌 비니는 가방 속 · 금 링</li></ol><h4>Palette</h4><div class=\"swatches\"><span class=\"sw\" style=\"--c:#EDE6D6\">등대 크림</span><span class=\"sw\" style=\"--c:#34486A\">인디고</span><span class=\"sw\" style=\"--c:#6F6B45\">해초 카키</span><span class=\"sw\" style=\"--c:#3D2A22\">다크 초콜릿</span></div>",
+      "<h4>Essentials — 신발 먼저</h4><p class=\"shoe\">고무창 방수 레이스업 앵클부츠(굽 3cm) — 어항 바닥·해안 바람길까지 그대로</p><p>캔버스 크로스백 · 1박 가방은 객실에</p><h4>Mood</h4><p class=\"moodline\">어젯밤 냄비 다음엔, 흰 죽 한 그릇</p><p class=\"pick\"><b>💡 추천 1안</b> C8 룩 먼저 입고 + 파카는 의자에 + 비니는 가방 속 — 줄무늬 한 장이 주인공인 조용한 아침. 10:00 체크아웃 때 파카를 입으면 그대로 C8a(어항).</p><p class=\"small\">남성 한 줄: C8a와 같은 옷, 겉옷은 의자에 · 창가에서 먼저 앉아 있음</p>"
+     ]
+    },
+    {
+     "kind": "scene",
+     "id": "s8a",
+     "variant": [],
+     "code": "S8a · C8a",
+     "line_html": "DAYTIME · 12/20 11:00–12:30 · 구이허우 어항 게 점심 <span class=\"lv\">★</span> <a class=\"tag\" href=\"#sz-crab\">🌿 완리 게 끝물</a><a class=\"tag\" href=\"#sz-monsoon\">🌿 계절풍</a>",
+     "look": "look_s8a",
+     "cols": [
+      "<h4>장면</h4><p>회색 바다 앞 어항에서 깃을 세우고 게 찜 가게로 걸어갑니다. 어선·방파제·차양은 어항의 일반 분위기로 그렸고, 배에 이름·로고는 넣지 않았습니다.</p><h4>배경색 → 톤</h4><p>회청 하늘·회녹 바다·젖은 회색 부두 → 흑백 줄무늬로 명도 대비, 카키·인디고는 바다와 톤을 맞춤. 오후 등대와 무늬가 운을 맞춥니다.</p>",
+      "<h4>The Look — C8 룩(C8a·C8b·C9 공통)</h4><ol><li>인디고 하이웨이스트 와이드 데님 — 발등 기장, 바람에 밑단이 뒤로</li><li>흑백 브르통 줄무늬 니트(등대 크림 바탕에 세피아 먹 줄) — 데님에 넣어</li><li>해초 카키 방수 후드 파카 — 엉덩이 기장, 열어 입고 바람 세면 깃을 쥠</li></ol><h4>Palette</h4><div class=\"swatches\"><span class=\"sw\" style=\"--c:#6F6B45\">해초 카키</span><span class=\"sw\" style=\"--c:#34486A\">인디고</span><span class=\"sw\" style=\"--c:#EDE6D6\">등대 크림</span><span class=\"sw\" style=\"--c:#3D2A22\">다크 초콜릿</span></div>",
+      "<h4>Essentials — 신발 먼저</h4><p class=\"shoe\">고무창 방수 레이스업 앵클부츠(굽 3cm) — 물 빠진 부두·생선 상자 물기 → 오후 모래길·젖은 바위</p><p>캔버스 크로스백 · 벽돌 리브 비니(가방 속, 바람길용) · 접이 우산</p><h4>Mood</h4><p class=\"moodline\">바람이 깃을 세우고, 게 찜 김이 웃음을 데운다</p><p class=\"pick\"><b>💡 추천 1안</b> 흑백 브르통 + 카키 방수 파카 + 인디고 와이드 데님 + 방수 부츠 — 흐릴수록 더 또렷해지는 바다 날 사진.</p><p class=\"small\">남성 한 줄: 차콜 울 피코트 · 니트 캡 · 어두운 데님 · 방수 부츠 · 환복 없음(C9까지)</p>"
+     ]
+    },
+    {
+     "kind": "meal",
+     "id": "m7",
+     "variant": [],
+     "code": "M7",
+     "title": "어항 끝자리의 게 찜",
+     "tags_html": "<a class=\"tag\" href=\"#sz-crab\">🌿 완리 게 끝물</a>",
+     "relay": "호텔 죽 → 어항 · 찜 · 손으로 발라 먹기",
+     "food": "food_m7",
+     "fields": [
+      {
+       "k": "원하는 경험",
+       "v": "완리 게 끝물 — 바다 앞에서 찜으로, 바다 맛 그대로"
+      },
+      {
+       "k": "💞 관계 이유",
+       "v": "서로 게살을 발라 건네주는 점심 — 손이 바쁘면 말이 많아집니다"
+      },
+      {
+       "k": "1순위",
+       "v": "<b>차오옌 어방 巧晏漁坊</b> · 漁澳路63號 · 11:00–20:20(블로그) · ☎ 02-2492-6060(오래된 게재) <span class=\"pill p-walk\">🚶 WALK-IN</span><span class=\"pill p-need\">⏳ 최신 시간</span>"
+      },
+      {
+       "k": "백업",
+       "v": "<b>구이허우 어부 시장 2층</b> · 2025-04 재개장 ✔ · 시장 10:00–19:00(가게마다 다름) · 화해 2마리 NT$800 사례(TVBS)"
+      },
+      {
+       "k": "둘 다 안 되면",
+       "v": "土地代客料理 방식 — 1층에서 게를 사 2층에서 쪄 주는 집(시간이 더 듦)"
+      },
+      {
+       "k": "Must Order",
+       "v": "<ul class=\"must\"><li class=\"star\">清蒸花蟹 화해 찜 — 「= 꽃게찜, 간은 바다가 이미 했음」 ★필수 (등딱지 주황 꽃무늬가 화해)</li><li>맑은 생선탕 — 「= 맑은 지리」 🍲</li><li>데친 채소</li></ul>"
+      },
+      {
+       "k": "⛔ 누가 · 왜",
+       "v": "튀김 해산물 — 동행 🫒"
+      },
+      {
+       "k": "시간 상한",
+       "v": "<span class=\"dur\">90분</span>"
+      },
+      {
+       "k": "금액",
+       "v": "화해 2마리 <span class=\"money\">NT$800</span>(사례) — 그날 시가 ⏳"
+      },
+      {
+       "k": "탈락 후보",
+       "v": "예류 쪽 식당 — 단체 관광 동선 · 土地代客料理 — 시간이 들어 둘째 백업"
+      }
+     ],
+     "after_html": ""
+    },
+    {
+     "kind": "scene",
+     "id": "s8b",
+     "variant": [
+      "r"
+     ],
+     "code": "S8b · C8b",
+     "line_html": "DAYTIME · 12/20 13:00–14:45 · 푸구이자오 해안 바람길 <span class=\"lv\">★</span> <a class=\"tag\" href=\"#sz-monsoon\">🌿 동북 계절풍</a>",
+     "look": "look_s8b",
+     "cols": [
+      "<h4>장면</h4><p>게 찜으로 데운 몸으로 맨 북쪽 곶까지 모래 산책로를 걷습니다. 그림은 등대를 멀리 곶 위에 두고 바깥 산책로에서 바라보는 구도 — 등대 구역 폐쇄를 반영했습니다.</p><h4>배경색 → 톤</h4><p>회청 하늘·채도 낮은 바다 → 흑백 줄무늬와 벽돌 비니 한 점으로 명도 대비.</p>",
+      "<h4>The Look — C8 룩 + 비니</h4><ol><li>흑백 브르통 줄무늬 니트 위 해초 카키 방수 파카(열어)</li><li>인디고 와이드 데님 — 발등 기장, 바람에 뒤로</li><li>벽돌 리브 비니를 한 손으로 누르며</li></ol><h4>Palette</h4><div class=\"swatches\"><span class=\"sw\" style=\"--c:#EDE6D6\">등대 크림</span><span class=\"sw\" style=\"--c:#6F6B45\">해초 카키</span><span class=\"sw\" style=\"--c:#34486A\">인디고</span><span class=\"sw\" style=\"--c:#A4472F\">벽돌 비니</span></div>",
+      "<h4>Essentials — 신발 먼저</h4><p class=\"shoe\">고무창 방수 레이스업 앵클부츠 — 모래·젖은 바위·이슬비</p><p>캔버스 크로스백(두 손 자유) · 차에 블랭킷 숄 실어 두기(C9)</p><h4>Mood</h4><p class=\"moodline\">바람을 안고, 맨 북쪽 끝까지</p><p class=\"pick\"><b>💡 추천 1안</b> C8 룩 + 벽돌 비니 — 흐린 회청 배경에 흑백 줄무늬, 등대와 같은 무늬가 사진 안에서 두 번 운을 맞춥니다.</p><p class=\"small\">남성 한 줄: 차콜 피코트 · 니트 캡 · 어두운 데님 · 방수 부츠</p>"
+     ]
+    },
+    {
+     "kind": "scene",
+     "id": "s9",
+     "variant": [],
+     "code": "S9 · C9",
+     "line_html": "SUNSET · 12/20 15:55–17:35 · 푸지 어항 방파제 <span class=\"lv\">★</span> <a class=\"tag\" href=\"#sz-shortday\">🌿 일몰 17:08</a><a class=\"tag\" href=\"#sz-monsoon\">🌿 바닷바람</a>",
+     "look": "look_s9",
+     "cols": [
+      "<h4>장면</h4><p>어선 등불이 하나둘 켜지는 방파제, 겨울 구름 틈의 해를 담요 한 장에 싸여 봅니다. 해 아래 먼 해안 능선을 넣어 바다·해안선 어느 쪽으로 지든 어긋나지 않게 그렸습니다.</p><h4>배경색 → 톤</h4><p>보라·복숭아 노을, 남색 바다 → 벽돌·크림 체크로 하늘 계열을 피하고 역광 가장자리에 등불 금선.</p>",
+      "<h4>The Look — C8 룩 + 숄</h4><ol><li>C8 룩 그대로</li><li>벽돌·크림·금선 체크 울 블랭킷 숄(약 130×190cm)을 어깨부터 허벅지까지 코쿤처럼</li><li>비니 그대로, 데님은 숄 아래로 바람에</li></ol><h4>Palette</h4><div class=\"swatches\"><span class=\"sw\" style=\"--c:#A4472F\">벽돌 체크</span><span class=\"sw\" style=\"--c:#EDE6D6\">크림</span><span class=\"sw\" style=\"--c:#6F6B45\">해초 카키</span><span class=\"sw\" style=\"--c:#34486A\">인디고</span></div>",
+      "<h4>Essentials — 신발 먼저</h4><p class=\"shoe\">같은 방수 레이스업 부츠 — 콘크리트 방파제, 물보라에 젖을 수 있음</p><p>블랭킷 숄(차 안 무릎 담요 겸용 — 짐 하나로)</p><h4>Mood</h4><p class=\"moodline\">담요 한 장, 노을 한 장</p><p class=\"pick\"><b>💡 추천 1안</b> C8 룩 + 벽돌 체크 블랭킷 숄 — 보라 노을에 따뜻한 체크 코쿤, 차가운 바다 앞 온기가 한 덩어리로 찍힙니다.</p><p class=\"small\">남성 한 줄: C8b 그대로 + 머플러 · 환복: 18:30 Villa 32에서 30분</p>"
+     ]
+    },
+    {
+     "kind": "scene",
+     "id": "s10",
+     "variant": [
+      "r"
+     ],
+     "code": "S10 · C10",
+     "line_html": "NIGHT · 12/20 19:30– · Villa 32 The Restaurant → 객실 온천 <span class=\"lv\">★</span> <a class=\"tag\" href=\"#sz-onsen\">🌿 온천 성수기</a><a class=\"tag\" href=\"#sz-moon\">🌿 차오르는 달</a>",
+     "look": "look_s10",
+     "cols": [
+      "<h4>장면</h4><p>숲속 빌라 툇마루에서 와인 한 잔을 들고 탕에서 오르는 김을 봅니다. 정원·숲 모양은 그림이 지은 분위기입니다. 공식 드레스코드는 찾지 못해 「스마트 캐주얼 이상」으로 잡았습니다(⏳ 예약 때).</p><h4>배경색 → 톤</h4><p>밤 숲의 초록·검정, 호박색 창빛 → 청황 세이지(중명도·저채도)와 크림으로 밤 속에서 실루엣이 떠오르게.</p>",
+      "<h4>The Look</h4><ol><li>청황 세이지 그린 캐시미어 리브 롱 드레스 — 발목 기장, 몸에 붙는 칼럼</li><li>크림 캐시미어 카디건을 어깨에 — 탕 앞뒤로 입고 벗기 쉬움</li><li>매끈한 낮은 포니테일 · 금 드롭 귀걸이(탕 전엔 뺌)</li></ol><h4>Palette</h4><div class=\"swatches\"><span class=\"sw\" style=\"--c:#8FA07A\">청황 세이지</span><span class=\"sw\" style=\"--c:#EFE5D3\">크림</span><span class=\"sw\" style=\"--c:#9C8672\">토프</span><span class=\"sw\" style=\"--c:#C9A15A\">등불 금</span></div>",
+      "<h4>Essentials — 신발 먼저</h4><p class=\"shoe\">토프 스웨이드 뮬, 굽 4cm — 실내·툇마루만, 젖은 돌길에서 벗고 신기 쉬움(미들힐 범위)</p><p>금 드롭 귀걸이 — 유황 성분이 금속을 변색시킬 수 있다는 일반 주의, 그 온천 성분은 숙소 안내로 ⏳</p><h4>Mood</h4><p class=\"moodline\">탕에 들기 전, 와인 한 잔만큼의 저녁</p><p class=\"pick\"><b>💡 추천 1안</b> 세이지 리브 롱 드레스 + 크림 카디건 + 토프 뮬 — 검은 숲 앞에 그 땅의 물 색을 입은 사람이 김 앞에 섭니다.</p><p class=\"small\">남성 한 줄: 차콜 터틀넥 · 짙은 울 슬랙스 · 스웨이드 로퍼 · 탕 뒤엔 숙소 가운</p>"
+     ]
+    },
+    {
+     "kind": "meal",
+     "id": "m8",
+     "variant": [],
+     "code": "M8",
+     "title": "정원 끝 식탁의 이탈리아 한 코스",
+     "tags_html": "<a class=\"tag\" href=\"#sz-roe\">🌿 숭어알</a>",
+     "relay": "어항 · 손 · 현지식 → 다른 요리 문화 · 코스 · 와인 🍷",
+     "food": "food_m8",
+     "fields": [
+      {
+       "k": "원하는 경험",
+       "v": "온천 앞 저녁, 와인 한 잔 — 이동 없이 숙소 안에서"
+      },
+      {
+       "k": "💞 관계 이유",
+       "v": "객실 다섯 개뿐인 집의 식탁 — 여행 한가운데, 둘만 남는 밤"
+      },
+      {
+       "k": "1순위",
+       "v": "<b>Villa 32 「The Restaurant」</b> · 이탈리아 파인다이닝 · 와인 셀러 ✔ · 투숙객 · 이름은 숙소 예약 때 재확인 <span class=\"pill p-book\">📞 TO-BOOK(숙소 예약과 함께)</span>"
+      },
+      {
+       "k": "백업 / 둘 다 안 되면",
+       "v": "객실 식사 ⏳ / 베이터우 시내 식당 — 밤 이동이 온천 흐름을 끊어 마지막 수단"
+      },
+      {
+       "k": "Must Order",
+       "v": "<ul class=\"must\"><li class=\"star\">숭어알(보타르가) 탈리올리니 — 「= 명란 파스타의 바다 치즈 판」 ★필수 · <b>요청 메뉴</b> — 가능 여부 ⏳(그림 속 접시는 요청안)</li><li>셰프 코스(메뉴 ⏳)</li><li>소믈리에 추천 와인 한 잔 🍷</li></ul>"
+      },
+      {
+       "k": "⛔ 누가 · 왜",
+       "v": "크림·버터 소스 과다 — 동행 🫒, 다음 날 점심 라멘과 무게 재료 분산"
+      },
+      {
+       "k": "시간 상한 · 금액",
+       "v": "<span class=\"dur\">2시간</span> · 코스 가격 ⏳"
+      },
+      {
+       "k": "탈락 후보",
+       "v": "베이터우 시내 식당 — 밤 이동으로 온천 흐름이 끊김"
+      }
+     ],
+     "after_html": ""
+    },
+    {
+     "kind": "alts",
+     "id": "d3-rain",
+     "title": "🔁 오늘의 차선책 — Track 3",
+     "rows": [
+      {
+       "k": "비",
+       "v": "바람길 빼고 게 점심만(실내석) → 이른 베이터우 → Villa 32 얼리 체크인 요청 ⏳ → 오후 객실 탕 · C8b·C9 → 온천 정원 처마 판 · 일몰은 Villa 32 정원 처마(서향 여부 ⏳) — 해가 안 보이는 날이라"
+      },
+      {
+       "k": "실망(식당)",
+       "v": "차오옌 → 어부 시장 2층"
+      },
+      {
+       "k": "느끼함",
+       "v": "저녁 이탈리아 → 객실 가벼운 식사 ⏳"
+      },
+      {
+       "k": "피로",
+       "v": "바람길 생략 → 얼리 체크인 탕"
+      },
+      {
+       "k": "과지출",
+       "v": "어부 시장 2층(가격이 보이는 쪽)"
+      },
+      {
+       "k": "등대 산책로 폐쇄",
+       "v": "푸지 어항 방파제 산책 + 어항 카페 휴식"
+      }
+     ]
+    },
+    {
+     "kind": "cost",
+     "html": "<b>Track 3 예상 비용(타임라인 칸 합)</b> — 확인된 금액: 화해 2마리 <span class=\"money\">NT$800</span>(사례). 대절 차·Villa 32 객실·코스 = ⏳(Villa 32는 제3자 비교 1박 약 US$749부터 — 공식가 아님이라 합계에서 뺌)."
+    }
+   ]
+  },
+  {
+   "type": "day",
+   "id": "d4",
+   "style": "--track-accent:var(--redbrick-fort)",
+   "no": "04",
+   "side": "SIDE B",
+   "date_line": "TRACK 4 · 2026.12.21 MON · 동지 전야 · 이동 4회 · 숙소 이동",
+   "title": "붉은 벽돌 언덕과 강 하구 ★★",
+   "mood": "17:09, 강이 먼저 붉어지고 두 사람은 다리 위에 선다",
+   "transition_html": "어제 → 오늘: 거친 바다 → 백 년 된 벽돌과 잔잔한 하구 · 주인공은 「물」이 아니라 「벽돌·사람의 시간」 · <a class=\"tag\" href=\"#sz-shortday\">🌿 해가 가장 짧은 닷새</a><a class=\"tag\" href=\"#sz-solstice\">🌿 동지 전야</a><a class=\"tag\" href=\"#sz-onsen\">🌿 아침 탕</a>",
+   "sun_html": "☀ <b>06:34</b> · ☾ <b>17:09</b><span>time.now 17:08 · NOAA 17:09 — 1분 차, 늦은 값 기준</span>",
+   "body": [
+    {
+     "kind": "daytop",
+     "flip": true,
+     "map": "map_d4",
+     "map_caption": "Track 4 그림 지도 · 베이터우 → 단수이 → 만다린 귀환 · 이동 분 ≈",
+     "side_html": "<div class=\"sem ok\"><b>★★ 이 날이 표지입니다</b> — 여행 전체에서 가장 과감한 코디(C13)를 해가 가장 짧은 날의 전날 노을에 둡니다. 낮의 홍마오청(C12)과 밤의 정찬(C14)은 <b>같은 옷을 입는 법만 바꾼 것</b>이라 하루 동안 숙소에 들르지 않아도 됩니다.</div>\n<h3>일몰 역산</h3>\n<table class=\"ladder\"><tbody>\n<tr><td>17:09</td><td>단수이 위런마터우 일몰(NOAA)</td></tr>\n<tr><td>16:35–17:09</td><td>골든아워(해 높이 6° 이하) = 다리 위</td></tr>\n<tr><td>15:55</td><td>정런차오 도착 = <b>일몰 −74분 ✅</b></td></tr>\n<tr><td>17:33</td><td>시민박명 끝 → 17:40 차 출발</td></tr>\n</tbody></table>\n<div class=\"sem caution\"><b>★★ 교체 규칙</b> — 12/20(바다 · Villa 32 1박)은 옮기지 않습니다. 맞바꿈은 <b>12/19와 12/21의 오후</b> 한 가지뿐입니다. 12/19가 더 맑을 것으로 보이면 그날 오후를 홍마오청 → 정런차오 일몰(C13 룩)로, 12/21 오후를 다툰산 일몰로 바꿉니다. 아침 일정 · 저녁 예약(12/19 아차이 · 12/21 야거) · 숙소는 날짜 그대로이고, 대절 차 기사님께 오후 행선지와 이동 시간만 다시 확인합니다 ⏳. 12/19에 C13 룩을 입으면 아차이 전에 호텔에서 15분 환복합니다. 판정은 12/17 예보로 하되, 맞바꾸기 어렵거나 대절 변경이 안 되면 바꾸지 않고 「12/21 비 판」으로 갑니다.</div>"
+    },
+    {
+     "kind": "timeline",
+     "head": [
+      "시각",
+      "장면 · 할 일",
+      "이동 · 비용"
+     ],
+     "rows": [
+      {
+       "kind": "stay",
+       "time": "07:30",
+       "time_note": "",
+       "what_html": "<b class=\"nm\">객실 아침 탕</b> — 해 뜬 지 한 시간, 김이 가장 잘 보이는 때",
+       "what_cls": "a",
+       "cost_html": "—"
+      },
+      {
+       "kind": "stay",
+       "time": "08:30",
+       "time_note": "S11",
+       "what_html": "<b class=\"nm\">Villa 32 정원 아침</b> — 탕 뒤의 차 한 잔, 가장 느린 아침. <a href=\"#m9\">끼니 M9</a> · <a href=\"#s11\">코디 C11</a>",
+       "what_cls": "a",
+       "cost_html": "체류 <span class=\"dur\">≈2시간 30분</span>"
+      },
+      {
+       "kind": "opt",
+       "time": "11:00",
+       "time_note": "",
+       "what_html": "환복 30분 → <b>C13 룩</b>(잉크 네이비 롱 코트 · 앰버 새틴 원피스 · 크림 스카프 · 다크 초콜릿 부츠) — 이 옷으로 저녁까지",
+       "what_cls": "",
+       "cost_html": "—"
+      },
+      {
+       "kind": "stay",
+       "time": "11:30",
+       "time_note": "체크아웃",
+       "what_html": "<b class=\"nm\">Villa 32 체크아웃</b>\n<div class=\"inbox\"><b>체크아웃 점검</b><ul class=\"chk\"><li>객실 온천·식당 부대비용 분리 청구</li><li>보증금 해제 확인</li><li>1박 가방 → 대절 차 트렁크(만다린 귀환까지)</li><li>11:30 체크아웃은 전날 확인한 시각(제3자 표기 12:00)</li></ul>\n     질문 한 문장: <i>“Could you split the spa and dinner charges onto a separate bill, please?”</i></div>",
+       "what_cls": "a",
+       "cost_html": "걸어서 또는 택시 <span class=\"dur\">≈5분</span>"
+      },
+      {
+       "kind": "stay",
+       "time": "12:15",
+       "time_note": "S11' · M10",
+       "what_html": "<b class=\"nm\">만라이 온천 라멘 滿來溫泉拉麵</b> — 온천 골목의 진한 국물 한 그릇, 40분 컷. <a href=\"#m10\">끼니 M10</a> · <a href=\"#s11p\">코디 C11'</a>\n<span class=\"say\">줄 설 때: <span class=\"kai\">兩位，謝謝</span> — 량 웨이, 셰셰 (두 명이에요)</span>",
+       "what_cls": "a",
+       "cost_html": "체류 <span class=\"dur\">40분</span> · 월 11:30–14:00 · 🚶"
+      },
+      {
+       "kind": "mv",
+       "time": "13:00",
+       "time_note": "",
+       "what_html": "<b>대절 차</b> → 단수이 홍마오청",
+       "what_cls": "",
+       "cost_html": "차 <span class=\"dur\">≈30분</span> · 대절 요금 ⏳"
+      },
+      {
+       "kind": "stay",
+       "time": "13:45",
+       "time_note": "S12",
+       "what_html": "<b class=\"nm\">홍마오청 紅毛城</b> — 붉은 벽돌 요새와 옛 영국 영사관저. <a href=\"#s12\">코디 C12</a>\n<span class=\"hist\"><b>역사</b> 1620년대 스페인이 세운 요새(산토도밍고) → 네덜란드가 다시 쌓음 → 1868년부터 영국 영사관으로, 옆에 붉은 벽돌 관저 → 1980년 반환 뒤 고적·박물관 · 지금 보이는 것: 붉은 벽돌 아케이드와 사각 요새 · 이 달: 셋째 월요일이라 개방(휴관은 매월 첫 월요일) <span class=\"muted\">(en.wikipedia.org/wiki/Fort_San_Domingo · 新北市立淡水古蹟博物館)</span></span>",
+       "what_cls": "a",
+       "cost_html": "체류 <span class=\"dur\">60분</span> · 입장 <span class=\"money\">NT$80</span> × 2(2016 요금표 · 최신 ⏳) · 평일 09:30–17:00 ✔"
+      },
+      {
+       "kind": "stay",
+       "time": "14:45",
+       "time_note": "S12'",
+       "what_html": "<b class=\"nm\">진리대학 옥스퍼드 학당 언덕</b> — 걸어서 언덕길, 부츠 그대로. <a href=\"#s12p\">코디 C12'</a>",
+       "what_cls": "a",
+       "cost_html": "걸어서 <span class=\"dur\">≈5분</span> · 체류 <span class=\"dur\">35분</span> · 무료"
+      },
+      {
+       "kind": "mv",
+       "time": "15:20",
+       "time_note": "",
+       "what_html": "택시 → 위런마터우(도선은 평일 운항이 확인되지 않아 택시를 기본으로)",
+       "what_cls": "",
+       "cost_html": "택시 <span class=\"dur\">≈10분</span> · 기본 <span class=\"money\">NT$85</span>~"
+      },
+      {
+       "kind": "stay",
+       "time": "15:55",
+       "time_note": "S13 ★★ ☾17:09",
+       "what_html": "<b class=\"nm\">정런차오 情人橋 · 위런마터우 漁人碼頭</b> — 해가 가장 짧은 날 전날의 노을, 다리 위 두 사람. <a href=\"#s13\">코디 C13 ★★</a> · <a class=\"tag tv\" href=\"#tv\">📺 방송 장소</a>\n<span class=\"hist\"><b>역사</b> 옛 어항 → 2001년 관광 부두로 정비 → 2003년 흰 돛 모양 보행교 「정런차오」 개통 · 지금 보이는 것: 하구 너머 관음산과 서쪽 바다 · 이 달: 해가 서남서로 지는 철, 다리에서 하구 쪽이 트임 <span class=\"muted\">(en.wikipedia.org/wiki/Tamsui_Fisherman%27s_Wharf)</span></span>",
+       "what_cls": "a",
+       "cost_html": "체류 <span class=\"dur\">1시간 45분</span> · 무료"
+      },
+      {
+       "kind": "band",
+       "html": "✦ 17:40 시내로 · 월요일 퇴근길 ✦"
+      },
+      {
+       "kind": "mv",
+       "time": "17:40",
+       "time_note": "",
+       "what_html": "대절 차 → 만다린 오리엔탈",
+       "what_cls": "",
+       "cost_html": "차 <span class=\"dur\">≈45분</span> ≈(퇴근길)"
+      },
+      {
+       "kind": "stay",
+       "time": "18:30",
+       "time_note": "체크인",
+       "what_html": "<b class=\"nm\">만다린 재입실</b> → 환복 30분(부츠 → 미들힐, 머리 풀기)\n     <div class=\"inbox\"><b>체크인 점검</b><ul class=\"chk\"><li>맡긴 큰 짐 객실로</li><li>야거 19:15 예약 재확인</li><li>내일 체크아웃 10:15 · 택시 10:15 호출</li><li>부대비용 분리 청구</li></ul>\n     질문 한 문장: <i>“Could you send up our stored suitcase and book a taxi for 10:15 tomorrow?”</i></div>",
+       "what_cls": "a",
+       "cost_html": "—"
+      },
+      {
+       "kind": "stay",
+       "time": "19:15",
+       "time_note": "S14",
+       "what_html": "<b class=\"nm\">야거 雅閣</b>(만다린 3층 · 광둥 · 미쉐린 1스타) — 동지 전야 정찬, 천천히. <a href=\"#m11\">끼니 M11</a> · <a href=\"#s14\">코디 C14</a>\n<span class=\"say\">주문할 때: <span class=\"kai\">清淡一點，謝謝</span> — 칭단 이뎬, 셰셰 (조금 담백하게 부탁해요)</span>",
+       "what_cls": "a",
+       "cost_html": "체류 <span class=\"dur\">2시간 30분</span> · 매일 18:00–22:00 · ☎ 02-2715-6788 <span class=\"pill p-book\">📞 TO-BOOK</span>"
+      },
+      {
+       "kind": "stay",
+       "time": "21:45",
+       "time_note": "S14' · M12",
+       "what_html": "<b class=\"nm\">M.O. Bar</b> — 가장 긴 밤의 마지막 한 모금. <a href=\"#m12\">끼니 M12</a> · <a href=\"#s14p\">코디 C14'</a>",
+       "what_cls": "a",
+       "cost_html": "체류 <span class=\"dur\">30분</span> · 18세 이상"
+      },
+      {
+       "kind": "opt",
+       "time": "OPTION",
+       "time_note": "",
+       "what_html": "<b>가볍게</b>: 홍마오청 생략 → 단수이 옛거리 산책 뒤 정런차오만 · <b>비</b>: 아래 차선책 · <b>풀</b> = 위 표 그대로",
+       "what_cls": "",
+       "cost_html": "—"
+      }
+     ]
+    },
+    {
+     "kind": "meal",
+     "id": "m9",
+     "variant": [
+      "r"
+     ],
+     "code": "M9",
+     "title": "탕 뒤의 정원 아침상",
+     "tags_html": "<a class=\"tag\" href=\"#sz-onsen\">🌿 온천</a>",
+     "relay": "코스 · 와인 → 가벼운 아침 · 차와 겨울 귤",
+     "food": "food_m9",
+     "fields": [
+      {
+       "k": "원하는 경험",
+       "v": "탕 뒤엔 차가 먼저, 귤 한 쪽의 새콤함"
+      },
+      {
+       "k": "💞 관계 이유",
+       "v": "오늘 저녁이 여행의 절정 — 아침은 가장 느리게"
+      },
+      {
+       "k": "1순위",
+       "v": "Villa 32 조식 — 구성 미공개, 그림 속 차림은 요청안 <span class=\"pill p-need\">⏳ NEEDS-CONFIRM</span>"
+      },
+      {
+       "k": "백업 / 둘 다 안 되면",
+       "v": "객실 차와 과일 ⏳ / 만라이 라멘을 이른 점심으로"
+      },
+      {
+       "k": "Must Order",
+       "v": "<ul class=\"must\"><li class=\"star\">따뜻한 차 + 椪柑 겨울 귤 — 「= 귤 한 쪽, 탕 뒤의 물 한 잔」 ★필수</li><li>가벼운 빵이나 죽</li></ul>"
+      },
+      {
+       "k": "⛔ 누가 · 왜",
+       "v": "버터·크림 많은 조식 — 동행 🫒, 어젯밤 이탈리아와 점심 라멘 사이를 비움"
+      },
+      {
+       "k": "시간 상한 · 금액",
+       "v": "<span class=\"dur\">60분</span> · 숙박 포함 여부 ⏳"
+      }
+     ],
+     "after_html": ""
+    },
+    {
+     "kind": "scene",
+     "id": "s11",
+     "variant": [
+      "lite"
+     ],
+     "code": "S11 · C11",
+     "line_html": "MORNING · 12/21 08:30 · Villa 32 정원 <span class=\"lv\">☆</span> <a class=\"tag\" href=\"#sz-onsen\">🌿 아침 탕</a>",
+     "look": "look_s11",
+     "cols": [
+      "<h4>장면</h4><p>아침 탕을 마치고 정원 벤치에서 두 손으로 찻잔을 감쌉니다. 오늘 저녁이 여행의 절정이라 아침은 가장 느리게 갑니다.</p><h4>배경색 → 톤</h4><p>안개 낀 연두·회녹 → 아이보리와 모카, 명도 높고 부드러운 톤(☆ 휴식).</p>",
+      "<h4>The Look</h4><ol><li>아이보리 캐시미어 벨트 로브 카디건 — 종아리 기장</li><li>모카 실크 파자마 팬츠와 같은 색 톱</li><li>대모 집게핀으로 틀어 올린 머리 · 울 펠트 슬리퍼</li></ol><h4>Palette</h4><div class=\"swatches\"><span class=\"sw\" style=\"--c:#F1EADB\">아이보리</span><span class=\"sw\" style=\"--c:#7A5A46\">모카 실크</span><span class=\"sw\" style=\"--c:#7C8B6A\">이끼</span><span class=\"sw\" style=\"--c:#8A5A32\">대모</span></div>",
+      "<h4>Essentials — 신발 먼저</h4><p class=\"shoe\">울 펠트 슬리퍼 — 숙소 안과 툇마루만</p><p>대모 집게핀</p><h4>Mood</h4><p class=\"moodline\">탕에서 나온 몸에, 김 한 겹 더</p><p class=\"pick\"><b>💡 추천 1안</b> 아이보리 로브 + 모카 실크 팬츠 — 오늘 저녁의 짙은 네이비·앰버와 가장 먼 쪽에서 하루를 시작합니다.</p><p class=\"small\">남성 한 줄: 회색 니트 카디건 · 면 팬츠 · 환복: 11:00–11:30 → C13 룩(라멘 때 크림 스카프를 무릎에 앞치마처럼)</p>"
+     ]
+    },
+    {
+     "kind": "meal",
+     "id": "m10",
+     "variant": [
+      "r"
+     ],
+     "code": "M10",
+     "title": "온천 골목의 진한 라멘",
+     "tags_html": "",
+     "relay": "정원 아침 → 골목 · 진한 국물 · 40분 컷 🍲",
+     "food": "food_m10",
+     "fields": [
+      {
+       "k": "원하는 경험",
+       "v": "첫 숟가락에 새우 단맛, 국물파는 끝까지"
+      },
+      {
+       "k": "💞 관계 이유",
+       "v": "저녁 정찬 전, 나란히 앉아 후루룩 — 가장 꾸밈없는 한 끼"
+      },
+      {
+       "k": "1순위",
+       "v": "<b>만라이 온천 라멘 滿來溫泉拉麵</b> · 北投區 溫泉路25號 · 월 11:30–14:00(화 휴무) · ☎ 02-2894-5151 <span class=\"pill p-walk\">🚶 WALK-IN</span>"
+      },
+      {
+       "k": "백업",
+       "v": "단수이 홍러우 淡水紅樓 중식당 — 월요일 영업 ⏳"
+      },
+      {
+       "k": "둘 다 안 되면",
+       "v": "단수이 옛거리의 가벼운 국수(차 안에서 결정)"
+      },
+      {
+       "k": "Must Order",
+       "v": "<ul class=\"must\"><li class=\"star\">溫泉拉麵 기본 라멘 — 「= 새우로 우린 진한 국물의 라멘」 ★필수 · 토핑 ⏳</li><li>물 한 잔</li></ul>"
+      },
+      {
+       "k": "⛔ 누가 · 왜",
+       "v": "기름 추가·튀김 토핑 — 동행 🫒"
+      },
+      {
+       "k": "시간 상한",
+       "v": "<span class=\"dur\">40분</span> — 13:00 출발을 지킴"
+      },
+      {
+       "k": "금액",
+       "v": "⏳(가게 게시 가격)"
+      },
+      {
+       "k": "탈락 후보",
+       "v": "단수이 文化阿給 — 월요일 휴무 ✔ · 阿給(튀긴 두부, 🫒)"
+      }
+     ],
+     "after_html": ""
+    },
+    {
+     "kind": "scene",
+     "id": "s11p",
+     "variant": [
+      "lite"
+     ],
+     "code": "S11' · C11'",
+     "line_html": "LUNCH · 12/21 12:15–12:55 · 만라이 온천 라멘 <span class=\"lv\">☆</span> <a class=\"tag\" href=\"#sz-onsen\">🌿 온천 골목</a>",
+     "look": "look_s11p",
+     "cols": [
+      "<h4>장면</h4><p>체크아웃 뒤 온천 골목의 작은 라멘집에서 40분 점심. 저녁까지 입을 C13 룩을 이미 입은 채라, 코트는 벽 고리에 걸고 스카프는 풀어 둡니다. 가게 안 모양은 그림이 지은 것입니다.</p><h4>배경색 → 톤</h4><p>어두운 청회 벽·매단 등의 노란빛 → 앰버 새틴이 등불과 같은 온도로 밝아지고, 네이비 코트는 벽의 어둠에 묻힙니다.</p>",
+      "<h4>The Look — C13 룩을 먼저 입음(11:00 환복)</h4><ol><li>앰버 새틴 바이어스 원피스 · 짙은 네이비 타이츠</li><li>잉크 네이비 롱 코트는 벽 고리에 — 김과 국물 냄새를 피함</li><li>크림 실크 스카프는 풀어 숄더백 손잡이에 · 낮은 쪽머리 · 금 링 귀걸이</li></ol><h4>Palette</h4><div class=\"swatches\"><span class=\"sw\" style=\"--c:#22304A\">잉크 네이비</span><span class=\"sw\" style=\"--c:#C0662E\">앰버 새틴</span><span class=\"sw\" style=\"--c:#EFE5D3\">크림</span><span class=\"sw\" style=\"--c:#3D2A22\">다크 초콜릿</span></div>",
+      "<h4>Essentials — 신발 먼저</h4><p class=\"shoe\">다크 초콜릿 방수 앵클부츠(굽 3cm) — 온천 골목 비탈·젖은 바닥, 홍마오청까지 그대로</p><p>작은 숄더백 · 금 링 귀걸이</p><h4>Mood</h4><p class=\"moodline\">탕 다음엔 국물, 코트는 벽에 맡겨 두고</p><p class=\"pick\"><b>💡 추천 1안</b> C13 룩 그대로 + 코트는 고리에 + 스카프는 가방에 — 저녁의 옷을 낮의 라멘집에서 먼저 입는 장면. 새틴에 국물이 튀지 않게 몸을 살짝 앞으로.</p><p class=\"small\">남성 한 줄: C13과 같은 울 오버코트는 고리에 · 회색 머플러 · 13:00 대절 차 타기 전 그분은 코트를 다시 어깨에(C12)</p>"
+     ]
+    },
+    {
+     "kind": "scene",
+     "id": "s12",
+     "variant": [
+      "r"
+     ],
+     "code": "S12 · C12",
+     "line_html": "GOLDEN HOUR 전 · 12/21 13:45–14:45 · 단수이 홍마오청 <span class=\"lv\">★</span> <a class=\"tag\" href=\"#sz-shortday\">🌿 이른 오후부터 기우는 빛</a>",
+     "look": "look_s12",
+     "cols": [
+      "<h4>장면</h4><p>백 년 넘은 붉은 벽돌 아케이드와 요새 앞에서, 저녁에 입을 옷을 낮의 방식으로 입습니다. 아치 너머 강·관음산 구도는 그림의 구성이고 특정 지점의 실제 시야는 아닙니다.</p><h4>배경색 → 톤</h4><p>붉은 벽돌·테라코타 바닥 → 잉크 네이비 망토가 가장 짙은 덩어리, 크림 스카프가 목선을 밝힘.</p>",
+      "<h4>The Look — C13 룩, 입는 법만 바꿈</h4><ol><li>잉크 네이비 울 캐시미어 롱 코트를 소매를 비워 망토처럼</li><li>앰버 새틴 바이어스 원피스 · 짙은 네이비 타이츠</li><li>크림 실크 스카프를 목 옆으로 반다나처럼 · 대모 캣아이 선글라스는 머리 위에 — 쪽머리와 금 링이 보이게</li></ol><h4>Palette</h4><div class=\"swatches\"><span class=\"sw\" style=\"--c:#22304A\">잉크 네이비</span><span class=\"sw\" style=\"--c:#C0662E\">앰버 새틴</span><span class=\"sw\" style=\"--c:#EFE5D3\">크림</span><span class=\"sw\" style=\"--c:#3D2A22\">다크 초콜릿</span></div>",
+      "<h4>Essentials — 신발 먼저</h4><p class=\"shoe\">다크 초콜릿 방수 앵클부츠(굽 3cm) — 언덕길·돌계단·벽돌 바닥, 그다음 나무 다리</p><p>대모 캣아이 선글라스 · 금 링 귀걸이 · 작은 숄더백</p><h4>Mood</h4><p class=\"moodline\">해 질 녘 옷을, 낮엔 이렇게</p><p class=\"pick\"><b>💡 추천 1안</b> C13 룩 + 망토 착용 + 목 스카프 + 머리 위 캣아이 — 같은 옷인데 두 시간 뒤 다리 위 사진과 전혀 다른 사람처럼 찍힙니다. 이 하루의 유일한 「발랄」 장면.</p><p class=\"small\">남성 한 줄: C13과 같은 울 오버코트 · 회색 머플러 · 15:20 이동 전 그분은 코트 소매에 팔을 넣고 스카프를 목에 한 번 더 감기(2분)</p>"
+     ]
+    },
+    {
+     "kind": "scene",
+     "id": "s12p",
+     "variant": [],
+     "code": "S12' · C12'",
+     "line_html": "AFTERNOON · 12/21 14:45–15:20 · 진리대학 옥스퍼드 학당 언덕 <span class=\"lv\">★</span> <a class=\"tag\" href=\"#sz-shortday\">🌿 기우는 오후 빛</a>",
+     "look": "look_s12p",
+     "cols": [
+      "<h4>장면</h4><p>홍마오청에서 걸어서 몇 분, 풀 언덕 위 붉은 벽돌 학당으로 오르는 돌길. 망토로 걸친 코트 자락과 스카프 끝이 바람에 먼저 오릅니다. 건물 모양과 나무 배치는 분위기로 그렸고 실제 모습과 다를 수 있습니다.</p><h4>배경색 → 톤</h4><p>노란 오후 하늘·올리브빛 풀 언덕·붉은 벽돌 → 잉크 네이비 망토가 가장 짙은 세로 덩어리, 크림 스카프가 목선에 밝은 선을 긋습니다.</p>",
+      "<h4>The Look — C12 룩 그대로, 뒷모습</h4><ol><li>잉크 네이비 롱 코트를 소매 비워 망토로</li><li>앰버 새틴 원피스 · 짙은 네이비 타이츠</li><li>크림 실크 스카프는 목 옆으로 · 대모 캣아이 선글라스는 머리 위 · 쪽머리와 금 링</li></ol><h4>Palette</h4><div class=\"swatches\"><span class=\"sw\" style=\"--c:#22304A\">잉크 네이비</span><span class=\"sw\" style=\"--c:#C0662E\">앰버 새틴</span><span class=\"sw\" style=\"--c:#EFE5D3\">크림</span><span class=\"sw\" style=\"--c:#3D2A22\">다크 초콜릿</span></div>",
+      "<h4>Essentials — 신발 먼저</h4><p class=\"shoe\">다크 초콜릿 방수 앵클부츠(굽 3cm) — 언덕 돌길·풀밭, 다리까지 그대로</p><p>작은 숄더백 · 대모 캣아이 선글라스</p><h4>Mood</h4><p class=\"moodline\">망토 자락이 언덕을 먼저 오른다</p><p class=\"pick\"><b>💡 추천 1안</b> C12 룩 그대로, 뒷모습으로 — 홍마오청의 정면 사진과 짝이 되는 한 장. 15:20 택시 타기 전 코트 소매에 팔을 넣고 스카프를 한 번 더 감으면 C13 룩(2분).</p><p class=\"small\">남성 한 줄: C12와 같음 · 학당 앞에서 먼저 기다림</p>"
+     ]
+    },
+    {
+     "kind": "scene",
+     "id": "s13",
+     "variant": [
+      "star2"
+     ],
+     "code": "S13 · C13 ★★",
+     "line_html": "SUNSET · 12/21 15:55–17:40 · ☾ 17:09 · 단수이 위런마터우 정런차오 <span class=\"lv\">★★ 가장 과감 · 표지 룩</span> <a class=\"tag\" href=\"#sz-shortday\">🌿 해가 가장 짧은 날의 전날 노을</a><a class=\"tag\" href=\"#sz-solstice\">🌿 동지 전야</a>",
+     "look": "look_s13",
+     "cols": [
+      "<h4>장면</h4><p>해가 가장 짧은 날의 전날, 흰 돛 모양 다리 위에 둘이 섭니다. 해는 하구 너머로 기울고, 강물이 하늘보다 먼저 붉어집니다. 크림 스카프 끝이 바람에 날립니다.</p><h4>배경색 → 톤</h4><p>주황·분홍으로 번지는 노을과 남색 강 → 노을과 같은 계열의 앰버 새틴이 빛을 받아 하늘과 이어지고, 잉크 네이비 코트가 실루엣의 뼈대를 잡습니다.</p><h4>왜 가장 과감한가</h4><p>낮에 망토였던 코트를 제대로 입고, 앰버 새틴이 코트 앞자락 사이로 드러나는 순간. 새틴(광택)·울(무광)·캐시미어(부드러움) 세 질감이 한 장면에 겹칩니다.</p>",
+      "<h4>The Look</h4><ol><li>잉크 네이비 울 캐시미어 롱 코트 — 열어 입어 앞자락 사이로 원피스가 보이게</li><li>숭어알 앰버 새틴 바이어스 원피스 — 미디 기장, 바람에 결이 흐름</li><li>크림 캐시미어 큰 스카프 — 목에 한 번 감아 끝은 바람에</li></ol><h4>Palette</h4><div class=\"swatches\"><span class=\"sw\" style=\"--c:#22304A\">잉크 네이비</span><span class=\"sw\" style=\"--c:#C0662E\">앰버 새틴</span><span class=\"sw\" style=\"--c:#EFE5D3\">크림</span><span class=\"sw\" style=\"--c:#3D2A22\">다크 초콜릿</span></div>",
+      "<h4>Essentials — 신발 먼저</h4><p class=\"shoe\">다크 초콜릿 방수 앵클부츠(굽 3cm) — 나무 다리 이음새·부두 물기, 홍마오청부터 같은 신발</p><p>작은 숄더백 · 금 링 귀걸이 · 브릭 립</p><h4>Mood</h4><p class=\"moodline\">17:09, 강이 먼저 붉어진다</p><p class=\"pick\"><b>💡 추천 1안</b> 잉크 네이비 롱 코트 + 앰버 새틴 원피스 + 크림 스카프 + 다크 초콜릿 부츠 — 노을 색을 입은 사람이 노을 앞에 서서, 사진 속에서 하늘과 옷의 경계가 흐려집니다. 이 여행의 한 장.</p><p class=\"small\">남성 한 줄: 차콜 울 오버코트 · 회색 머플러 · 어두운 울 팬츠 · 가죽 부츠 · 다음 C14에서 코트를 벗음(18:30 환복 30분)</p>"
+     ]
+    },
+    {
+     "kind": "scene",
+     "id": "s14",
+     "variant": [
+      "r"
+     ],
+     "code": "S14 · C14",
+     "line_html": "EVENING · 12/21 19:15–21:45 · 야거 동지 전야 정찬 <span class=\"lv\">★</span> <a class=\"tag\" href=\"#sz-solstice\">🌿 동지 전야 정찬</a>",
+     "look": "look_s14",
+     "cols": [
+      "<h4>장면</h4><p>골동 복도 끝 광둥 정찬의 방. 다리 위에서 입었던 원피스에서 코트만 벗고, 신발과 머리만 바꿔 저녁의 사람이 됩니다.</p><h4>배경색 → 톤</h4><p>짙은 목재·호박색 조명 → 앰버 새틴이 조명과 같은 온도로 빛나고, 크림 스톨이 얼굴 아래를 밝힙니다.</p>",
+      "<h4>The Look — C13 룩에서 코트를 벗음</h4><ol><li>앰버 새틴 바이어스 원피스(코트 벗음)</li><li>크림 스톨을 어깨에</li><li>풀어 내린 웨이브 머리 · 금 드롭 귀걸이</li></ol><h4>Palette</h4><div class=\"swatches\"><span class=\"sw\" style=\"--c:#C0662E\">앰버 새틴</span><span class=\"sw\" style=\"--c:#EFE5D3\">크림</span><span class=\"sw\" style=\"--c:#C9A15A\">샴페인 골드</span><span class=\"sw\" style=\"--c:#22304A\">잉크 네이비</span></div>",
+      "<h4>Essentials — 신발 먼저</h4><p class=\"shoe\">샴페인 골드 블록 미들힐(5cm) — 호텔 안 실내 정찬만</p><p>금 드롭 귀걸이 · 크림 스톨</p><h4>Mood</h4><p class=\"moodline\">가장 긴 밤의 전야, 천천히</p><p class=\"pick\"><b>💡 추천 1안</b> 앰버 새틴 원피스 + 크림 스톨 + 샴페인 골드 미들힐 — 노을 사진의 옷이 그대로 정찬의 옷이 되어 하루가 한 벌로 이어집니다.</p><p class=\"small\">남성 한 줄: 짙은 수트 · 넥타이 없이 셔츠 · 환복 슬롯 18:30 호텔에서 30분(부츠 → 미들힐, 머리 풀기)</p>"
+     ]
+    },
+    {
+     "kind": "meal",
+     "id": "m11",
+     "variant": [],
+     "code": "M11",
+     "title": "골동 복도 끝의 광둥 정찬",
+     "tags_html": "<a class=\"tag\" href=\"#sz-solstice\">🌿 동지 전야</a>",
+     "relay": "골목 라멘 · 40분 → 광둥 정찬 · 2시간 30분",
+     "food": "food_m11",
+     "fields": [
+      {
+       "k": "원하는 경험",
+       "v": "소스가 거울처럼 번지는 접시 — 동지 전야는 천천히"
+      },
+      {
+       "k": "💞 관계 이유",
+       "v": "여행의 절정 다음, 마주 앉아 오늘 사진을 넘겨 보는 저녁"
+      },
+      {
+       "k": "1순위",
+       "v": "<b>야거 雅閣</b> · 만다린 오리엔탈 3층 · 미쉐린 1스타 · 매일 18:00–22:00 · ☎ 02-2715-6788 <span class=\"pill p-book\">📞 TO-BOOK · 1주 전</span>"
+      },
+      {
+       "k": "백업",
+       "v": "만다린 「Bencotto」(이탈리아 — 어제 이탈리아라 2순위)"
+      },
+      {
+       "k": "둘 다 안 되면",
+       "v": "객실 식사 ⏳"
+      },
+      {
+       "k": "Must Order",
+       "v": "<ul class=\"must\"><li class=\"star\">鮑魚鵝掌 전복 거위발 조림 — 「= 갈비찜의 바다판, 소스가 주인공」 ★필수 · 메뉴명 ⏳</li><li>맑은 고음 수프 燉湯 — 「= 오래 고은 맑은 탕」 메뉴 ⏳</li><li>계절 채소</li></ul>"
+      },
+      {
+       "k": "⛔ 누가 · 왜",
+       "v": "튀김 딤섬 — 동행 🫒"
+      },
+      {
+       "k": "시간 상한 · 금액",
+       "v": "<span class=\"dur\">2시간 30분</span> · 코스 가격 ⏳"
+      },
+      {
+       "k": "탈락 후보",
+       "v": "시내 대형 연회장 — 붐빔"
+      }
+     ],
+     "after_html": ""
+    },
+    {
+     "kind": "scene",
+     "id": "s14p",
+     "variant": [
+      "lite",
+      "r"
+     ],
+     "code": "S14' · C14'",
+     "line_html": "NIGHTCAP · 12/21 21:45–22:15 · M.O. Bar(만다린 1층) <span class=\"lv\">☆</span> <a class=\"tag\" href=\"#sz-solstice\">🌿 동지 전야</a>",
+     "look": "look_s14p",
+     "cols": [
+      "<h4>장면</h4><p>정찬 뒤 엘리베이터로 내려온 호텔 1층 바. 대만 위스키 한 잔과 물 한 잔, 30분. 바 안 모양과 좌석 배치는 확인 전이라 그림이 지은 것입니다 ⏳.</p><h4>배경색 → 톤</h4><p>짙은 남색 벽·빛나는 술 선반 → 앰버 새틴이 선반의 호박빛과 이어지고, 크림 스톨이 어둠 속 가장 밝은 면이 됩니다.</p>",
+      "<h4>The Look — C14 룩 그대로</h4><ol><li>앰버 새틴 바이어스 원피스</li><li>크림 스톨을 어깨에 — 바는 정찬실보다 서늘할 수 있음</li><li>풀어 내린 웨이브 머리 · 금 드롭 귀걸이 · 코트는 방에</li></ol><h4>Palette</h4><div class=\"swatches\"><span class=\"sw\" style=\"--c:#C0662E\">앰버 새틴</span><span class=\"sw\" style=\"--c:#EFE5D3\">크림</span><span class=\"sw\" style=\"--c:#C9A15A\">샴페인 골드</span><span class=\"sw\" style=\"--c:#22304A\">잉크 네이비</span></div>",
+      "<h4>Essentials — 신발 먼저</h4><p class=\"shoe\">샴페인 골드 블록 미들힐(5cm) — 호텔 안에서만, 엘리베이터로 방까지</p><p>작은 숄더백 · 금 드롭 귀걸이</p><h4>Mood</h4><p class=\"moodline\">가장 긴 밤의 마지막 한 모금</p><p class=\"pick\"><b>💡 추천 1안</b> C14 룩 그대로 + 스톨은 어깨에 — 등불 아래 정찬의 옷이 어두운 바에선 다른 장이 됩니다. 30분 컷, 내일 아침은 이릅니다.</p><p class=\"small\">남성 한 줄: C14와 같은 짙은 수트 · 넥타이 없이 셔츠</p>"
+     ]
+    },
+    {
+     "kind": "meal",
+     "id": "m12",
+     "variant": [
+      "r"
+     ],
+     "code": "M12",
+     "title": "호텔 바의 대만 위스키 한 잔",
+     "tags_html": "<a class=\"tag\" href=\"#sz-solstice\">🌿 동지 04:50</a>",
+     "relay": "정찬 → 바 좌석 30분 · 식후 의식 🥃",
+     "food": "food_m12",
+     "fields": [
+      {
+       "k": "원하는 경험",
+       "v": "내일 04:50이 동지 — 가장 긴 밤의 마지막 한 모금"
+      },
+      {
+       "k": "💞 관계 이유",
+       "v": "둘 다 걷지 않아도 되는 자리, 엘리베이터만 타면 방"
+      },
+      {
+       "k": "1순위",
+       "v": "<b>M.O. Bar</b>(만다린 1층) · 18세 미만 불가 ✔ <span class=\"pill p-walk\">🚶 WALK-IN</span>"
+      },
+      {
+       "k": "백업",
+       "v": "객실 — 우롱차 한 잔(⚠ 가정)"
+      },
+      {
+       "k": "Must Order",
+       "v": "<ul class=\"must\"><li class=\"star\">臺灣威士忌 대만 위스키 한 잔 + 물 한 잔 ★필수 · 브랜드는 바 리스트 ⏳</li></ul>"
+      },
+      {
+       "k": "시간 상한 · 금액",
+       "v": "<span class=\"dur\">30분</span> · 가격 ⏳"
+      }
+     ],
+     "after_html": ""
+    },
+    {
+     "kind": "alts",
+     "id": "d4-rain",
+     "title": "🔁 오늘의 차선책 — Track 4",
+     "rows": [
+      {
+       "k": "비",
+       "v": "위 <b>★★ 교체 규칙</b>이 먼저 · 못 옮기면 홍마오청(실내 전시)은 그대로, 정런차오 대신 단수이 강가 실내 창(홍러우 3층 카페 — 서향·영업 ⏳) · 야거 그대로 · C13 룩은 우산 아래서 그대로"
+      },
+      {
+       "k": "실망(식당)",
+       "v": "만라이 → 홍러우 중식 ⏳ · 야거 → Bencotto"
+      },
+      {
+       "k": "느끼함",
+       "v": "라멘 → 홍러우 중식 ⏳ / 저녁 야거는 맑은 수프 위주"
+      },
+      {
+       "k": "피로",
+       "v": "홍마오청 생략, 정런차오만(15:55 도착은 지킴)"
+      },
+      {
+       "k": "과지출",
+       "v": "야거 → 서민 냄비집(다른 집 ⏳)"
+      }
+     ]
+    },
+    {
+     "kind": "cost",
+     "html": "<b>Track 4 예상 비용(타임라인 칸 합)</b> — 확인된 금액: 홍마오청 <span class=\"money\">NT$80 × 2 = NT$160</span> + 택시 기본 <span class=\"money\">NT$85</span> = <span class=\"money\">NT$245~</span>(≈1만 560원). 대절 차·라멘·야거·바 = ⏳."
+    }
+   ]
+  },
+  {
+   "type": "day",
+   "id": "d5",
+   "style": "--track-accent:var(--guanyin-violet)",
+   "no": "05",
+   "side": "SIDE B",
+   "date_line": "TRACK 5 · 2026.12.22 TUE · 동지 · 이동 3회 · 귀국",
+   "title": "동지 — 첫 그릇, 그리고 하늘로",
+   "mood": "가장 긴 밤이 끝난 날, 맑은 국물 한 그릇을 먹고 그대로 공항으로",
+   "transition_html": "어제 → 오늘: 붉은 벽돌과 노을 → 새벽 도시와 하늘 · <a class=\"tag\" href=\"#sz-solstice\">🌿 동지 04:50</a><a class=\"tag\" href=\"#sz-roe\">🌿 숭어알 철(구경만)</a>",
+   "sun_html": "☀ <b>06:34</b> · ☾ <b>17:09</b><span>동지 04:50(타이베이 시각) · 음력 11월 14일</span>",
+   "body": [
+    {
+     "kind": "daytop",
+     "flip": false,
+     "map": "map_d5",
+     "map_caption": "Track 5 그림 지도 · 만다린 → 디화제(선택) → 施家 → 쑹산 · 이동 분 ≈",
+     "side_html": "<h3>경계 조건 — 출발이 마지막 날을 정한다</h3>\n<table class=\"ladder\"><tbody>\n<tr><td>14:30</td><td>쑹산 출발 BR156(화요일 시간표 ✔ 2026-10-27부터)</td></tr>\n<tr><td>12:30</td><td>공항 도착 = 출발 2시간 전(국제선 권장 시간 — 항공사 공지 ⏳)</td></tr>\n<tr><td>12:10</td><td>施家 출발(택시 ≈20분 ≈)</td></tr>\n<tr><td>11:30</td><td>施家 개점과 동시에 — 40분 컷</td></tr>\n</tbody></table>\n<div class=\"sem warn\"><b>⚠ 오전 쑹산 편 없음</b> — 12/22(화)에는 쑹산→김포 오전 편이 없습니다(BR156 오전 편은 금·토, CI260은 월·목·일). 그래서 오전이 통째로 생겼고, 그 자리에 동지 첫 그릇을 넣었습니다. 항공사 공식 예약 화면 재확인 🔥.</div>\n<div class=\"sem info\"><b>옌산 짠 탕위안 → 施家</b> — 처음 고른 옌산(燕山)은 2026-07 폐업 발표가 있어(udn.com/news/story/7270/9600152) 미쉐린 목록의 施家鮮肉湯圓으로 바꿨습니다.</div>"
+    },
+    {
+     "kind": "timeline",
+     "head": [
+      "시각",
+      "장면 · 할 일",
+      "이동 · 비용"
+     ],
+     "rows": [
+      {
+       "kind": "stay",
+       "time": "04:50",
+       "time_note": "",
+       "what_html": "<b class=\"nm\">동지</b> — 잠든 채로 지나갑니다. 가장 긴 밤이 여기서 꺾입니다.",
+       "what_cls": "a",
+       "cost_html": "—"
+      },
+      {
+       "kind": "stay",
+       "time": "06:34",
+       "time_note": "",
+       "what_html": "<b class=\"nm\">객실 창의 첫 빛</b> — 깨어 있으면 커튼만 걷기(창 방향 ⏳)",
+       "what_cls": "a",
+       "cost_html": "—"
+      },
+      {
+       "kind": "opt",
+       "time": "09:55",
+       "time_note": "",
+       "what_html": "환복 20분 → <b>C15 룩</b>(그레이 니트 셋업 · 카멜 코쿤 코트 · 흰 머플러 · 흰 스니커즈) — 이대로 기내까지",
+       "what_cls": "",
+       "cost_html": "—"
+      },
+      {
+       "kind": "stay",
+       "time": "10:15",
+       "time_note": "체크아웃",
+       "what_html": "<b class=\"nm\">만다린 체크아웃</b>\n<div class=\"inbox\"><b>체크아웃 점검</b><ul class=\"chk\"><li>부대비용 분리 청구 · 보증금 해제 시점</li><li>객실 금고 · 충전기 · 여권</li><li>큰 짐은 택시 트렁크로(디화제에 들르면 트렁크에 둔 채)</li></ul>\n     질문 한 문장: <i>“Could you call us a taxi with a large trunk, please?”</i></div>",
+       "what_cls": "a",
+       "cost_html": "택시 <span class=\"dur\">≈15분</span> · 미터 <span class=\"money\">NT$85~</span>"
+      },
+      {
+       "kind": "opt",
+       "time": "10:30",
+       "time_note": "OPTION",
+       "what_html": "<b>디화제 처마길 迪化街</b> — 숭어알 가게를 <b>구경만</b>(반입 가능 여부를 확인하기 전엔 사지 않음) · 지치면 바로 施家 앞 카페",
+       "what_cls": "",
+       "cost_html": "체류 <span class=\"dur\">≈50분</span> · 걸어서 <span class=\"dur\">≈10분</span> → 施家"
+      },
+      {
+       "kind": "stay",
+       "time": "11:30",
+       "time_note": "S15 · M13",
+       "what_html": "<b class=\"nm\">施家鮮肉湯圓</b>(延平北路三段58號) — 동지 첫 그릇. <a href=\"#m13\">끼니 M13</a> · <a href=\"#s15\">코디 C15</a>\n<span class=\"say\">주문할 때: <span class=\"kai\">兩碗鮮肉湯圓，謝謝</span> — 량 완 셴러우 탕위안, 셰셰 (고기 탕위안 두 그릇이요)</span>\n<span class=\"hist\"><b>풍습</b> 동지에 새알심을 먹으면 「한 살을 더 먹는다」는 말 → 대만은 단 것(甜湯圓)과 짠 것(鹹湯圓)이 모두 있음 → 지금 보이는 것: 큰 솥의 김과 붉은 종이 메뉴 · 이 달: 동지 당일이라 줄이 길 수 있음 <span class=\"muted\">(미쉐린 가이드 施家鮮肉湯圓 · nownews 6616302)</span></span>",
+       "what_cls": "a",
+       "cost_html": "체류 <span class=\"dur\">40분</span> · 매일 11:30–15:00 ✔ · 🚶"
+      },
+      {
+       "kind": "mv",
+       "time": "12:10",
+       "time_note": "",
+       "what_html": "택시 → 쑹산 공항 <span class=\"say\">기사님께: <span class=\"kai\">請到松山機場，國際線</span> — 칭 다오 쑹산 지창, 궈지셴 (쑹산 공항 국제선이요)</span>",
+       "what_cls": "",
+       "cost_html": "택시 <span class=\"dur\">≈20분</span> · 미터 <span class=\"money\">NT$85~</span> + 할증 ⏳"
+      },
+      {
+       "kind": "band",
+       "html": "✦ 12:30 공항 도착 확정 ✦"
+      },
+      {
+       "kind": "stay",
+       "time": "12:30",
+       "time_note": "S16 · 오는 길",
+       "what_html": "<b class=\"nm\">쑹산 출국 → 라운지 → BR156</b> — 14:30 출발, 18:00 김포. <a href=\"#s16\">코디 C16</a> · C15 룩 그대로",
+       "what_cls": "a",
+       "cost_html": "비행 <span class=\"dur\">2시간 30분</span> · 항공권 ⏳"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "id": "s15",
+     "variant": [
+      "lite"
+     ],
+     "code": "S15 · C15",
+     "line_html": "LUNCH · 12/22 11:30–12:10 · 施家鮮肉湯圓 <span class=\"lv\">☆</span> <a class=\"tag\" href=\"#sz-solstice\">🌿 동지 첫 그릇</a>",
+     "look": "look_s15",
+     "cols": [
+      "<h4>장면</h4>\n<p>가장 긴 밤이 끝난 날 한낮, 김 오르는 작은 가게에서 맑은 국물 한 그릇을 먹고 그대로 공항으로 갑니다. 이 옷이 기내 룩(C16)까지 이어집니다. 그림 속 가게에는 이름을 쓰지 않았습니다(붉은 종이 띠에 「鹹湯圓·湯圓·冬至」만).</p>\n<h4>배경색 → 톤</h4><p>흰 타일·밝은 벽·흐린 한낮 빛 → 그레이 헤더와 카멜, 흰 머플러는 탕위안의 흰빛.</p>",
+      "<h4>The Look</h4><ol><li>그레이 헤더 캐시미어 니트 셋업 — 크루넥 + 와이드 조거</li><li>카멜 더블페이스 코쿤 코트를 어깨에 — 기내에선 담요</li><li>탕위안처럼 흰 두툼한 머플러 + 숭어알 주황 립 한 점</li></ol><h4>Palette</h4><div class=\"swatches\"><span class=\"sw\" style=\"--c:#B9B6B0\">그레이 헤더</span><span class=\"sw\" style=\"--c:#B98A5A\">카멜</span><span class=\"sw\" style=\"--c:#F5EFE4\">탕위안 흰빛</span><span class=\"sw\" style=\"--c:#C8682A\">숭어알</span></div>",
+      "<h4>Essentials — 신발 먼저</h4><p class=\"shoe\">흰 가죽 스니커즈(고무창) — 공항 이동·긴 착석, 노포의 젖은 바닥</p><p>기내용 캐리어(숭어알 주황 네임택) · 머플러 = 목베개 대용</p><h4>Mood</h4><p class=\"moodline\">맑은 국물 한 그릇, 그리고 하늘로</p><p class=\"pick\"><b>💡 추천 1안</b> 그레이 니트 셋업 + 카멜 코쿤 코트 + 흰 머플러 + 흰 스니커즈 — 여운은 조용하게, 립 한 점만 숭어알 색으로 여행 첫 장면(C1 숭어알 트윌리)과 운을 맞춥니다.</p><p class=\"small\">남성 한 줄: 네이비 니트 · 치노 · 스웨이드 스니커즈</p>"
+     ]
+    },
+    {
+     "kind": "meal",
+     "id": "m13",
+     "variant": [
+      "r"
+     ],
+     "code": "M13",
+     "title": "동지의 첫 그릇, 맑은 뼈 국물 속 고기 새알심",
+     "tags_html": "<a class=\"tag\" href=\"#sz-solstice\">🌿 동지</a>",
+     "relay": "정찬 · 바 → 한낮 · 서민 · 한 그릇 🍲",
+     "food": "food_m13",
+     "fields": [
+      {
+       "k": "원하는 경험",
+       "v": "동지엔 새알심 — 팥죽 대신 맑은 뼈 국물, 한 살 더 먹고 집으로"
+      },
+      {
+       "k": "💞 관계 이유",
+       "v": "여행의 마지막 끼니를 가장 소박하게 — 둘이 같은 그릇을 비우고 일어섭니다"
+      },
+      {
+       "k": "1순위",
+       "v": "<b>施家鮮肉湯圓</b> · 大同區 延平北路三段58號 · 매일 11:30–15:00 / 17:00–22:30 · 미쉐린 목록 ✔ <span class=\"pill p-walk\">🚶 WALK-IN</span>"
+      },
+      {
+       "k": "백업",
+       "v": "만다린 조식 뒤 쑹산 공항 라운지 ⏳"
+      },
+      {
+       "k": "둘 다 안 되면",
+       "v": "雙連圓仔湯(11:00 개점 · 단 탕 위주 🍬 — 짠 메뉴만 골라서)"
+      },
+      {
+       "k": "Must Order",
+       "v": "<ul class=\"must\"><li class=\"star\">鮮肉湯圓 고기 새알심 국 — 「= 맑은 뼈 국물에 고기 소 든 새알심」 ★필수 (국물: 돼지 뼈·冬菜·가쓰오부시 또는 말린 새우 · 소: 흑돼지 뒷다리살)</li><li>하나는 숟가락으로 갈라 고기 소를 보고 먹기</li></ul>"
+      },
+      {
+       "k": "⛔ 누가 · 왜",
+       "v": "단 탕위안 甜湯圓 — 동행 🍬 단 것 적게"
+      },
+      {
+       "k": "시간 상한",
+       "v": "<span class=\"dur\">40분</span> — 12:10 출발을 지킴"
+      },
+      {
+       "k": "금액",
+       "v": "⏳(가게 게시 가격)"
+      },
+      {
+       "k": "탈락 후보",
+       "v": "옌산 燕山鹹湯圓 — 2026-07 폐업 발표"
+      }
+     ],
+     "after_html": ""
+    },
+    {
+     "kind": "scene",
+     "id": "s16",
+     "variant": [
+      "lite"
+     ],
+     "code": "S16 · C16",
+     "line_html": "HOMEWARD · 12/22 12:30–18:00 · 쑹산 출국 → BR156 기내 <span class=\"lv\">☆</span> <a class=\"tag\" href=\"#sz-solstice\">🌿 동지 당일 귀국</a>",
+     "look": "look_s16",
+     "cols": [
+      "<h4>장면 · 오는 길</h4>\n<p>탕위안 한 그릇 뒤 그대로 공항으로, 이 여행의 마지막 장면. 젖힌 좌석에 기대 흰 머플러를 창 쪽 베개로, 카멜 코트를 담요로 덮습니다. 창 방향과 좌석 배치는 그림의 구성이고 예약 때 확인합니다 ⏳.</p>\n<h4>항공 — 여행의 마지막 장면</h4>\n<ul class=\"small\">\n<li><b>편</b>: EVA Air <b>BR156</b> 쑹산 14:30 → 김포 18:00 · 화요일 운항(2026-10-27부터 시간표) ✔ · 공식 예약 화면 재확인 ⏳</li>\n<li><b>좌석</b>: 북동으로 올라가는 오후 비행이라 해는 <b>진행 방향 왼쪽(서쪽) 창</b> — 왼쪽 창가 2석 요청(항로·좌석 배치 ⏳). 서울 일몰이 17시 20분 무렵 ≈이라 착륙 전에 창밖이 붉어질 수 있습니다.</li>\n<li><b>기내식</b>: 노선 기준 예시·확인 필요 — 탕위안 뒤라 가볍게, 「디저트 빼기」 요청</li>\n<li><b>특별식 신청 마감</b>: 출발 24시간 전까지 EVA 온라인 Meal Order · 목록 밖 특별식은 예약센터 ✔ evaair.com</li>\n<li><b>라운지</b>: 쑹산 국제선 라운지 이용 가능 여부는 좌석 등급·항공사 안내 확인 ⏳</li>\n<li><b>와인 · 술</b>: 기내 리스트 확인 필요 — 어젯밤 위스키가 마지막 잔이라 차를 권함</li>\n</ul>\n<h4>배경색 → 톤</h4><p>밝은 기내 벽·창의 복숭앗빛 오후 해 → 그레이 헤더와 카멜이 좌석의 갈색과 이어지고, 흰 머플러가 창빛을 받습니다.</p>",
+      "<h4>The Look — C15 룩 그대로</h4><ol><li>그레이 헤더 캐시미어 니트 셋업 — 크루넥 + 와이드 조거</li><li>카멜 더블페이스 코쿤 코트 — 기내에선 무릎 담요</li><li>탕위안처럼 흰 두툼한 머플러 — 목베개 대용 · 숭어알 주황 립 한 점</li></ol><h4>Palette</h4><div class=\"swatches\"><span class=\"sw\" style=\"--c:#B9B6B0\">그레이 헤더</span><span class=\"sw\" style=\"--c:#B98A5A\">카멜</span><span class=\"sw\" style=\"--c:#F5EFE4\">탕위안 흰빛</span><span class=\"sw\" style=\"--c:#C8682A\">숭어알</span></div>",
+      "<h4>Essentials — 신발 먼저</h4><p class=\"shoe\">흰 가죽 스니커즈(고무창) — 공항 이동·긴 착석</p><p>기내용 캐리어(숭어알 주황 네임택) · 여권</p><h4>Mood</h4><p class=\"moodline\">창에 머플러를 대고, 여운은 조용히</p><p class=\"pick\"><b>💡 추천 1안</b> C15 룩 그대로 + 코트는 담요로 + 머플러는 목베개 대용 — 첫 장면(C1)처럼 기내에서 시작하고 기내에서 끝나, 여행 전체가 한 장의 레코드처럼 닫힙니다.</p><p class=\"small\">남성 한 줄: 네이비 니트 · 치노 · 스웨이드 스니커즈(C15 그대로)</p>"
+     ]
+    },
+    {
+     "kind": "alts",
+     "id": "d5-rain",
+     "title": "🔁 오늘의 차선책 — Track 5",
+     "rows": [
+      {
+       "k": "비",
+       "v": "디화제 생략 → 10:15 체크아웃 뒤 바로 施家 앞(처마 아래 줄) · 일정은 그대로"
+      },
+      {
+       "k": "줄이 너무 김(동지)",
+       "v": "11:50까지 못 앉으면 포장 대신 쑹산 공항 식당 ⏳ — 12:30 공항 도착이 먼저"
+      },
+      {
+       "k": "지연 · 결항",
+       "v": "EVA 카운터에서 대체 편 확인 → 쑹산 오후 저비용 편(TW668 14:05 · ZE888, 요일 ⏳) 또는 <b>타오위안 오후 편</b>(시내에서 차 40~50분 ✔ 호텔 안내) → 인천 도착 시 공항철도·리무진"
+      },
+      {
+       "k": "피로",
+       "v": "디화제 생략 → 호텔 로비에서 쉬다 11:15 택시"
+      }
+     ]
+    },
+    {
+     "kind": "html",
+     "html": "<div class=\"box\" id=\"flight-sheet\">\n<h3>기내에서 읽을 한 장 정리</h3>\n<ul>\n<li><b>먹은 것</b>: 기내 생선 → 숭어 한 상 → 시장 청새치 국수 → 산의 백숙 → 채소 국물 양고기 → 호텔 죽 → 게 찜 → 이탈리아 코스 → 정원 아침 → 온천 라멘 → 광둥 정찬 → 위스키 → 동지 짠 탕위안</li>\n<li><b>본 것</b>: 하늘·도시 → 산의 풀밭 → 북쪽 끝 바다 → 붉은 벽돌과 하구 → 새벽 도시와 하늘</li>\n<li><b>입은 것</b>: 22장면 22장(같은 룩을 다르게 입은 C5'·C7'·C11'·C12'·C12·C13·C14·C14'·C16 포함) — <a href=\"#singles\">싱글 모음</a></li>\n<li><b>남은 일</b>: 카드 홀드 해제 확인(체크아웃 뒤 며칠) · 면세 한도 — 술은 2L·US$400 이내, 일반 면세 US$800과 별도 · 숭어알 같은 축산·수산 가공품은 검역 신고 대상인지 확인 ⏳</li>\n</ul>\n</div>"
+    },
+    {
+     "kind": "cost",
+     "html": "<b>Track 5 예상 비용(타임라인 칸 합)</b> — 확인된 금액: 택시 기본 <span class=\"money\">NT$85 × 2 = NT$170~</span>(≈7,330원). 탕위안·쑹산 할증(NT$50, 미확인)·항공권 = ⏳. 숭어알 구매는 계획에 넣지 않았습니다."
+    }
+   ]
+  },
+  {
+   "type": "sheet",
+   "id": "singles",
+   "cls": [],
+   "style": "",
+   "html": "<div class=\"kick\">SINGLES COLLECTION · 22 CARDS</div>\n<h2 class=\"sheet-title\">싱글 모음 — 22장면, 22장의 재킷</h2>\n<p class=\"lead\">장면 22개(S1~S16, 어항과 바람길을 나눈 S8a·S8b, 아침·점심·언덕·바 장면 S5'·S7'·S11'·S12'·S14')마다 코디 카드가 한 장씩 있습니다. 한 카드에 장소를 둘 이상 묶지 않았습니다. 축소판을 누르면 그 장면으로 갑니다.</p>\n<div class=\"singles-grid\">\n<a href=\"#s1\">{{svg:single_s1}}<b>C1</b> 12/18 기내 ☆→★<br/>오트밀 니트 · 벽돌 랩 코트</a>\n<a href=\"#s2\">{{svg:single_s2}}<b>C2</b> 12/18 다다오청 부두 ★<br/>카멜 코트 · 버건디 새틴 플리츠</a>\n<a href=\"#s3\">{{svg:single_s3}}<b>C3</b> 12/18 명푸 ★<br/>C2에서 코트를 벗음</a>\n<a href=\"#s4\">{{svg:single_s4}}<b>C4</b> 12/19 융러시장 ☆<br/>숭어알 주황 케이블 니트</a>\n<a href=\"#s5\">{{svg:single_s5}}<b>C5</b> 12/19 칭톈강 ★<br/>이끼 청록 울 케이프</a>\n<a href=\"#s5p\">{{svg:single_s5p}}<b>C5'</b> 12/19 쑹주위안 ☆<br/>C5에서 케이프만 벗음</a>\n<a href=\"#s6\">{{svg:single_s6}}<b>C6</b> 12/19 다툰산 일몰 ★<br/>C5 + 크림 숄</a>\n<a href=\"#s7\">{{svg:single_s7}}<b>C7</b> 12/19 아차이 냄비 ☆<br/>C6에서 벗기만</a>\n<a href=\"#s7p\">{{svg:single_s7p}}<b>C7'</b> 12/20 만다린 아침 ☆<br/>C8 룩 · 파카는 의자에</a>\n<a href=\"#s8a\">{{svg:single_s8a}}<b>C8a</b> 12/20 구이허우 ★<br/>브르통 · 카키 파카 · 데님</a>\n<a href=\"#s8b\">{{svg:single_s8b}}<b>C8b</b> 12/20 바람길 ★<br/>C8 + 벽돌 비니</a>\n<a href=\"#s9\">{{svg:single_s9}}<b>C9</b> 12/20 푸지 일몰 ★<br/>C8 + 벽돌 체크 숄</a>\n<a href=\"#s10\">{{svg:single_s10}}<b>C10</b> 12/20 Villa 32 ★<br/>세이지 리브 롱 드레스</a>\n<a href=\"#s11\">{{svg:single_s11}}<b>C11</b> 12/21 정원 아침 ☆<br/>아이보리 로브 · 모카 실크</a>\n<a href=\"#s11p\">{{svg:single_s11p}}<b>C11'</b> 12/21 만라이 라멘 ☆<br/>C13 룩 · 코트는 고리에</a>\n<a href=\"#s12\">{{svg:single_s12}}<b>C12</b> 12/21 홍마오청 ★<br/>망토 코트 · 헤드스카프</a>\n<a href=\"#s12p\">{{svg:single_s12p}}<b>C12'</b> 12/21 옥스퍼드 학당 ★<br/>C12 룩 · 뒷모습</a>\n<a class=\"star2\" href=\"#s13\">{{svg:single_s13}}<b>C13 ★★</b> 12/21 정런차오 일몰<br/>잉크 네이비 코트 · 앰버 새틴</a>\n<a href=\"#s14\">{{svg:single_s14}}<b>C14</b> 12/21 야거 ★<br/>코트 벗은 앰버 새틴 · 미들힐</a>\n<a href=\"#s14p\">{{svg:single_s14p}}<b>C14'</b> 12/21 M.O. Bar ☆<br/>C14 룩 · 스톨은 어깨에</a>\n<a href=\"#s15\">{{svg:single_s15}}<b>C15</b> 12/22 施家 탕위안 ☆<br/>그레이 니트 · 카멜 코쿤</a>\n<a href=\"#s16\">{{svg:single_s16}}<b>C16</b> 12/22 오는 길 기내 ☆<br/>C15 룩 · 코트를 담요로</a>\n</div>\n<h3>강도 곡선 — 쉬었다가 올라가고, 맨 위는 한 번</h3>\n<figure class=\"curve\">\n   {{svg:curve}}\n   <figcaption class=\"small\">☆ 편안 · ★ 임팩트 · ★★ 가장 과감(한 번만, 표지). 날마다 ☆ 한 장이 끼어 있어 「매일 힘준 사진」이 되지 않게 했습니다. C10 ★ 다음 C11 ☆로 내려가 C13에서 가장 높게 올라갑니다.</figcaption>\n</figure>\n<h3>이웃한 카드끼리 — 둘 이상 다르게</h3>\n<div class=\"tblwrap\"><table class=\"grid-t\">\n<thead><tr><th>카드</th><th>주색</th><th>하의 실루엣</th><th>질감</th><th>앞 카드와 다른 점</th></tr></thead>\n<tbody>\n<tr><td>C1</td><td>오트밀 · 벽돌</td><td>와이드 니트 팬츠</td><td>캐시미어 니트</td><td>(첫 카드)</td></tr>\n<tr><td>C2</td><td>카멜 · 버건디</td><td>새틴 플리츠 미디</td><td>더블페이스 울 · 새틴</td><td>주색·실루엣·질감 모두</td></tr>\n<tr><td>C3</td><td>버건디 · 먹 초콜릿</td><td>새틴 플리츠 미디</td><td>새틴 · 파인 니트</td><td>같은 룩(연속) · 코트를 벗어 주색이 바뀜</td></tr>\n<tr><td>C4</td><td>숭어알 주황 · 크림</td><td>크롭 슬랙스</td><td>케이블 니트 · 캐시미어</td><td>주색·실루엣·질감 모두</td></tr>\n<tr><td>C5</td><td>이끼 청록</td><td>크롭 슬랙스</td><td>펠트 울 케이프</td><td>연속 장면 — 겉옷으로 주색·명도·윤곽(케이프)</td></tr>\n<tr><td>C5'</td><td>숭어알 주황</td><td>크롭 슬랙스</td><td>케이블 니트</td><td>연속 장면 — 케이프를 벗어 주색·명도·윤곽</td></tr>\n<tr><td>C6</td><td>청록 · 크림 숄</td><td>크롭 슬랙스</td><td>울 · 캐시미어</td><td>케이프를 다시 걸치고 숄 — 주색·윤곽</td></tr>\n<tr><td>C7</td><td>숭어알 주황 · 차콜</td><td>크롭 슬랙스</td><td>케이블 니트</td><td>벗기만 함 → 주색·명도</td></tr>\n<tr><td>C7'</td><td>흑백 줄 · 인디고</td><td>와이드 데님(앉음)</td><td>니트 · 데님</td><td>C7에서 주색·실루엣·질감 모두</td></tr>\n<tr><td>C8a</td><td>카키 · 인디고 · 흑백 줄</td><td>와이드 데님</td><td>방수 코튼 · 데님 · 니트</td><td>같은 룩(연속) · 파카를 입어 주색·윤곽</td></tr>\n<tr><td>C8b</td><td>같음 + 벽돌 비니</td><td>와이드 데님</td><td>같음</td><td>같은 룩(연속) · 비니만</td></tr>\n<tr><td>C9</td><td>벽돌 체크</td><td>코쿤(숄) + 데님</td><td>굵은 울</td><td>숄로 주색·윤곽</td></tr>\n<tr><td>C10</td><td>청황 세이지</td><td>발목 칼럼 드레스</td><td>리브 니트</td><td>주색·실루엣·질감 모두</td></tr>\n<tr><td>C11</td><td>아이보리 · 모카</td><td>로브 + 실크 팬츠</td><td>캐시미어 · 실크</td><td>주색·실루엣</td></tr>\n<tr><td>C11'</td><td>앰버 · 짙은 청회</td><td>바이어스 원피스(앉음)</td><td>새틴</td><td>C11에서 주색·실루엣·질감 모두</td></tr>\n<tr><td>C12</td><td>잉크 네이비 · 앰버</td><td>망토 + 바이어스 원피스</td><td>울 · 새틴</td><td>같은 룩(연속) · 코트를 걸쳐 주색·윤곽</td></tr>\n<tr><td>C12'</td><td>잉크 네이비 · 크림</td><td>망토(뒷모습)</td><td>울 · 실크</td><td>같은 룩(연속) · 뒷모습 · 배경 명도</td></tr>\n<tr class=\"hl\"><td>C13 ★★</td><td>잉크 네이비 · 앰버</td><td>롱 코트 + 바이어스 원피스</td><td>울 · 새틴 · 캐시미어</td><td>같은 룩(연속) · 입는 법이 다름</td></tr>\n<tr><td>C14</td><td>앰버 · 크림</td><td>바이어스 원피스</td><td>새틴</td><td>코트 벗고 신발 바꿈</td></tr>\n<tr><td>C14'</td><td>앰버 · 크림</td><td>바이어스 원피스(높은 의자)</td><td>새틴</td><td>같은 룩(연속) · 어두운 바 배경 명도 · 앉은 윤곽</td></tr>\n<tr><td>C15</td><td>그레이 헤더 · 카멜</td><td>와이드 조거</td><td>캐시미어 니트</td><td>주색·실루엣·질감 모두</td></tr>\n<tr><td>C16</td><td>카멜 · 흰 머플러</td><td>와이드 조거(담요 아래)</td><td>캐시미어 니트 · 더블페이스 울</td><td>같은 룩(연속) · 코트를 담요로 — 윤곽·명도</td></tr>\n</tbody>\n</table></div>\n<p class=\"small\">한계 하나: 12/19(C4~C7)은 호텔에 돌아가지 않는 날이라 하의가 네 장 내내 같습니다. 대신 겉옷 한 겹을 차 안·식당에서 바꿔 장마다(C4·C5·C5'·C6·C7) 주색과 윤곽을 달리했습니다.</p>\n<h3>환복 슬롯 — 언제, 어디서, 몇 분</h3>\n<div class=\"tblwrap\"><table class=\"grid-t\">\n<thead><tr><th>날</th><th>시각 · 장소</th><th>시간</th><th>무엇을</th></tr></thead>\n<tbody>\n<tr><td>12/18</td><td>16:35 만다린 객실</td><td class=\"nw\">15분</td><td>C1 기내 니트 → C2 룩, 로퍼 → 방수 앵클부츠</td></tr>\n<tr><td>12/19</td><td>08:00 객실 · 이후 차 안</td><td class=\"nw\">레이어만</td><td>바탕옷 하나에 케이프·숄을 더하고 벗기(C4 → C5 → C5' → C6 → C7)</td></tr>\n<tr><td>12/20</td><td>08:00 객실</td><td class=\"nw\">—</td><td>C8 룩 · 1박 가방(아침 C7'부터 · 파카는 체크아웃 때)</td></tr>\n<tr><td>12/20</td><td>18:30 Villa 32 객실</td><td class=\"nw\">30분</td><td>C9 → C10, 부츠 → 토프 뮬</td></tr>\n<tr><td>12/21</td><td>11:00 Villa 32 객실</td><td class=\"nw\">30분</td><td>C11 → <b>C13 룩</b>(저녁까지 이 옷 · C11' 라멘부터)</td></tr>\n<tr><td>12/21</td><td>15:20 옥스퍼드 학당 언덕 아래(택시 전)</td><td class=\"nw\">2분</td><td>망토로 걸친 코트에 팔을 넣고, 목 스카프를 한 번 더 감기(C12' → C13)</td></tr>\n<tr><td>12/21</td><td>18:30 만다린 객실</td><td class=\"nw\">30분</td><td>코트 벗기 · 부츠 → 미들힐 · 머리 풀기(C13 → C14)</td></tr>\n<tr><td>12/22</td><td>09:55 만다린 객실</td><td class=\"nw\">20분</td><td>C15 — 이대로 기내까지(C16)</td></tr>\n</tbody>\n</table></div>\n<h3>챙길 것 — 신발 먼저</h3>\n<div class=\"tblwrap\"><table class=\"grid-t\">\n<thead><tr><th>우선</th><th>물건</th><th>쓰는 카드</th><th>근거</th></tr></thead>\n<tbody>\n<tr><td>★★★</td><td><b>다크 초콜릿 고무창 방수 앵클부츠(굽 3cm)</b></td><td>C2–C9(C5'·C7' 포함) · C11'–C13</td><td>젖은 시장·풀밭·모래길·방파제·벽돌 언덕·나무 다리 — 여행의 주력 한 켤레</td></tr>\n<tr><td>★★</td><td>세피아 가죽 로퍼</td><td>C1</td><td>기내·공항</td></tr>\n<tr><td>★★</td><td>토프 스웨이드 뮬(4cm)</td><td>C10</td><td>숙소 실내·툇마루</td></tr>\n<tr><td>★★</td><td>샴페인 골드 블록 미들힐(5cm)</td><td>C14 · C14'</td><td>호텔 안 정찬·바만</td></tr>\n<tr><td>★★</td><td>흰 가죽 스니커즈(고무창)</td><td>C15 · C16</td><td>노포 젖은 바닥·공항·기내</td></tr>\n<tr><td>○</td><td>울 펠트 슬리퍼</td><td>C11</td><td>숙소 비치품이 있으면 빼기 ⏳</td></tr>\n<tr><td>★★★</td><td>크림 캐시미어 큰 스카프</td><td>C4(목) · C6(숄) · C13(바람)</td><td>한 장으로 세 장면</td></tr>\n<tr><td>★★★</td><td>잉크 네이비 롱 코트 · 앰버 새틴 원피스</td><td>C11' · C12 · C12' · C13 · C14 · C14'</td><td>하루 여섯 장면을 한 벌로</td></tr>\n<tr><td>★★</td><td>벽돌 체크 울 블랭킷 숄</td><td>C9 + 차 안 무릎 담요</td><td>바닷바람 일몰</td></tr>\n<tr><td>○</td><td>벽돌 리브 비니 · 가죽 장갑 · 대모 캣아이 · 대모 집게핀</td><td>C5–C9 · C12 · C12' · C11</td><td>산·북해안 바람 · 연출</td></tr>\n<tr><td>○</td><td>금 링 · 금 드롭 귀걸이</td><td>C10 · C11'–C14'</td><td>탕에 들어가기 전에 뺌</td></tr>\n</tbody>\n</table></div>\n<p class=\"small\">신발은 다섯 켤레(슬리퍼 빼고)입니다. 줄이자면 C8 장면의 레이스업 부츠와 C12·C13의 다크 초콜릿 부츠를 한 켤레로 합칩니다 — 그림 속 C8 부츠 색만 조금 다릅니다. 가방 셋(숄더백·초콜릿 크로스백·캔버스 크로스백)을 하나로 줄일지는 <a href=\"#assume\">질문 목록</a>에서 여쭙습니다.</p>"
+  },
+  {
+   "type": "sheet",
+   "id": "notes",
+   "cls": [
+    "notes"
+   ],
+   "style": "",
+   "html": "<div class=\"kick\">LINER NOTES · 출발 전에 읽는 면</div>\n<h2 class=\"sheet-title\">라이너 노트 — 예약 · 돈 · 짐 · 연락처</h2>\n<div class=\"box asof\">\n<b>기준 시각</b> — 이 판은 <span class=\"nw\">2026-12-04(금)</span>에 만들었습니다. 출발 <span class=\"nw\">2026-12-18(금) 13:50</span>까지 <b class=\"nw\">14일</b>. 아래 「언제까지」는 모두 이 날짜를 기준으로 셉니다. 가게 영업·항공 시간표는 바뀔 수 있어 출발 전 다시 확인합니다.\n  </div>\n<h3>예약 마감표</h3>\n<p class=\"small\">🔥 오늘 바로 · ⚠ 일주일 안 · ✅ 여유 있음</p>\n<div class=\"tblwrap\"><table class=\"grid-t\">\n<thead><tr><th>상태</th><th>무엇</th><th>언제까지</th><th>어떻게 · 비고</th></tr></thead>\n<tbody>\n<tr><td>🔥</td><td><b>항공</b> BR155 12/18 · BR156 12/22</td><td class=\"nw\">즉시</td><td>12/22(화)는 쑹산 오전 편 없음 — 14:30 편 좌석 확보가 먼저</td></tr>\n<tr><td>🔥</td><td><b>Villa 32</b> 12/20 1박 + The Restaurant 19:30</td><td class=\"nw\">즉시</td><td>객실 5개 — 만실이면 베이터우 그랜드뷰(온천실 한 달 전 권장, 이미 촉박)</td></tr>\n<tr><td>🔥</td><td><b>명푸</b> 12/18 18:00 · 2인</td><td class=\"nw\">즉시</td><td>약 2주 전 권장 · 전화만 ☎ 02-2562-9287 · 만다린 컨시어지에 대신 부탁(아래 메일)</td></tr>\n<tr><td>🔥</td><td><b>만다린 오리엔탈</b> 12/18–20 · 12/21–22</td><td class=\"nw\">즉시</td><td>큰 짐 보관(12/20–21) · 12/21 재입실 동쪽 창 요청</td></tr>\n<tr><td>⚠</td><td>야거 12/21 19:15 · 아차이 12/19 18:40</td><td class=\"nw\">12/11(금)</td><td>야거 ☎ 02-2715-6788 · 아차이 예약 권장</td></tr>\n<tr><td>⚠</td><td>대절 차 12/19 · 12/20 · 12/21</td><td class=\"nw\">12/11(금)</td><td>업체·요금 ⏳ — 컨시어지 견적 요청</td></tr>\n<tr><td>⚠</td><td>쑹주위안(12/19 점심)</td><td class=\"nw\">12/11(금)</td><td>☎ 02-2861-6261 · 예약 받는지 ⏳</td></tr>\n<tr><td>⚠</td><td>BR155 · BR156 기내 특별식(필요하면)</td><td class=\"nw\">12/17 13:50 · 12/21 14:30</td><td>출발 24시간 전까지 EVA 온라인 Meal Order · 목록 밖 특별식은 예약센터 ✔ evaair.com</td></tr>\n<tr><td>✅</td><td><b>TWAC</b> 대만 도착 카드</td><td class=\"nw\">12/15–12/17</td><td>도착 전 3일 안 · 무료 · 공식 포털 twac.immigration.gov.tw만(대행 사이트 수수료 주의)</td></tr>\n<tr><td>✅</td><td>푸구이자오 등대 구역 재개방 · ★★ 맑은 날 판정</td><td class=\"nw\">12/17(목)</td><td>예보 보고 ★★ 날짜 확정(교체 규칙)</td></tr>\n</tbody>\n</table></div>\n<h3>출발 당일 흐름 — 12/18(금)</h3>\n<ol class=\"flow\">\n<li><b>09:30</b> 집 출발 — 김포 국제선까지 이동 시간 ⏳(댁 위치)</li>\n<li><b>11:30</b> 김포 국제선 체크인 · 라운지(좌석 등급 ⏳)</li>\n<li><b>13:50</b> BR155 출발 · 오른쪽 창</li>\n<li><b>15:35</b> 쑹산 착륙 · TWAC 제출 화면 준비</li>\n<li><b>16:10</b> 만다린 체크인 → 16:35 환복 15분 → 17:00 다다오청 부두</li>\n</ol>\n<div class=\"box\">\n<b>나서기 직전 다섯 가지</b>\n<ul class=\"chk\">\n<li>여권 · TWAC 제출 완료 화면</li>\n<li>카드 두 장(서로 다른 회사) · 현금 조금</li>\n<li>A·B형 어댑터(납작 2핀)</li>\n<li>다크 초콜릿 방수 앵클부츠 — 신발 가방 맨 위</li>\n<li>크림 캐시미어 큰 스카프 — 기내 가방에</li>\n</ul>\n</div>\n<h3>만다린 컨시어지에 보낼 메일(초안)</h3>\n<p class=\"small\">메일은 아래 초안을 그대로 보내도 되고, 운영자가 대신 보내도 됩니다. 보내는 일은 고객 확인 뒤에 합니다.</p>\n<pre class=\"mail\" lang=\"en\">Subject: Arrival 18 Dec — dinner bookings and luggage for two guests\n\nDear Concierge Team,\n\nWe are staying with you on 18–20 December and again on 21–22 December\n(reservation name: ____________). Could you kindly help us with the following?\n\n1. Ming Fu (明福台菜海產): a table for two on Fri 18 Dec at 18:00.\n   They take reservations by phone only (02-2562-9287).\n2. Ya Ge: a table for two on Mon 21 Dec at 19:15.\n3. Luggage: we will check out on 20 Dec for one night in Beitou.\n   Could you keep one large suitcase until our return on 21 Dec?\n4. Room on 21 Dec: if possible, a room with an east-facing window.\n5. A car with driver for 19, 20 and 21 Dec (Yangmingshan, North Coast, Tamsui).\n   Could you send us a quote?\n6. Airport: car from Songshan on 18 Dec (BR155, 15:35) and a taxi on\n   22 Dec at 10:15.\n\nMy companion prefers lighter dishes (less oil, fewer sweets).\nThank you very much.\n\nKind regards,\n____________</pre>\n<div class=\"tblwrap\"><table class=\"grid-t\">\n<thead><tr><th>회신 추적</th><th>요청</th><th>회신</th><th>확정 번호 · 메모</th></tr></thead>\n<tbody>\n<tr><td>1</td><td>명푸 12/18 18:00</td><td>☐</td><td></td></tr>\n<tr><td>2</td><td>야거 12/21 19:15</td><td>☐</td><td></td></tr>\n<tr><td>3</td><td>큰 짐 보관 12/20–21</td><td>☐</td><td></td></tr>\n<tr><td>4</td><td>12/21 동쪽 창</td><td>☐</td><td></td></tr>\n<tr><td>5</td><td>대절 차 견적 3일</td><td>☐</td><td></td></tr>\n<tr><td>6</td><td>공항 차 · 12/22 택시</td><td>☐</td><td></td></tr>\n</tbody>\n</table></div>\n\n<h3 id=\"money\">돈 — 열한 가지</h3>\n<div class=\"money-grid\">\n<div class=\"box\"><b>1 · 결론</b><br/>호텔·큰 식당은 카드, 시장·노포·택시는 현금. 둘이 하루 현금 <span class=\"money\">NT$4,000~6,000</span> 안팎 ⚠ 가정.</div>\n<div class=\"box\"><b>2 · 공식 확인 날짜</b><br/>환율: 대만은행 고시 <span class=\"nw\">2026-12-03 22:41</span> — KRW 현찰 매입 0.02322 → <b class=\"nw\">NT$1 ≈ 43.1원</b>. 출발 전날 다시 봅니다(rate.bot.com.tw).</div>\n<div class=\"box\"><b>3 · 카드 역할</b><br/>카드 A = 호텔·정찬 · 카드 B = 예비(다른 회사) · 해외 결제 수수료는 카드사 앱에서 확인 ⏳.</div>\n<div class=\"box\"><b>4 · 기준선</b><br/>현금이 <span class=\"money\">NT$1,500</span> 아래로 내려가면 그날 안에 채웁니다(택시 4번 + 작은 가게 한 끼).</div>\n<div class=\"box\"><b>5 · 인출 계획</b><br/>첫 현금은 한국에서 조금 바꾸거나 쑹산 도착 뒤 ATM ⏳ · 둘째는 12/19 아침 호텔 근처 ATM. 해외 인출 수수료 ⏳.</div>\n<div class=\"box\"><b>6 · 권종</b><br/>지폐 NT$100 · 200 · 500 · 1,000 · 2,000 / 동전 0.5 · 1 · 5 · 10 · 20 · 50. 노포·택시엔 <b>NT$100 · 500</b>이 편합니다.</div>\n<div class=\"box\"><b>7 · 환산표</b> (NT$1 ≈ 43.1원)<br/><span class=\"nw\">NT$85 ≈ 3,660원</span> · <span class=\"nw\">NT$100 ≈ 4,310원</span> · <span class=\"nw\">NT$500 ≈ 2만 1,550원</span> · <span class=\"nw\">NT$1,000 ≈ 4만 3,100원</span> · <span class=\"nw\">NT$5,000 ≈ 21만 5,500원</span></div>\n<div class=\"box\"><b>8 · 원화 결제(DCC) 거절</b><br/>카드 단말기가 원화를 물으면 대만 달러로.<br/><i>“Please charge in New Taiwan dollars, not Korean won.”</i><br/><span class=\"kai\">請用新台幣結帳</span> — 칭 융 신타이비 제장</div>\n<div class=\"box\"><b>9 · 팁 · 첫날 현금</b><br/>팁은 없습니다. 호텔·고급 식당은 계산서에 봉사료 10%가 붙습니다. 택시도 팁 없음. 첫날 현금은 택시·부두용 <span class=\"money\">NT$1,000</span>이면 충분합니다.</div>\n<div class=\"box\"><b>10 · 분담</b> ⚠ 가정<br/>\n<table class=\"grid-t mini\"><tbody><tr><th>공용 지갑(현금)</th><td>택시 · 시장 · 노포 · 입장료</td></tr><tr><th>카드 A</th><td>호텔 · 정찬 · 바</td></tr><tr><th>카드 B</th><td>예비 · 쇼핑</td></tr></tbody></table>\n</div>\n<div class=\"box\"><b>11 · 날짜별 확인된 비용</b><br/>\n<table class=\"grid-t mini\"><tbody>\n<tr><td>12/18</td><td class=\"nw\">NT$340~</td></tr><tr><td>12/19</td><td class=\"nw\">NT$1,170~</td></tr><tr><td>12/20</td><td class=\"nw\">NT$800</td></tr><tr><td>12/21</td><td class=\"nw\">NT$245~</td></tr><tr><td>12/22</td><td class=\"nw\">NT$170~</td></tr>\n<tr><th>확인된 합</th><th class=\"nw\">NT$2,725~ ≈ 11만 7천 원</th></tr>\n</tbody></table>\n<span class=\"small\">항공·숙소·대절 차·코스 가격은 확인되지 않아 합에 넣지 않았습니다(⏳ 예약 때).</span>\n</div>\n</div>\n\n<h3 id=\"pack\">준비물 — 근거와 함께</h3>\n<div class=\"tblwrap\"><table class=\"grid-t\">\n<thead><tr><th>물건</th><th>근거(장면 · 사람)</th></tr></thead>\n<tbody>\n<tr><td>A·B형 어댑터(납작 2핀) · 110V</td><td>한국 플러그가 맞지 않음 ✔</td></tr>\n<tr><td>고데기·드라이어가 110–240V 겸용인지 확인(아니면 숙소 것)</td><td>비겸용은 고장 위험 ✔</td></tr>\n<tr><td>접이식 우산 · 물에 강한 겉감</td><td>12월 강수일 평년 13.1일 ✔(중앙기상서)</td></tr>\n<tr><td>얇은 내복 ⚠ 가정</td><td>산·바다 일몰 뒤 체감 한 자릿수 가능(냉기단 사례)</td></tr>\n<tr><td>머리끈 · 집게핀</td><td>객실 온천(C10 · C11)</td></tr>\n<tr><td>소화를 돕는 상비약 ⚠ 가정 · 멀미약 ⚠ 가정</td><td>동행 기름에 약함 · 양밍산 굽은 산길(멀미 여부는 질문)</td></tr>\n<tr><td>TWAC 제출 완료 화면</td><td>입국</td></tr>\n<tr><td>신발·옷</td><td><a href=\"#singles\">싱글 모음 → 챙길 것</a> 표</td></tr>\n</tbody>\n</table></div>\n<div class=\"box\">\n<b>들고 나고 — 세 줄</b>\n<ol>\n<li><b>대만에 들어갈 때</b>: 육류 가공품(육포·소시지 등)은 가져가지 않습니다 — 벌금이 큰 품목입니다(세부는 대만 검역 안내로 확인 ⏳).</li>\n<li><b>한국에 돌아올 때 — 술</b>: 병 수 제한은 없어졌고 <b>합계 2L · US$400 이하</b>, 일반 면세 US$800과 따로 계산 ✔(관세청).</li>\n<li><b>숭어알(烏魚子)</b>: 검역 신고 대상인지 농림축산검역본부 확인 전엔 사지 않습니다 ⏳.</li>\n</ol>\n</div>\n<h3 id=\"contacts\">연락처</h3>\n<div class=\"tblwrap\"><table class=\"grid-t\">\n<tbody>\n<tr><th>경찰 · 소방/구급</th><td class=\"nw\">110 · 119</td><td>대만 공통</td></tr>\n<tr><th>주타이베이 대한민국 대표부</th><td class=\"nw\">+886-2-2758-8320~5</td><td>사건사고 내선 399 · 근무시간 밖 +886-912-069-230 · 台北市 基隆路一段 333號 1506室</td></tr>\n<tr><th>영사콜센터(24시간)</th><td class=\"nw\">+82-2-3210-0404</td><td>외교부</td></tr>\n<tr><th>대만 관광 안내</th><td class=\"nw\">0800-011-765</td><td>외국인 상담 0800-024-111</td></tr>\n<tr><th>만다린 오리엔탈</th><td class=\"nw\">+886 2 2715 6888</td><td>158 Dunhua N. Rd</td></tr>\n<tr><th>Villa 32</th><td class=\"nw\">⏳</td><td>北投區 中山路32號 · 예약 때 받기</td></tr>\n<tr><th>명푸 · 야거 · 만라이</th><td class=\"nw\">02-2562-9287 · 02-2715-6788 · 02-2894-5151</td><td>식당 직통</td></tr>\n</tbody>\n</table></div>\n<h3 id=\"bowl\">입맛 한 그릇</h3>\n<div class=\"box\">\n<p><b>짠 국물 한 그릇</b>이 여행 중 두 번 있습니다 — 12/19 아차이 채소 국물 양고기(M5)와 12/22 동지 짠 탕위안(M13). 단 것은 적게, 기름은 맑은 쪽으로 골랐습니다.</p>\n<p><b>동행분 기름 대체</b>: 튀김·참기름 계열이 나오면 같은 집의 데친 채소(燙青菜)나 맑은 탕으로 바꿉니다. 주문 한 줄: <span class=\"kai\">少油，謝謝</span> — 사오 유, 셰셰(기름 적게 부탁해요).</p>\n</div>\n<h3 id=\"drinks\">술</h3>\n<div class=\"box\">\n<p>저녁 와인 한 잔(12/20 Villa 32) + 대만 위스키 한 잔(12/21 M.O. Bar)이 이 여행의 술입니다. 운전은 없습니다(택시·대절 차). 12/19는 쉬는 날. 숙소로 돌아와 우롱차 한 잔은 ⚠ 가정 — 차 종류는 고르시면 됩니다.</p>\n</div>"
+  },
+  {
+   "type": "sheet",
+   "id": "alt",
+   "cls": [],
+   "style": "",
+   "html": "<div class=\"kick\">ALTERNATE TAKES · 차선책 지도</div>\n<h2 class=\"sheet-title\">일이 틀어지면 — 신호별로 한눈에</h2>\n<p class=\"lead\">비 판정은 전날 21:00과 당일 07:00 중앙기상서 예보로 합니다. 강수확률 60% 이상 · 북해안/양밍산 강풍 · 시내 최저 12°C 이하 가운데 하나면 그날의 비 판으로 갑니다.</p>\n<div class=\"tblwrap\"><table class=\"grid-t alt-map\">\n<thead><tr><th>신호</th><th>12/18</th><th>12/19</th><th>12/20</th><th>12/21 ★★</th><th>12/22</th></tr></thead>\n<tbody>\n<tr><th>비</th><td>부두 → 디화제 처마길 등불 산책 · 명푸 그대로 <a href=\"#d1-rain\">→</a></td><td>양밍산 → 융러시장·디화제 차 가게 + 호텔 스파 · 아차이 그대로 <a href=\"#d2-rain\">→</a></td><td>바람길 빼고 게 점심만 → 이른 베이터우, 객실 탕 <a href=\"#d3-rain\">→</a></td><td>★★ 교체 규칙 먼저 · 못 옮기면 단수이 강가 실내 창 ⏳ <a href=\"#d4-rain\">→</a></td><td>디화제 생략 · 일정 그대로 <a href=\"#d5-rain\">→</a></td></tr>\n<tr><th>실망(식당)</th><td>산하이러우</td><td>산하이러우 점심 / 야거</td><td>어부 시장 2층</td><td>Bencotto</td><td>호텔 조식</td></tr>\n<tr><th>느끼함</th><td>다음 아침 맑은 국수 유지</td><td>냄비는 채소 · 두부 위주, 양고기 기름은 걷어 달라고 ⏳ · 다음 아침 흰 죽</td><td>이탈리아 → 객실 가벼운 식사 ⏳</td><td>라멘 → 홍러우 중식 ⏳ · 야거 맑은 수프</td><td>짠 탕위안(맑은 국물)</td></tr>\n<tr><th>붐빔</th><td>부두 강변이 붐비면 디화제 처마길 등불 산책을 먼저 · 부두는 박명 끝 무렵만</td><td>칭톈강 산책을 30분으로 줄이고 쑹주위안 점심을 앞당김 ⏳</td><td>구이허우 대기 → 어부 시장 2층 · 방파제가 붐비면 노을은 접고 Villa 32로 일찍(객실 탕)</td><td>정런차오 다리 끝 쪽 자리 · 위런마터우 부두 쪽에서 노을</td><td>施家 개점(11:30) 15분 전 도착 · 줄이 길면 쑹산 라운지로 바로</td></tr>\n<tr><th>짠맛</th><td>명푸 주문 때 간을 약하게 부탁 · 다음 아침 맑은 청새치 국수</td><td>아차이 냄비에 맑은 육수를 더 부탁 ⏳ · 국물보다 채소 위주</td><td>게는 찜만 · 저녁 이탈리아 코스는 소스 가볍게 부탁 ⏳</td><td>라멘 국물은 반만 · 야거는 맑은 고음 수프 위주, 조림 소스는 곁에 ⏳</td><td>짠 탕위안 국물 반만 · 기내에서 물 충분히</td></tr>\n<tr><th>몸 녹이기</th><td>부두 짧게 → 호텔 스파 ⏳</td><td>칭톈강 생략 · 쑹주위안 백숙 국물 천천히 · 다툰산은 차 안에서</td><td>바람길 생략 → Villa 32 얼리 체크인 · 객실 탕 ⏳</td><td>체크아웃 전 객실 탕 한 번 더 · 홍마오청 생략 · 단수이 강가 실내 창에서 노을 ⏳</td><td>施家 탕위안 국물 · 호텔 체크아웃 연장 문의 ⏳</td></tr>\n<tr><th>피로</th><td>부두 생략</td><td>시장 생략 · 칭톈강 30분 · 다툰산만</td><td>바람길 생략 → 얼리 체크인 탕</td><td>홍마오청 생략, 정런차오만</td><td>디화제 생략</td></tr>\n<tr><th>과지출</th><td>산하이러우 대신 명푸</td><td>대절 차 → 택시 + 버스 小15</td><td>어부 시장</td><td>야거 → 서민 냄비집 ⏳</td><td>—</td></tr>\n<tr><th>추위 ≤12°C</th><td>부두 짧게</td><td>산 레이어·내복 · 칭톈강 짧게</td><td>바람길 짧게 → 탕 일찍</td><td>코트 안 니트 추가(C13 룩 유지)</td><td>—</td></tr>\n<tr><th>동행 컨디션</th><td>명푸 주문을 국물·채소로</td><td>냄비 그대로(채소 국물)</td><td>게 찜만</td><td>라멘 → 맑은 국물집 ⏳</td><td>탕위안 국물만</td></tr>\n<tr><th>항공</th><td>지연 → 부두 생략, 명푸 19:00 요청 ⏳</td><td>—</td><td>—</td><td>—</td><td>결항 → 쑹산 오후 저비용 편 또는 타오위안 오후 편</td></tr>\n</tbody>\n</table></div>\n<div class=\"box\"><b>★★ 교체 규칙</b> — 12/20(바다 · Villa 32 1박)은 옮기지 않습니다. 맞바꿈은 <b>12/19와 12/21의 오후</b> 한 가지뿐입니다. 12/19가 더 맑을 것으로 보이면 그날 오후를 홍마오청 → 정런차오 일몰(C13 룩)로, 12/21 오후를 다툰산 일몰로 바꿉니다. 아침 일정 · 저녁 예약(12/19 아차이 · 12/21 야거) · 숙소는 날짜 그대로이고, 대절 차 기사님께 오후 행선지와 이동 시간만 다시 확인합니다 ⏳. 12/19에 C13 룩을 입으면 아차이 전에 호텔에서 15분 환복합니다. 판정은 12/17 예보로 하되, 맞바꾸기 어렵거나 대절 변경이 안 되면 바꾸지 않고 「12/21 비 판」으로 갑니다.</div>"
+  },
+  {
+   "type": "sheet",
+   "id": "tv",
+   "cls": [],
+   "style": "",
+   "html": "<div class=\"kick\">ON AIR · 방송에 나온 곳</div>\n<h2 class=\"sheet-title\">📺 방송 조사표</h2>\n<p class=\"small\">방송은 장소를 고르는 재료로만 썼습니다. 화면·음원·자막은 가져오지 않았습니다.</p>\n<div class=\"tblwrap\"><table class=\"grid-t\">\n<thead><tr><th>이 계획의 자리</th><th>방송</th><th>회차 · 방송일</th><th>출처</th></tr></thead>\n<tbody>\n<tr><td>12/19 융러시장(M3) · 디화제</td><td>EBS1 세계테마기행 「가을엔 타이완, 맛있는 발견」</td><td>4부 「삼대(三代)가 산다!」 · <span class=\"nw\">2026-11-26(목)</span> ✔</td><td class=\"src-list\">wikitree.co.kr/articles/1176317</td></tr>\n<tr><td>12/21 단수이 위런마터우 일몰(S13 ★★)</td><td>같은 4부</td><td><span class=\"nw\">2026-11-26</span> ✔</td><td class=\"src-list\">wikitree.co.kr/articles/1176317</td></tr>\n<tr><td>12/20 구이허우 · 푸지 어항(완리 게 산지)</td><td>다큐 「萬里蟹」(신베이시 위탁, 약 50분)</td><td>2018 공개 △ 방송 회차 아님</td><td class=\"src-list\">storm.mg/article/484440</td></tr>\n</tbody>\n</table></div>\n<details>\n<summary>검색 기록 — 찾지 못한 것(지어내지 않음)</summary>\n<ul class=\"small\">\n<li>세계테마기행 같은 시리즈 1·2·5부: 2026-11-23~27 방송으로 보이나 지역·내용 미확인 → EBS 다시보기 확인 필요</li>\n<li>KBS 걸어서 세계속으로: 대만 회차는 684회(2021-02-27, 스펀·산샤)만 확인 — 이번 동선 밖</li>\n<li>베이터우·양밍산 온천을 직접 다룬 방송: 찾지 못함</li>\n<li>NHK·대만 公視 다큐: 북부 장소·음식을 다룬 특정 회차를 확인하지 못함</li>\n</ul>\n</details>"
+  },
+  {
+   "type": "sheet",
+   "id": "hidden",
+   "cls": [
+    "hidden-track"
+   ],
+   "style": "",
+   "html": "<div class=\"kick\">HIDDEN TRACK</div>\n<h2>가장 긴 밤 다음 날</h2>\n<p>첫날 강가에서 해가 진 뒤 스물여섯 분을 기다렸고, 작은 방에서 숭어 한 상을 나눴습니다. 둘째 날은 시장의 맑은 국수로 시작해 억새 언덕과 능선의 노을을 지나 시끌한 냄비 앞에 앉았습니다. 셋째 날은 북쪽 끝 바람 속에서 게살을 발라 건네고, 방파제의 노을을 담요 한 장으로 받은 뒤 온천 김으로 들어갔습니다.</p>\n<p>넷째 날, 정원의 아침과 온천 골목의 라멘, 붉은 벽돌 언덕을 지나 다리 위에 섰습니다. 17시 8분, 강이 먼저 붉어졌습니다. 그리고 동지 새벽 4시 50분, 가장 긴 밤이 꺾였습니다. 맑은 국물 한 그릇으로 한 살을 더 먹고, 둘은 하늘로 돌아갑니다.</p>\n<p class=\"bless\">冬至快樂，一路平安</p>\n<p class=\"small\">동지 잘 보내시고, 가시는 길 평안하시길.</p>"
+  },
+  {
+   "type": "sheet",
+   "id": "credits",
+   "cls": [
+    "credits"
+   ],
+   "style": "",
+   "html": "<div class=\"kick\">CREDITS · COLOPHON</div>\n<h2 class=\"sheet-title\">크레딧</h2>\n<div class=\"tblwrap\"><table class=\"grid-t\">\n<tbody>\n<tr><th>만든 곳</th><td><span class=\"wl-empty\">(운영자 이름 · 로고 자리 — 비어 있음)</span></td></tr>\n<tr><th>판</th><td><span class=\"nw\">v3 · 2026-12-04</span> — 출발 전 판. 고객 답(앞 <a href=\"#assume\">질문 목록</a>)이 오면 다음 판으로 고칩니다.</td></tr>\n<tr><th>작업 계획</th><td>이동 ∥ 제철 → 첫날·마지막 날 틀 → 사이 채움 · 항공 고정 → 제철 음식 → 동선·빛 → ★★ 코디 → 표지 · 음식↔동선 2회 왕복</td></tr>\n<tr><th>콘셉트 씨앗</th><td>노래 「淡水暮色」(단수이의 해 질 녘, 1957 · 1961 설도 있음 · 작사 葉俊麟 · 작곡·노래 洪一峰) — 정서와 1950년대 레코드 재킷의 형식만 빌림. 가사·음원·멜로디·실제 재킷 이미지·레이블 로고는 쓰지 않았습니다. 제목은 출처 표기로만.</td></tr>\n<tr><th>표지 시구</th><td>「冬至在月中，霜雪兩頭空」 — 대만 민간 동지 속담(동지가 음력 달 가운데 오면 겨울 서리·눈이 비켜 간다). 2026 동지 = 음력 11월 14일.</td></tr>\n<tr><th>그림 제작 방식</th><td>무료 등급 · 모든 그림은 문서 안에 직접 그린 SVG(사진·생성 이미지 없음) · 움직임 있음(표지 원판 회전, 강물 반짝임, 김, 지도 동선) — 움직임 줄이기 설정과 인쇄에서는 멈춤 · 영상 없음 · 스타일 팩: 오리지널(기본)</td></tr>\n</tbody>\n</table></div>\n<h3>Art Direction</h3>\n<div class=\"tblwrap\"><table class=\"grid-t\">\n<tbody>\n<tr><th>매체</th><td>수채 담채(젖은 번짐) + 세피아 펜 선 + 1950년대 레코드 재킷 오프셋 인쇄 결</td></tr>\n<tr><th>빛</th><td>16:30~17:35 매직아워 · 하늘은 단수이 노을 → 관음산 보라 → 밤 강 남색</td></tr>\n<tr><th>구도</th><td>비대칭 · 수평선은 아래 또는 위 1/3 · 원(해·원판·그릇)이 화면 밖으로 잘림</td></tr>\n<tr><th>팔레트</th><td><span class=\"swatches\"><span class=\"sw\" style=\"--c:#E9A07A\">단수이 노을</span><span class=\"sw\" style=\"--c:#8E7BA3\">관음산 보라</span><span class=\"sw\" style=\"--c:#1E2836\">밤 강</span><span class=\"sw\" style=\"--c:#C9A15A\">등불 금</span><span class=\"sw\" style=\"--c:#A4472F\">홍마오청 벽돌</span><span class=\"sw\" style=\"--c:#C8682A\">숭어알</span><span class=\"sw\" style=\"--c:#F5EFE4\">탕위안 흰빛</span><span class=\"sw\" style=\"--c:#6E8594\">동북 계절풍 비</span></span></td></tr>\n<tr><th>참조 결</th><td>1950년대 아시아 대중가요 LP 재킷 + 1930년대 대만 수채 풍경화 전통의 습한 공기(특정 작가·특정 재킷 모사 없음)</td></tr>\n</tbody>\n</table></div>\n<h3>서체</h3>\n<div class=\"tblwrap\"><table class=\"grid-t\">\n<thead><tr><th>역할</th><th>설계한 서체</th><th>이 파일에 실은 것</th></tr></thead>\n<tbody>\n<tr><td>본문</td><td>Pretendard</td><td>Casa Sans — Pretendard(SIL OFL)를 쓰는 글자만 잘라 낸 판 · 예약 이름 조항에 따라 이름을 바꿈</td></tr>\n<tr><td>한국어 세리프</td><td>Gowun Batang 400/700</td><td>그대로(SIL OFL) · 쓰는 글자만 담음</td></tr>\n<tr><td>한국어 손글씨</td><td>Nanum Pen Script</td><td>Casa Pen — Nanum Pen Script(SIL OFL)를 잘라 낸 판 · 예약 이름 조항에 따라 이름을 바꿈</td></tr>\n<tr><td>한자 디스플레이</td><td>Noto Serif TC 900</td><td>그대로(SIL OFL) · 가변 굵기</td></tr>\n<tr><td>라틴·숫자</td><td>Bodoni Moda</td><td>그대로(SIL OFL) · 가변 굵기</td></tr>\n<tr><td>한자 손글씨</td><td>LXGW WenKai TC</td><td>그대로(SIL OFL)</td></tr>\n</tbody>\n</table></div>\n<p class=\"small\">여섯 서체 모두 공식 배포 원본에서 쓰는 글자만 잘라 파일 안에 담았습니다. 오프라인에서도 같게 보입니다.</p>\n<h3>출처 · 권리</h3>\n<div class=\"tblwrap\"><table class=\"grid-t src-t\">\n<thead><tr><th>무엇</th><th>출처(확인일 2026-12-03~04)</th></tr></thead>\n<tbody>\n<tr><td>일출·일몰·박명·방위</td><td class=\"src-list\">https://time.now/taipei/sun/tomorrow/?month=12&amp;year=2026 · NOAA Solar Calculator · 동지 시각 https://starwalk.space/zh-Hant/news/winter-solstice-shortest-day</td></tr>\n<tr><td>항공(BR155 · BR156 · CI260/261)</td><td class=\"src-list\">https://info.flightmapper.net/flight/EVA_Air_BR_156 · https://info.flightmapper.net/flight/China_Airlines_CI_260 · https://www.trip.com/flights/status-br156 · https://seatmaps.com/airlines/br-eva-air/</td></tr>\n<tr><td>입국 TWAC</td><td class=\"src-list\">https://www.immigration.gov.tw/5475/5478/141457/142068/398041/ · https://twac.immigration.gov.tw</td></tr>\n<tr><td>숙소</td><td class=\"src-list\">https://www.mandarinoriental.com/en/taipei/songshan · https://guide.michelin.com/mo/en/hotels-stays/taipei/villa-32-279 · https://www.relaischateaux.com/restaurant/the-restaurant-villa-32</td></tr>\n<tr><td>식당</td><td class=\"src-list\">명푸 https://guide.michelin.com/tw/zh_TW/taipei-region/taipei/restaurant/ming-fu · 산하이러우 https://guide.michelin.com/tw/en/taipei-region/taipei/restaurant/mountain-and-sea-house · 야거 https://guide.michelin.com/en/taipei-region/taipei/restaurant/ya-ge · 施家 https://guide.michelin.com/tw/zh_TW/taipei-region/taipei/restaurant/shih-chia-big-rice-ball · 옌산 폐업 https://udn.com/news/story/7270/9600152 · 아차이 https://supertaste.tvbs.com.tw/food/357614 · 구이허우 https://supertaste.tvbs.com.tw/food/355183 · https://news.tvbs.com.tw/travel/2901952 · 민러 https://www.cw.com.tw/article/5132007 · 만라이 gofunit.com(북투 라멘 기사)</td></tr>\n<tr><td>명소</td><td class=\"src-list\">홍마오청 https://www.culture.ntpc.gov.tw/files/file_pool/1/0K359508887163884959/ · https://en.wikipedia.org/wiki/Fort_San_Domingo · 위런마터우 https://en.wikipedia.org/wiki/Tamsui_Fisherman%27s_Wharf · 푸구이자오 https://www.taiwan.net.tw/m1.aspx?id=732&amp;sNo=0001091 · https://travel.yam.com/article/124358 · 다다오청 https://smiletaiwan.cw.com.tw/article/9309 · 단수이 도선 신베이시 교통국 공지(2026-05)</td></tr>\n<tr><td>v2 추가</td><td class=\"src-list\">신예 창시점 https://guide.michelin.com/tw/taipei/shin-yeh-taiwanese-cuisine/restaurant · 칭톈강 물소 주의 https://www.mirrormedia.mg/story/20180212inv003 (2018 기사)</td></tr>\n<tr><td>제철 · 기후</td><td class=\"src-list\">https://www.cwa.gov.tw/Data/climate/Watch/report/report_202512.pdf · https://en.wikipedia.org/wiki/Taipei (기후 평년값) · https://supertaste.tvbs.com.tw/amp/kids/357614</td></tr>\n<tr><td>돈 · 이동</td><td class=\"src-list\">환율 https://rate.bot.com.tw/xrt?Lang=en-US · 권종 https://www.cbc.gov.tw/en/cp-503-944-F6444-2.html · 팁·전압 https://www.cia.gov/the-world-factbook/countries/taiwan/travel-facts · 택시 https://www.expatfocus.com/taiwan/guide/taiwan-taxis-and-ride-hailing-services</td></tr>\n<tr><td>연락처 · 반입</td><td class=\"src-list\">대표부 https://overseas.mofa.go.kr/tw-ko/brd/m_26953/view.do?seq=28 · 긴급번호 https://www.travel.taipei/en/information/emergency · 술 면세 관세청 https://www.customs.go.kr · 정책브리핑 https://www.korea.kr</td></tr>\n<tr><td>방송</td><td class=\"src-list\">https://www.wikitree.co.kr/articles/1176317 · https://www.storm.mg/article/484440</td></tr>\n<tr><td>서체</td><td class=\"src-list\">Pretendard(Kil Hyung-jin 외) → Casa Sans · Gowun Batang(The Gowun Batang Project Authors) · Nanum Pen Script(NHN Corporation) → Casa Pen · Noto Serif TC(Google) · LXGW WenKai TC(The LXGW WenKai Project Authors) · Bodoni Moda(The Bodoni Moda Project Authors) — 모두 SIL Open Font License 1.1</td></tr>\n</tbody>\n</table></div>\n<details>\n<summary>사실 점검표 — 무엇을 확인했고 무엇이 남았나</summary>\n<div class=\"tblwrap\"><table class=\"grid-t\">\n<thead><tr><th>항목</th><th>상태</th></tr></thead>\n<tbody>\n<tr><td>닷새 일출·일몰(두 출처 + 계산, 차이 1분 이내)</td><td>✅</td></tr>\n<tr><td>12/21 골든아워 ≈16:35–17:09(처음 15:08–16:08에서 고침)</td><td>✅ 고침</td></tr>\n<tr><td>BR155 금요일 13:50 · BR156 화요일 14:30(오전 편 없음)</td><td>✅ 고침 · 공식 예약 화면 재확인 ⏳</td></tr>\n<tr><td>옌산 짠 탕위안 폐업 → 施家</td><td>✅ 고침</td></tr>\n<tr><td>푸구이자오 등대 구역 공사 폐쇄(2026-01-15~)</td><td>⚠ 재개방 미확인</td></tr>\n<tr><td>단수이 도선 渡船頭→漁人碼頭 평일 운항</td><td>⚠ 주말만 공지 → 택시로 바꿈</td></tr>\n<tr><td>홍마오청 12/21 개방 · 입장료 NT$80</td><td>✅ 개방 · 요금은 2016 표 ⏳</td></tr>\n<tr><td>산하이러우 저녁 18:00–21:30 · 그린스타</td><td>✅ 시간 고침 · 그린스타 표시 미확인</td></tr>\n<tr><td>Villa 32 체크인 15:00 · 체크아웃 12:00 · 조식</td><td>⚠ 제3자 표기만</td></tr>\n<tr><td>쑹산 출발 택시 할증 NT$50</td><td>⚠ 원 출처 접속 불가</td></tr>\n<tr><td>이동 분 · 좌표</td><td>⚠ 추정(≈)</td></tr>\n<tr><td>기내식 · 특별식 · 라운지</td><td>⚠ 노선 기준 예시 · 확인 필요</td></tr>\n<tr><td>숭어알 귀국 반입</td><td>⚠ 검역본부 확인 필요</td></tr>\n<tr><td>대표부 · 영사콜센터 · 110/119 · 권종 · 술 면세 2L/US$400</td><td>✅ 2026-12-04 확인</td></tr>\n</tbody>\n</table></div>\n</details>\n<details>\n<summary>자체 점검 — 만든 사람이 스스로 본 것</summary>\n<ul class=\"small\">\n<li>장면 22 = 코디 카드 22(한 카드 두 장소 0) · 끼니 13 = 음식 그림 13 · Day 5 = 그림 지도 5</li>\n<li>인접 카드 둘 이상 다름(연속 장면 예외는 바꾼 점을 적음) · ★★는 한 장(C13)</li>\n<li>날마다 일몰 역산 칸 · 비 판정 칸 · 차선책 · 비용 칸 · 체크인/체크아웃 점검</li>\n<li>확인되지 않은 금액은 합계에 넣지 않음 · 확인 안 된 사실은 ⏳ / ⚠로 표시</li>\n<li>줄바꿈: 어절 단위(keep-all) · 제목 균형 · 본문 고아 줄 방지 · 숫자·시각 덩어리 한 줄</li>\n<li>인쇄: 흰 바탕 · 트랙마다 새 쪽 · 접힌 칸은 모두 펼쳐 인쇄 · 움직임 정지</li>\n<li>남은 약점: 인물 얼굴·손이 단순 · C10 남성 실루엣·C11 정원 김이 약함 · 원래 서체 세 종 미탑재</li>\n</ul>\n</details>\n<h3>알려 드릴 것</h3>\n<ul class=\"small\">\n<li><b>상업 사용</b>: 이 문서의 그림·글은 이 여행 기획을 위해 만든 것입니다. 실린 가게·호텔·항공사와 제휴하거나 광고를 받지 않았습니다.</li>\n<li><b>정보 변동</b>: 영업시간·요금·항공 시간표는 바뀔 수 있습니다. ⏳ 표시는 예약 때, 나머지는 출발 전에 다시 확인합니다.</li>\n<li><b>결제</b>: 운영자에게 문의</li>\n</ul>\n<p class=\"small muted\">판 이력 — v1 · 2026-12-04 · 첫 발행 / v2 · 2026-12-04 · 질문을 맨 앞으로 · 첫날 지연 대응 · 동네 지도 / v3 · 2026-12-04 · 그림 속 옷과 글 일치 · 남성 옷 색 · ★★ 교체 규칙 · 신호 3줄 · 일몰 값 통일 / v4 · 2026-12-04 · 특별식 마감(24시간 전) · 출처 표기 · 오탈자 · 씨앗 연도 병기 / v5 · 2026-12-04 · A8: 카드 보충(C5' 쑹주위안 점심 · C7' 만다린 창가 아침 · C11' 만라이 라멘 · C12' 옥스퍼드 학당 언덕 · C14' M.O. Bar · C16 오는 길 기내 — C5·C14·C15에 묶여 있던 장소를 장소별 카드로, 장면 22 = 카드 22) · A41: 한 벌 검사 통과(한벌검사_기록_v5.md)</p>"
+  }
+ ],
+ "nav_label": "타이베이 12월"
+}
