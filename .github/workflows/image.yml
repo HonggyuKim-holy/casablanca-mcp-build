@@ -1,0 +1,31 @@
+name: image
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ghcr.io/honggyukim-holy/casablanca-mcp:latest
+            ghcr.io/honggyukim-holy/casablanca-mcp:${{ github.sha }}
+      - name: smoke
+        run: |
+          docker run -d --name smoke1 -p 9000:9000 -e PUBLIC_BASE_URL=https://casablanca-mcp.pending ghcr.io/honggyukim-holy/casablanca-mcp:latest
+          for i in $(seq 1 30); do curl -sf localhost:9000/healthz && break; sleep 2; done
+          curl -sf localhost:9000/healthz
