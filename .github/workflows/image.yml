@@ -20,6 +20,27 @@ jobs:
         with:
           context: .
           platforms: linux/amd64
+          load: true
+          tags: scan:local
+      - name: vuln scan (CRITICAL/HIGH)
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: scan:local
+          severity: CRITICAL,HIGH
+          ignore-unfixed: false
+          exit-code: '0'
+          format: table
+      - name: vuln gate (CRITICAL)
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: scan:local
+          severity: CRITICAL
+          exit-code: '1'
+          format: table
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
           push: true
           tags: |
             ghcr.io/honggyukim-holy/casablanca-mcp:latest

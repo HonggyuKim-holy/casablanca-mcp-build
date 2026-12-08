@@ -1,9 +1,9 @@
 mcp==2.3.0
 beautifulsoup4==4.15.0
-uvicorn==0.49.0
-fonttools==4.63.0
-brotli==1.2.0
-pillow==12.2.0
-pypdfium2==5.11.0
-numpy==2.5.0
-lxml==6.1.1
+uvicorn==0.56.0
+fonttools==4.69.1
+brotli==1.2.1
+pillow==13.0.0
+pypdfium2==5.15.2
+numpy==2.5.5
+lxml==6.2.1
