@@ -10,7 +10,7 @@ COPY packs ./packs
 COPY _fonts_src_OFL ./_fonts_src_OFL
 COPY plans ./plans
 COPY server.py .
-ENV PORT=9000 RENDER_DIR=/app/out/editions
+ENV PORT=9000 RENDER_DIR=/app/out/editions BMA_MODE=1
 EXPOSE 9000
 RUN useradd -m app && mkdir -p /app/out/editions /app/out/cache && chown -R app /app/out
 USER app

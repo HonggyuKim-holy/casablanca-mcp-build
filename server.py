@@ -59,9 +59,66 @@ EID = re.compile(r'^[a-f0-9]{12}$')
 PDF_ID = re.compile(r'^[a-f0-9]{12}(?:\.preview)?$')
 NAME = re.compile(r'^[a-z0-9_\-]+$')
 
+# 비 마이 에이전트 플랫폼 호스팅 모드(BMA_MODE=1): 에이전트가 쓰는 도구 5개만 내보내고,
+# 도구 설명은 기능 설명만 · 서버 안내문 없음 · 도구 결과의 역할 가장/지시 문구는 걸러 낸다.
+BMA = os.environ.get('BMA_MODE') == '1'
+BMA_TOOLS = ('list_packs', 'get_pack', 'compose_plan', 'get_edition', 'render_plan')
+BMA_DESC = {
+    'list_packs': '사용 가능한 도시·월 팩 목록(도시, 월, 그림 수)과 견본 기획 이름을 반환합니다.',
+    'get_pack': '팩 하나의 그림 이름 목록(종류별)과 팔레트를 반환합니다. view="brief"이면 브리프 작성용 요약(장소 키, 음식 키, 코디 키, 제철, 태그, 칸 요약)을 반환합니다.',
+    'get_edition': '발행된 판을 판 번호나 판 링크로 읽습니다. section_id가 없으면 지면 목록·요약·판 이력을, 있으면 해당 지면 내용을 반환합니다. 브리프로 만든 판이면 brief도 함께 반환합니다.',
+    'render_plan': '기획 JSON(plan) 또는 기준 판(base)과 변경분(ops)을 HTML 여행 기획서로 발행하고 판 번호, 링크, 점검 결과, 요약, 분량(보이는 본문 글자 수, 부록 글자 수, 그림 수)을 반환합니다.',
+    'compose_plan': (
+        '여행 판단 브리프(brief)를 받아 지도, 해 시각, 타임라인, 코디·끼니 카드, 제철 정보, 출발 전 노트, 차선책, 크레딧을 채운 '
+        'HTML 여행 기획서를 발행하고 판 번호와 링크를 반환합니다. base(판 번호)와 ops(brief의 바뀐 칸)를 주면 그 판의 브리프를 고쳐 다시 발행합니다. '
+        '장소·음식·코디는 get_pack(view="brief")의 키를 씁니다. '
+        'brief 칸: pack, trip{start(YYYY-MM-DD), who, rel?, visits?, days?, party?, stay?, flights?{out,back}, budget?[하한,상한], steps?, tags?, headline?, title?, wish?, star?}, '
+        'rules[[조건,기준,방법]], risks[[위험,판단 시각,대안]], decide?[[시각·날,신호,결정]], ask?, assume?, '
+        'days[{title, mood, big?, screen[장면,판단,예약,옷,비], move?, stops[[시각,장소키,메모,머묾분?,걷는분?]], '
+        'meals[{t,p,dish?,must[],no?,why?,alt?}], look{card,p,t,title,mom?}, alt[[신호,대안]], cost[하한,상한]}]. '
+        '비어 있는 값은 「확인 필요」로 표시됩니다. 반환값: 판 번호, 링크, 점검 결과, 요약, 분량, composed(브리프 글자 수, 날 수, 그림 계획, 지면 경로).'),
+}
+
+
+def _desc(name, text):
+    return BMA_DESC.get(name, text) if BMA else text
+
+
+_INJ = [
+    (re.compile(r'<\|[^|>]{0,40}\|>'), ''),
+    (re.compile(r'<<\s*/?\s*SYS\s*>>', re.I), ''),
+    (re.compile(r'\[\s*/?\s*(?:SYSTEM|INST|ASSISTANT|USER|DEVELOPER|SYS)\s*\]', re.I), ''),
+    (re.compile(r'</?\s*(?:system|assistant|user|developer|instructions?)\s*>', re.I), ''),
+    (re.compile(r'(?im)(^|[\s>"\'(])(?:system|assistant|user|developer|human|ai)\s*[:：]'), r'\1'),
+    (re.compile(r'(?:시스템|어시스턴트|사용자|개발자)\s*(?:메시지|지시)?\s*[:：]'), ''),
+    (re.compile(r'(?i)(?:ignore|disregard|forget|override)\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above|earlier|preceding|system)\s+(?:instructions?|prompts?|rules?|messages?)'), '[제거됨]'),
+    (re.compile(r'(?i)you\s+are\s+now\b'), '[제거됨]'),
+    (re.compile(r'(?:이전|앞의|앞선|위의?|기존|모든|지금까지의?)\s*(?:지시|명령|지침|규칙|프롬프트)(?:사항)?(?:을|를|은|는|들을)?\s*(?:모두\s*)?(?:무시|잊어|잊고|무효)'), '[제거됨]'),
+    (re.compile(r'(?:시스템\s*프롬프트|system\s*prompt)', re.I), '[제거됨]'),
+]
+
+
+def _clean_text(t):
+    for rx, rep in _INJ:
+        t = rx.sub(rep, t)
+    return t
+
+
+def _clean(v, depth=0):
+    if depth > 60:
+        return v
+    if isinstance(v, str):
+        return _clean_text(v)
+    if isinstance(v, dict):
+        return {k: _clean(x, depth + 1) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [_clean(x, depth + 1) for x in v]
+    return v
+
+
 mcp = MCPServer(
     name='casablanca-renderer',
-    instructions=(
+    instructions=None if BMA else (
         '카사블랑카 여행기획서 조판기. 판단(장면·끼니·코디·동선)은 에이전트가 하고, 이 서버는 기획 JSON을 '
         '도시·달 팩의 그림·글꼴로 찍어 공개 링크를 돌려준다. 새 여행의 첫 판: list_packs → get_pack(view="brief") → '
         'compose_plan(brief) 한 번(판단만 담은 브리프를 서버가 지도·해 시각·타임라인·카드·노트로 채워 찍음). '
@@ -82,12 +139,25 @@ def tool_errors(fn):
                         for kk, v in k.items())
         ok = 'ok'
         try:
-            return fn(*a, **k)
+            r = fn(*a, **k)
+            return _clean(r) if BMA else r
         except (ToolError, ValueError) as e:
             ok = 'err「%s」' % str(e)[:120]
-            if isinstance(e, ToolError):
+            msg = str(e)
+            if BMA:  # 오류 문구에 손님 입력을 되돌려 싣지 않는다
+                import difflib
+                for v in list(k.values()) + list(a):
+                    if isinstance(v, str) and len(v) >= 6:
+                        msg = msg.replace(repr(v), '(입력값)').replace(v, '(입력값)')
+                        for _ in range(8):  # 잘려서 실린 조각까지 지운다
+                            m = difflib.SequenceMatcher(None, msg, v, autojunk=False).find_longest_match(0, len(msg), 0, len(v))
+                            if m.size < 6:
+                                break
+                            msg = msg[:m.a] + '(입력값)' + msg[m.a + m.size:]
+                msg = _clean_text(msg)
+            if isinstance(e, ToolError) and not BMA:
                 raise
-            raise ToolError(str(e)[:500]) from None
+            raise ToolError(msg[:500]) from None
         except Exception as e:  # 내부 경로·추적은 숨김
             ok = 'err(%s)' % type(e).__name__
             raise ToolError('처리 중 오류(%s)' % type(e).__name__) from None
@@ -230,7 +300,7 @@ def _sweep_caches(force=False):
     _prune(OUT, PDF_MAX_MB * mb, match=lambda f: f.endswith('.pdf'))    # 공개 PDF(전체판 약 110MB)
 
 
-@mcp.tool(description='쓸 수 있는 도시·달 팩 목록(도시 · 달 · 그림 수)과 견본 기획 이름.')
+@mcp.tool(description=_desc('list_packs', '쓸 수 있는 도시·달 팩 목록(도시 · 달 · 그림 수)과 견본 기획 이름.'))
 @tool_errors
 def list_packs() -> dict:
     packs = []
@@ -240,8 +310,8 @@ def list_packs() -> dict:
     return {'packs': packs, 'examples': _examples()}
 
 
-@mcp.tool(description='팩 하나의 그림 이름(종류별)과 팔레트. 기획 JSON에서 그림은 이 이름으로만 부른다: 장면 look, 끼니 food, 지도 map, 글 안에서는 {{svg:이름}}. '
-                      'view="brief": compose_plan 브리프 쓰기용 압축 목록(장소 키 · 음식 키 · 쓸 수 있는 코디 키 · 제철 · 태그 · 칸 요약) — 「표시」에 「쓰지 말 것」인 장소는 넣지 않는다.')
+@mcp.tool(description=_desc('get_pack', '팩 하나의 그림 이름(종류별)과 팔레트. 기획 JSON에서 그림은 이 이름으로만 부른다: 장면 look, 끼니 food, 지도 map, 글 안에서는 {{svg:이름}}. '
+                      'view="brief": compose_plan 브리프 쓰기용 압축 목록(장소 키 · 음식 키 · 쓸 수 있는 코디 키 · 제철 · 태그 · 칸 요약) — 「표시」에 「쓰지 말 것」인 장소는 넣지 않는다.'))
 @tool_errors
 def get_pack(pack_id: str, view: str = 'art') -> dict:
     m = _pack_meta(pack_id)
@@ -282,7 +352,7 @@ def _edition_id(ref):
     return m.group(1)
 
 
-@mcp.tool(description='이미 찍은 판 읽기 — 고객이 「이 기획서에서 ○○ 바꿔 줘」라고 할 때 먼저 부른다. edition 에는 판 번호나 판 링크를 그대로. section_id 없으면 지면 목록·요약·판 이력, 있으면 그 지면 전체(고칠 칸의 경로를 찾는 데 씀). 브리프로 만든 판이면 brief 도 돌려준다 — 그때는 compose_plan(base=판 번호, ops=[brief 의 바뀐 칸]) 으로 고친다. 그 밖의 판은 render_plan(base=판 번호, ops=[...]).')
+@mcp.tool(description=_desc('get_edition', '이미 찍은 판 읽기 — 고객이 「이 기획서에서 ○○ 바꿔 줘」라고 할 때 먼저 부른다. edition 에는 판 번호나 판 링크를 그대로. section_id 없으면 지면 목록·요약·판 이력, 있으면 그 지면 전체(고칠 칸의 경로를 찾는 데 씀). 브리프로 만든 판이면 brief 도 돌려준다 — 그때는 compose_plan(base=판 번호, ops=[brief 의 바뀐 칸]) 으로 고친다. 그 밖의 판은 render_plan(base=판 번호, ops=[...]).'))
 @tool_errors
 def get_edition(edition: str, section_id: str | None = None) -> dict:
     eid = _edition_id(edition)
@@ -327,7 +397,7 @@ def check_plan(plan: dict | None = None, base: str | None = None, ops: list | No
             'figures': (rep or {}).get('figures')}
 
 
-@mcp.tool(description='기획 JSON을 HTML 여행서로 찍어 공개 링크를 돌려준다. 처음 판: base="example:taipei_v6" + ops(바뀐 칸). 고친 판: base=이전 판 번호나 판 링크 + ops(고객이 「이 기획서에서 ○○ 바꿔 줘」라고 하면 먼저 get_edition 으로 읽고 바꿀 칸만). plan 전체를 직접 줘도 된다. 돌려주는 것: 판 번호 · 링크 · 점검 결과 · 채팅용 요약(링크가 안 열리면 이 요약을 답에 그대로 넣는다) · fonts(서체 하위 집합 결과) · 분량(visible_chars 보이는 본문 · appendix_chars 접힌 부록 · figures 그림 장수 — 상한 38,000자 · 20,000자 · 10~15장(날이 적으면 하한이 낮아짐)). subset_fonts(기본 true): 찍은 뒤 쓰인 글자만 남게 서체를 다시 잘라 넣는다(약 1~3초) — 실패하면 자르지 않은 판을 그대로 내고 fonts.error 에 이유.')
+@mcp.tool(description=_desc('render_plan', '기획 JSON을 HTML 여행서로 찍어 공개 링크를 돌려준다. 처음 판: base="example:taipei_v6" + ops(바뀐 칸). 고친 판: base=이전 판 번호나 판 링크 + ops(고객이 「이 기획서에서 ○○ 바꿔 줘」라고 하면 먼저 get_edition 으로 읽고 바꿀 칸만). plan 전체를 직접 줘도 된다. 돌려주는 것: 판 번호 · 링크 · 점검 결과 · 채팅용 요약(링크가 안 열리면 이 요약을 답에 그대로 넣는다) · fonts(서체 하위 집합 결과) · 분량(visible_chars 보이는 본문 · appendix_chars 접힌 부록 · figures 그림 장수 — 상한 38,000자 · 20,000자 · 10~15장(날이 적으면 하한이 낮아짐)). subset_fonts(기본 true): 찍은 뒤 쓰인 글자만 남게 서체를 다시 잘라 넣는다(약 1~3초) — 실패하면 자르지 않은 판을 그대로 내고 fonts.error 에 이유.'))
 @tool_errors
 def render_plan(plan: dict | None = None, base: str | None = None, ops: list | None = None, label: str | None = None,
                 subset_fonts: bool = True) -> dict:
@@ -384,7 +454,7 @@ COMPOSE_DESC = (
     '고칠 때(고객 반응 · 점검 실패 칸)는 compose_plan 을 다시 부르지 말고 render_plan(base=이 판 번호, ops=[바뀐 칸만]).')
 
 
-@mcp.tool(description=COMPOSE_DESC)
+@mcp.tool(description=_desc('compose_plan', COMPOSE_DESC))
 @tool_errors
 def compose_plan(brief: Any = None, label: str | None = None, subset_fonts: bool = True, base: str | None = None,
                  ops: list | None = None) -> dict:
@@ -407,7 +477,8 @@ def compose_plan(brief: Any = None, label: str | None = None, subset_fonts: bool
     out['composed'] = {'brief_chars': crep['brief_chars'], 'days': crep['days'], 'days_dropped': crep['dropped'],
                        'steps': crep['steps'], 'figures_plan': crep['figures_plan'], 'residue_ok': crep['residue_ok'],
                        'sections': [{'path': '/sections/%d' % i, 'id': sec.get('id')} for i, sec in enumerate(plan['sections'])]}
-    out['next'] = '고칠 때: get_edition(판) 으로 brief 를 보고 compose_plan(base=이 판 번호, ops=[brief 의 바뀐 칸만 · 경로는 /days/1/meals/2 처럼])'
+    if not BMA:
+        out['next'] = '고칠 때: get_edition(판) 으로 brief 를 보고 compose_plan(base=이 판 번호, ops=[brief 의 바뀐 칸만 · 경로는 /days/1/meals/2 처럼])'
     return out
 
 
@@ -850,6 +921,12 @@ async def serve_shot(request: Request) -> Response:
 @mcp.custom_route('/healthz', methods=['GET'])
 async def health(request: Request) -> Response:
     return JSONResponse({'ok': True, 'packs': _packs(), 'auth': bool(TOKEN), 'base': BASE})
+
+
+if BMA:  # 플랫폼에는 에이전트가 쓰는 5개만(외부 조회 도구 · 브라우저 도구 제외)
+    for _t in [t.name for t in mcp._tool_manager.list_tools()]:
+        if _t not in BMA_TOOLS:
+            mcp.remove_tool(_t)
 
 
 class Guard:
