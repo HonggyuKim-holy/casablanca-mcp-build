@@ -64,7 +64,8 @@ def _locations(plan):
 
 
 def _art_names(plan):
-    names = set(re.findall(r'\{\{svg:([a-z0-9_\-]+)\}\}', json.dumps(plan, ensure_ascii=False)))
+    body = {k: v for k, v in plan.items() if k != 'revision'} if 'revision' in plan else plan   # 판 표시(띠)는 잔재 점검 밖
+    names = set(re.findall(r'\{\{svg:([a-z0-9_\-]+)\}\}', json.dumps(body, ensure_ascii=False)))
     c = plan.get('cover') if isinstance(plan.get('cover'), dict) else {}
     names |= {c.get('svg_desk'), c.get('svg_mob')}
     for s in plan.get('sections', []) if isinstance(plan.get('sections'), list) else []:

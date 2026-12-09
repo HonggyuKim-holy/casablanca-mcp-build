@@ -32,6 +32,48 @@ details.appx[open]>summary{margin-bottom:6px}
 .missing-art{min-height:120px;background:repeating-linear-gradient(45deg,#f3ece0,#f3ece0 8px,#ebe2d3 8px,#ebe2d3 16px)}
 """
 
+# 고쳐 찍은 판(plan.revision)에만 붙는 규칙 — revision 이 없는 판에는 한 글자도 안 들어간다(출력 바이트 불변)
+REV_CSS = """
+/* 고쳐 찍은 판 — 「이번 판에서 바뀐 것」 띠 · 바뀐 자리 표시 */
+.rev{background:var(--night-river,#1E2836);color:var(--tangyuan-white,#F5EFE4);padding:58px 20px 16px;font-size:14.5px;line-height:1.6;border-bottom:1px solid rgba(201,161,90,.4)}
+.rev-in{max-width:860px;margin:0 auto;min-width:0}
+.rev-h{margin:0 0 10px;font-family:var(--f-kr);font-size:17px;font-weight:700;color:var(--lantern-gold,#C9A15A);text-wrap:balance}
+.rev-h small{font-weight:400;font-size:13px;opacity:.85;white-space:nowrap;margin-left:8px}
+.rev ul{list-style:none;margin:0;padding:0}
+.rev li{margin:0 0 8px;padding:1px 0 1px 12px;border-left:3px solid var(--mullet-roe,#C8682A);text-wrap:pretty}
+.rev-t{font-weight:600}
+.rev a{color:inherit;text-decoration-color:var(--lantern-gold,#C9A15A);text-underline-offset:3px}
+.rev-why,.rev-q{display:block;font-size:13px;opacity:.84;text-wrap:pretty}
+.rev-q{font-size:12.5px;opacity:.68}
+.rev-more{display:block;font-size:13px;opacity:.84;margin:2px 0 0;text-wrap:pretty}
+.rev-more b{display:block;font-weight:600;white-space:nowrap}
+.rev-more i{display:block;font-style:normal;padding-left:10px;text-indent:-10px}
+.rev-more i::before{content:'- '}
+.rev-log{margin:10px 0 0;font-size:12.5px;opacity:.72;text-wrap:pretty}
+.rev-log b{font-weight:600;margin-right:6px;white-space:nowrap}
+.rev-log span{display:inline-block;max-width:100%}
+.rev-prev{margin:8px 0 0;font-size:13px}
+.rev-prev a{white-space:nowrap}
+.chg-tag{display:inline-block;white-space:nowrap;font-family:var(--f-body);font-size:11.5px;font-weight:700;font-style:normal;letter-spacing:0;line-height:1.35;padding:2px 9px;margin:0 0 0 8px;border-radius:999px;background:var(--mullet-roe,#C8682A);color:#fff;vertical-align:middle}
+.sheet>.wrap>.chg-tag{margin:0 0 10px}
+.scene.chg,.meal.chg,.alt.chg{outline:2px dashed var(--mullet-roe,#C8682A);outline-offset:6px}
+.trackbar .chg-dot{color:var(--mullet-roe,#C8682A);font-size:9px;margin-left:5px;vertical-align:middle}
+@media print{
+  .rev{background:#fff!important;color:var(--sepia-ink,#3B2A24)!important;padding:0 0 10px;border-bottom:1.5px solid var(--sepia-ink,#3B2A24);break-inside:avoid}
+  .rev-h{color:var(--redbrick-fort,#A4472F)}
+  .rev-prev{display:none}
+  .chg-tag{background:#fff!important;color:var(--sepia-ink,#3B2A24)!important;border:1px solid var(--sepia-ink,#3B2A24)}
+  .scene.chg,.meal.chg,.alt.chg{outline:0}
+}
+"""
+REV_MAX_ITEMS = 5      # 띠에 적는 바뀐 것 최대 줄 수
+REV_MAX_LOG = 8        # 판 이력 최대 줄 수(가장 최근 것부터 남김)
+REV_TEXT, REV_WHY, REV_QUOTE, REV_LOG = 160, 120, 80, 80   # 칸마다 최대 길이(자)
+REV_MORE, REV_MORE_N = 240, 12                              # 「그 밖에 N건」으로 접은 조각 — 한 조각 최대 길이 · 최대 조각 수
+REV_PARENT = re.compile(r'[a-f0-9]{12}')   # fullmatch 로만 쓴다($ 는 끝 줄바꿈을 받아 준다)
+CHG_TAG = '<span class="chg-tag">🔁 반영</span>'
+CHG_DOT = '<span class="chg-dot">●</span>'
+
 COVER_JS_BODY = """
 (function(){var c=document.getElementById('cover');if(!c||!('IntersectionObserver' in window))return;
 document.body.classList.add('on-cover');
@@ -89,6 +131,7 @@ class Pack:
         self.raw_looks = set()  # 기획이 팩 카드 그대로(look · {{svg:look_…}}) 쓰는 이름 — 같은 카드의 인물만 판과 id 가 겹치지 않게
         self.raw_foods = set()  # 같은 이유 — 팩 음식 그림 그대로(food · {{svg:food_…}}) 쓰는 이름
         self.art_bytes = 0      # 끼운 그림 바이트 합(조립 중에 상한을 넘으면 바로 멈춘다)
+        self.chg = set()        # 이번 판에서 바뀐 자리 id(plan.revision.items[].href) — 비어 있으면 표시 없음
 
     def count_insert(self, content=''):
         """그림 한 장을 끼울 때마다(팩 그림 · 조립 카드 · 자동 지도). 장수·바이트 상한을 넘으면 그 자리에서 멈춘다."""
@@ -252,17 +295,24 @@ def variants(b):
     return ' '.join(v for v in L(b.get('variant')) if v in ('r', 'lite', 'star2'))
 
 
+def _chg(pack, v):
+    """바뀐 자리인가 → (클래스 덧말, 「🔁 반영」 표시). revision 이 없으면 늘 ('', '')."""
+    return (' chg', CHG_TAG) if pack.chg and S(v) in pack.chg else ('', '')
+
+
 def render_day(pack, d, path):
     o = []
     st = S(d.get('style'))
     st_attr = ' style="%s"' % esc(st, True) if re.match(r'^--track-accent:\s*(#[0-9A-Fa-f]{3,8}|var\(--[a-z\-]+\))$', st) else ''
-    o.append('<section class="track" id="%s"%s>\n <div class="wrap">' % (safe_id(d.get('id'), path + '.id'), st_attr))
+    dc, dt = _chg(pack, d.get('id'))
+    o.append('<section class="track%s" id="%s"%s>\n <div class="wrap">' % (dc, safe_id(d.get('id'), path + '.id'), st_attr))
     o.append('  <div class="track-head">\n   <div class="tno">%s<small>%s</small></div>\n   <div>' % (esc(d.get('no')), esc(d.get('side'))))
-    o.append('    <div class="date">%s</div>\n    <h2>%s</h2>\n    <div class="mood">%s</div>\n    <div class="small">%s</div>\n   </div>'
-             % (frag(pack, d.get('date_line')), frag(pack, d.get('title')), frag(pack, d.get('mood')), frag(pack, d.get('transition_html'))))
+    o.append('    <div class="date">%s%s</div>\n    <h2>%s</h2>\n    <div class="mood">%s</div>\n    <div class="small">%s</div>\n   </div>'
+             % (frag(pack, d.get('date_line')), dt, frag(pack, d.get('title')), frag(pack, d.get('mood')), frag(pack, d.get('transition_html'))))
     o.append('   <div class="sun">%s</div>\n  </div>' % frag(pack, d.get('sun_html')))
     for i, b in enumerate(L(d.get('body'))):
         b = D(b); k = b.get('kind'); bp = '%s.body[%d]' % (path, i)
+        cc, ct = _chg(pack, b.get('id')) if k in ('scene', 'meal', 'alts') else ('', '')
         if k == 'daytop':
             o.append('  <div class="day-top%s">\n   <figure class="mapfig">%s<figcaption>%s</figcaption></figure>\n   <div class="side-notes">%s</div>\n  </div>'
                      % (' flip' if b.get('flip') else '', map_from_spec(pack, b, d.get('id')) if b.get('map_spec') is not None else pack.svg(b.get('map')),
@@ -284,8 +334,8 @@ def render_day(pack, d, path):
         elif k == 'scene':
             var = variants(b)
             cols = ''.join('\n    <div>%s</div>' % frag(pack, c) for c in L(b.get('cols')))
-            o.append('  <article class="scene%s" id="%s">\n   <div class="scene-id"><span class="big">%s</span> %s</div>\n   <figure class="card-fig">%s</figure>\n   <div class="card-notes">%s\n   </div>\n  </article>'
-                     % (' ' + var if var else '', safe_id(b.get('id'), bp + '.id'), esc(b.get('code')), frag(pack, b.get('line_html')),
+            o.append('  <article class="scene%s" id="%s">\n   <div class="scene-id"><span class="big">%s</span> %s%s</div>\n   <figure class="card-fig">%s</figure>\n   <div class="card-notes">%s\n   </div>\n  </article>'
+                     % ((' ' + var if var else '') + cc, safe_id(b.get('id'), bp + '.id'), esc(b.get('code')), frag(pack, b.get('line_html')), ct,
                         cards.look_card(pack, b, pack.raw_looks) if b.get('look_card') is not None else pack.svg(b.get('look')), cols))
         elif k == 'meal':
             var = variants(b)
@@ -300,13 +350,13 @@ def render_day(pack, d, path):
             art = cards.food_card(pack, b, pack.raw_foods) if b.get('food_card') is not None else pack.svg(b.get('food'))
             if not art:   # 그림 없는 글 카드(그림 장수 상한 · 12/5) — 빈 그림 칸을 만들지 않는다
                 var = (var + ' nofig').strip()
-            o.append('  <article class="meal%s" id="%s">%s\n   <div>\n    <div class="meal-head"><span class="mid">%s</span><h3>%s</h3>%s</div>\n    <div class="relay">%s</div>\n    <dl class="md">%s\n    </dl>%s%s\n   </div>\n  </article>'
-                     % (' ' + var if var else '', safe_id(b.get('id'), bp + '.id'),
+            o.append('  <article class="meal%s" id="%s">%s\n   <div>\n    <div class="meal-head"><span class="mid">%s</span><h3>%s</h3>%s%s</div>\n    <div class="relay">%s</div>\n    <dl class="md">%s\n    </dl>%s%s\n   </div>\n  </article>'
+                     % ((' ' + var if var else '') + cc, safe_id(b.get('id'), bp + '.id'),
                         '\n   <figure class="meal-fig">%s</figure>' % art if art else '', esc(b.get('code')), frag(pack, b.get('title')),
-                        frag(pack, b.get('tags_html')), frag(pack, b.get('relay')), dl, more, frag(pack, b.get('after_html'))))
+                        frag(pack, b.get('tags_html')), ct, frag(pack, b.get('relay')), dl, more, frag(pack, b.get('after_html'))))
         elif k == 'alts':
             rows = ''.join('\n    <tr><th>%s</th><td>%s</td></tr>' % (frag(pack, D(r).get('k')), frag(pack, D(r).get('v'))) for r in L(b.get('rows')))
-            o.append('  <div class="alt" id="%s">\n   <h3>%s</h3>\n   <table><tbody>%s\n   </tbody></table>\n  </div>' % (safe_id(b.get('id'), bp + '.id'), frag(pack, b.get('title')), rows))
+            o.append('  <div class="alt%s" id="%s">\n   <h3>%s%s</h3>\n   <table><tbody>%s\n   </tbody></table>\n  </div>' % (cc, safe_id(b.get('id'), bp + '.id'), frag(pack, b.get('title')), ct, rows))
         elif k == 'cost':
             o.append('  <div class="cost">%s</div>' % frag(pack, b.get('html')))
         elif k == 'html':
@@ -348,7 +398,44 @@ def cover_svg(pack, c, key):
         mark = '⟦%s⟧' % slot
         if mark in svg:
             svg = svg.replace(mark, esc(_cv(c, field) or default))
-    return svg
+    hs = _hue_style(c)
+    return '<div class="cv-art"%s>%s</div>' % (hs, svg) if hs else svg
+
+
+def _city_mark(c):
+    """기본판 표지의 도시 표식(현지 글자 이름 · 좌표 · 들르는 곳 별자리). 없으면 빈 문자열."""
+    cm = D(c.get('city_mark'))
+    big = S(cm.get('big')).strip()[:18]
+    if not big:
+        return ''
+    han = cm.get('script') == 'han'
+    n = max(1, len(big))
+    fs = min(170, 600 // n) if han else min(118, int(640 / (n * 0.74)))
+
+    def pt(v):
+        v = L(v)
+        if len(v) != 2 or not all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in v):
+            return None
+        return max(0, min(1000, int(v[0]))), max(0, min(460, int(v[1])))
+    g = []
+    for row in L(cm.get('days'))[:14]:
+        ps = [p for p in (pt(v) for v in L(row)[:16]) if p]
+        if len(ps) >= 2:
+            g.append('<polyline points="%s"/>' % ' '.join('%d,%d' % p for p in ps))
+        g += ['<circle cx="%d" cy="%d" r="5"/>' % p for p in ps]
+    st = pt(cm.get('star'))
+    if st:
+        x, y = st
+        g.append('<path class="cc-star" d="M%d %dL%d %dL%d %dL%d %dL%d %dL%d %dL%d %dL%d %dZ"/>'
+                 % (x, y - 22, x + 5, y - 5, x + 22, y, x + 5, y + 5, x, y + 22, x - 5, y + 5, x - 22, y, x - 5, y - 5))
+    svg = '<svg class="cc-map" viewBox="0 0 1000 460" aria-hidden="true">%s</svg>' % ''.join(g) if g else ''
+    return ('<div class="cv-city%s" style="--cfs:%d">%s<p class="cc-big">%s</p><p class="cc-sub">%s</p></div>'
+            % (' cc-han' if han else '', fs, svg, esc(big), esc(S(cm.get('sub')).strip()[:40])))
+
+
+def _hue_style(c):
+    h = D(c.get('city_mark')).get('hue')
+    return ' style="filter:hue-rotate(%ddeg)"' % h if isinstance(h, int) and not isinstance(h, bool) and h and -40 <= h <= 40 else ''
 
 
 def cover_overlay(pack, c, lay):
@@ -356,6 +443,7 @@ def cover_overlay(pack, c, lay):
     if not any(c.get(k) for k in COVER_TEXT):
         return ''
     o = ['<div class="cv-txt cv-%s">' % lay]
+    o.append(_city_mark(c))
     if _cv(c, 'edition'):
         o.append('<p class="cv-ed">%s</p>' % esc(_cv(c, 'edition')))
     bd = D(c.get('badge'))
@@ -391,13 +479,99 @@ def cover_overlay(pack, c, lay):
     return ''.join(o)
 
 
+# ---------------------------------------------------------------- 고쳐 찍은 판 표시(plan.revision)
+# revision = {parent:'12자리 hex'|None, n:int, items:[{id, text, href, quote, why?}], log:[str]} — sections 밖(잔재·분량 점검 대상 아님).
+# 손님 말(quote)은 여기에만 실린다. 모든 글은 esc() 로만 찍는다(조각 정화기·그림 자리표를 거치지 않음).
+def _rv_txt(v, cap, strip_tags=False):
+    s = S(v) if isinstance(v, (str, int, float)) and not isinstance(v, bool) else ''
+    if strip_tags:
+        s = re.sub(r'<[^>]*>', ' ', s)
+    s = s.replace('{{', ' ').replace('}}', ' ')
+    s = re.sub('[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]', '', s)      # 폭 없는 문자 · 방향 제어 문자(글자 순서를 뒤집음)
+    s = re.sub(r'\s+', ' ', ''.join(ch if ch >= ' ' and ch != '\x7f' else ' ' for ch in s)).strip()
+    return s if len(s) <= cap else s[:cap - 1].rstrip() + '…'
+
+
+def revision_items(rv):
+    """revision.items → [{id, text, why, quote, href}] 최대 5줄(글이 빈 줄은 버림). href 는 '#' 뗀 id — 형식이 틀리면 ''."""
+    out = []
+    for it in L(D(rv).get('items')):
+        it = D(it)
+        text = _rv_txt(it.get('text'), REV_TEXT)
+        if not text:
+            continue
+        h = S(it.get('href')).strip() if isinstance(it.get('href'), str) else ''
+        h = h[1:] if h.startswith('#') else h
+        more = [x for x in (_rv_txt(v, REV_MORE) for v in L(it.get('more'))) if x][:REV_MORE_N]
+        out.append({'id': _rv_txt(it.get('id'), 20), 'text': text, 'why': _rv_txt(it.get('why'), REV_WHY),
+                    'quote': _rv_txt(it.get('quote'), REV_QUOTE, strip_tags=True), 'href': h if ID.fullmatch(h) else '',
+                    **({'more': more} if more else {})})
+        if len(out) >= REV_MAX_ITEMS:
+            break
+    return out
+
+
+def revision_parent(rv):
+    p = D(rv).get('parent')
+    return p if isinstance(p, str) and REV_PARENT.fullmatch(p) else None
+
+
+def revision_band(rv, ids=()):
+    """nav 뒤 · 표지 앞 띠. ids = 문서 안에 실제로 있는 id — 거기 있는 href 만 링크로 건다(없으면 글만)."""
+    rv = D(rv)
+    n = rv.get('n')
+    nth = '<small>· %d번째 판</small>' % n if isinstance(n, int) and not isinstance(n, bool) and 1 <= n <= 9999 else ''
+    o = ['<aside class="rev" aria-label="이번 판에서 바뀐 것">\n <div class="rev-in">',
+         '  <p class="rev-h">🔁 이번 판에서 바뀐 것%s</p>' % nth]
+    rows = []
+    for it in revision_items(rv):
+        t = esc(it['text'])
+        t = '<a class="rev-t" href="#%s">%s</a>' % (it['href'], t) if it['href'] and it['href'] in ids else '<span class="rev-t">%s</span>' % t
+        why = '<span class="rev-why">%s</span>' % esc(it['why']) if it['why'] else ''
+        q = '<span class="rev-q">손님 말 「%s」</span>' % esc(it['quote']) if it['quote'] else ''
+        # 「그 밖에 N건」으로 접은 것도 띠에서 찾을 수 있게 — 접은 조각을 그대로 펼쳐 적는다
+        # 조각마다 한 줄(「 / 」로 잇지 않음 — 조각 안의 「 / 」와 겹침) · 바뀌지 않은 「X 18:00 그대로」는 「그대로인 것」으로 따로
+        same_ = [x for x in it.get('more') or [] if re.search(r'\d\d:\d\d 그대로$', str(x).strip())]   # react.split_more 와 같은 셈
+        ch_ = [x for x in it.get('more') or [] if x not in same_]
+        mo = ''.join('<span class="rev-more"><b>%s</b>%s</span>' % (h, ''.join('<i>%s</i>' % esc(x) for x in xs))
+                     for h, xs in (('함께 바뀐 것', ch_), ('그대로인 것', same_)) if xs)
+        rows.append('   <li>%s%s%s%s</li>' % (t, mo, why, q))
+    if rows:
+        o.append('  <ul>\n%s\n  </ul>' % '\n'.join(rows))
+    log = [x for x in (_rv_txt(v, REV_LOG) for v in L(rv.get('log'))) if x][-REV_MAX_LOG:]
+    if log:
+        # 항목 안은 「N번째 판: 내용」, 항목 사이는 화살표 — 한 판이 어디까지인지 읽히게(항목은 줄바꿈에서 한 덩어리)
+        o.append('  <p class="rev-log"><b>판 이력</b>%s</p>'
+                 % ' → '.join('<span>%s</span>' % esc(re.sub(r'^(\d{1,4}번째 판) · ', r'\1: ', x)) for x in log))
+    par = revision_parent(rv)
+    if par:
+        o.append('  <p class="rev-prev"><a href="%s.html">← 이전 판</a></p>' % par)
+    o.append(' </div>\n</aside>')
+    return '\n'.join(o)
+
+
+def _rev_targets(plan, items):
+    """(바뀐 자리 id 집합, 그 자리가 든 날·지면 id 집합 — 목차 ● 용)."""
+    chg = {it['href'] for it in items if it['href']}
+    tops = set()
+    for s in L(plan.get('sections')):
+        s = D(s); sid = S(s.get('id'))
+        if sid in chg or any(S(D(b).get('id')) in chg for b in L(s.get('body')) if D(b).get('id')):
+            tops.add(sid)
+    return chg, tops
+
+
 def render(plan, packs_dir):
     if not isinstance(plan, dict):
         raise ValueError('plan 은 JSON 객체여야 함')
     if plan.get('schema') != SCHEMA:
         raise ValueError('schema 는 %s 이어야 함' % SCHEMA)
     pack = Pack(packs_dir, plan.get('pack'))
-    js = json.dumps(plan, ensure_ascii=False)
+    rv = plan.get('revision') if isinstance(plan.get('revision'), dict) else None
+    js = json.dumps(plan if rv is None else {k: v for k, v in plan.items() if k != 'revision'}, ensure_ascii=False)   # 띠 글은 그림 이름 찾기에서 뺀다
+    rv_tops = set()
+    if rv is not None:
+        pack.chg, rv_tops = _rev_targets(plan, revision_items(rv))
     pack.raw_looks = set(re.findall(r'(?:"look":\s*"|\{\{svg:)(look_[a-z0-9_]+)', js))
     pack.raw_foods = set(re.findall(r'(?:"food":\s*"|\{\{svg:)(food_[a-z0-9_]+)', js))
     m = D(plan.get('meta'))
@@ -409,13 +583,15 @@ def render(plan, packs_dir):
         js = json.dumps(plan['art_brief'], ensure_ascii=False, indent=2)
         js = js.replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
         o.append('<script type="application/json" id="art-brief">\n%s\n</script>' % js)
-    o.append('<style>\n%s\n%s\n%s\n</style>\n</head>\n<body>' % (pack.fonts(), pack.css(), FIXED_CSS))
+    o.append('<style>\n%s\n%s\n%s\n</style>\n</head>\n<body>' % (pack.fonts(), pack.css(), FIXED_CSS if rv is None else FIXED_CSS + REV_CSS))
     nav = ['<nav class="trackbar" aria-label="날짜로 바로 가기">', '  <span class="lbl">%s</span>' % esc(plan.get('nav_label'))]
     for n in L(plan.get('nav')):
         n = D(n); h = S(n.get('href'))
-        nav.append('  <a href="%s">%s</a>' % (h if re.match(r'^#[A-Za-z0-9_\-]+$', h) else '#', frag(pack, n.get('html'))))
+        nav.append('  <a href="%s">%s%s</a>' % (h if re.match(r'^#[A-Za-z0-9_\-]+$', h) else '#', frag(pack, n.get('html')),
+                                                  CHG_DOT if rv_tops and h[1:] in rv_tops else ''))
     nav.append('  <button class="printbtn" id="printbtn" type="button">🖨 인쇄용 PDF로 저장</button>\n</nav>')
     o.append('\n'.join(nav))
+    band_at = len(o)   # 띠 자리 — nav 뒤 · 표지 앞(문서 안 id 를 다 안 뒤에 끼운다)
     c = D(plan.get('cover'))
     o.append('\n<header class="cover" id="cover">\n  <h1 class="sr">%s</h1>\n  <div class="c-desk">%s%s</div>\n  <div class="c-mob">%s%s</div>\n</header>\n<script>%s</script>'
              % (esc(c.get('sr_title') or m.get('title')), cover_svg(pack, c, 'svg_desk'), cover_overlay(pack, c, 'desk'),
@@ -429,11 +605,15 @@ def render(plan, packs_dir):
             st = S(s.get('style'))
             st_attr = ' style="%s"' % esc(st, True) if re.match(r'^padding-top:\s*\d+px$', st) else ''
             ap = ''.join('\n' + appx(pack, D(a).get('title'), D(a).get('html')) for a in L(s.get('appendix')))   # 접는 부록
-            o.append('<section class="%s" id="%s"%s>\n <div class="wrap">\n%s%s\n </div>\n</section>' % (cls, safe_id(s.get('id'), path + '.id'), st_attr, frag(pack, s.get('html')), ap))
+            sc, stg = _chg(pack, s.get('id'))
+            o.append('<section class="%s" id="%s"%s>\n <div class="wrap">\n%s%s%s\n </div>\n</section>' % (cls + sc, safe_id(s.get('id'), path + '.id'), st_attr, stg, frag(pack, s.get('html')), ap))
         elif t == 'html':
             o.append(frag(pack, s.get('html')))
         else:
             raise ValueError('%s.type: 모르는 지면 %r (day·sheet·html)' % (path, S(t)[:30]))
+    if rv is not None:
+        body = re.sub(r'<svg\b.*?</svg>', '', '\n'.join(o[band_at:]), flags=re.S)
+        o.insert(band_at, revision_band(rv, set(re.findall(r'\sid="([^"]+)"', body))))
     o.append('<script>%s</script>\n</body>\n</html>\n' % PRINT_JS_BODY)
     html = '\n'.join(o)
     size = len(html.encode())

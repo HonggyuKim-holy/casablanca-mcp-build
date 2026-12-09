@@ -80,6 +80,18 @@ def check(plan, pack_svgs=None, html=None, render_error=None, pack_dir=None):
         hrefs = {a['href'][1:] for a in soup.find_all('a', href=True) if a['href'].startswith('#') and len(a['href']) > 1}
         broken = sorted(h for h in hrefs if h not in idset)
         add('문서 안 링크가 모두 이어짐', not broken, ('끊김: ' + ', '.join(broken[:20])) if broken else '%d곳' % len(hrefs))
+        rv = plan.get('revision')
+        if rv is not None:   # 고쳐 찍은 판에서만 보는 항목(revision 이 없는 판의 점검 목록은 그대로)
+            from .render import revision_items
+            band = '<aside class="rev"' in html
+            miss = sorted({it['href'] for it in revision_items(rv) if it['href'] and it['href'] not in idset}) if isinstance(rv, dict) else []
+            noref = [S(D(it).get('href'))[:30] for it in L(D(rv).get('items')) if D(it).get('href') and S(D(it).get('text')).strip()
+                     and not re.fullmatch(r'#?[A-Za-z0-9_\-]+', S(D(it).get('href')).strip())][:5]
+            why = [] if isinstance(rv, dict) else ['revision 형식이 틀림']
+            why += [] if band or not isinstance(rv, dict) else ['띠가 없음']
+            why += ['없는 자리를 가리킴: ' + ', '.join(miss[:10])] if miss else []
+            why += ['href 형식이 틀림: ' + ', '.join(noref)] if noref else []
+            add('변경 표시', not why, ' · '.join(why) if why else '%d줄' % len(revision_items(rv)))
         add('그림 이름이 팩에 있음', 'class="missing-art"' not in html, '없는 그림 자리 %d곳' % html.count('class="missing-art"') if 'missing-art"' in html else '')
         # 분량(12/5 대표 기준 — 모로코 기획서 수준): 보이는 본문 · 접힌 부록 · 그림 장수. 견본 v5 는 여기서 실패한다(v6 가 기준 견본)
         from . import volume

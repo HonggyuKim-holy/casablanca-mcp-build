@@ -121,5 +121,29 @@
    "selfcheck": ["날마다 해 시각 · 비 판정 · 차선책 · 비용 칸", "확인되지 않은 금액·사실은 ⏳ / ⚠ 로 표시 · 금액은 범위로", "이동 분은 직선 거리 기준 추정(≈)",
                  "줄바꿈: 어절 단위 · 제목 균형 · 본문 고아 줄 방지 · 숫자·시각 덩어리 한 줄", "인쇄: 흰 바탕 · 트랙마다 새 쪽 · 움직임 정지"]
  },
+ "signals": {
+  "about": "여행 중 손님 말 반영(react) — 재료 낱말의 현지 표기(synonyms) · 장소 속성(places: needs · indoor · subs — places.json 은 빌더가 만들므로 여기에 둠). 손님에게 보이는 글이 아님",
+  "synonyms": {
+   "굴": ["蚵仔", "牡蠣", "蚵"],
+   "회": ["生魚片", "刺身"],
+   "고수": ["香菜"],
+   "양고기": ["羊"],
+   "게": ["蟹", "화해"],
+   "새우": ["蝦"],
+   "조개": ["蛤", "蜆"],
+   "내장": ["腱", "腸", "肚"],
+   "숭어알": ["烏魚子"],
+   "전복": ["鮑魚"],
+   "매운 것": ["辣", "麻辣"]
+  },
+  "places": {
+   "dadaocheng_wharf": {"needs": ["clear", "dry"], "subs": {"rain": "dihua_arcade", "view": "dihua_arcade"}},
+   "dihua_arcade": {"indoor": true},
+   "qingtiangang": {"needs": ["clear", "dry"]},
+   "datunshan": {"needs": ["clear", "dry"]},
+   "fuguijiao": {"needs": ["dry"]},
+   "lovers_bridge": {"needs": ["clear", "dry"]}
+  }
+ },
  "day_accents": ["var(--river-silt)", "#7d8a6a", "var(--northeast-rain)", "var(--redbrick-fort)", "var(--guanyin-violet)"]
 }

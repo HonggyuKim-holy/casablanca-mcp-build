@@ -43,6 +43,10 @@ def _appendix(node):
 def measure(html):
     """→ {visible_chars, appendix_chars, figures, sections:[{id, visible, appendix, figures}]}"""
     html = html or ''
+    if '<aside class="rev"' in html:   # 고쳐 찍은 판 표시(띠 · 「🔁 반영」 · 목차 ●)는 분량에 넣지 않는다 — 같은 기획이면 판 표시가 있든 없든 같은 숫자
+        html = re.sub(r'<aside class="rev".*?</aside>', '', html, flags=re.S)
+        html = re.sub(r'<span class="chg-(?:tag|dot)">[^<]*</span>', '', html)
+    html = re.sub(r'<svg class="cc-map".*?</svg>', '', html, flags=re.S)   # 표지 별자리(도시 표식)는 그림 장수에 넣지 않는다
     mob = re.search(r'<div class="c-mob">.*?</header>', html, flags=re.S)
     mob_svgs = len(re.findall(r'<svg\b', mob.group(0))) if mob else 0
     figs_all = len(re.findall(r'<svg\b', html)) - mob_svgs

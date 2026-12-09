@@ -1,0 +1,330 @@
+<svg id="look-09" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="l09-t l09-d">
+<title id="l09-t">C8b ★ 12/20(일) 푸구이자오 해안 바람길 코디</title>
+<desc id="l09-d">흐린 북해안, 동북 계절풍을 안고 모래 산책로를 걷는 여성. 한 손으로 벽돌색 비니를 누르고, 해초 카키 방수 후드 파카를 열어 흑백 줄무늬 브르통 니트가 보이며, 인디고 와이드 데님이 바람에 뒤로 날린다. 고무창 방수 레이스업 부츠. 멀리 곶 위 흑백 줄무늬 팔각 등대, 앞쪽에 바람이 깎은 모난 돌(풍릉석). 길 위쪽에 차콜 피코트의 남성이 작게.</desc>
+<defs>
+  <filter id="l09-wc-edge" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="3" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feMorphology in="d" operator="erode" radius="2.2" result="er"/>
+    <feComposite in="d" in2="er" operator="out" result="ring"/>
+    <feGaussianBlur in="ring" stdDeviation="0.7" result="ringb"/>
+    <feColorMatrix in="ringb" type="matrix" values="0.62 0 0 0 0  0 0.58 0 0 0  0 0 0.6 0 0  0 0 0 0.75 0" result="ringc"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="9" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.5 0 0 0 0.58" result="ga"/>
+    <feComposite in="d" in2="ga" operator="in" result="dg"/>
+    <feMerge><feMergeNode in="dg"/><feMergeNode in="ringc"/></feMerge>
+  </filter>
+  <filter id="l09-wc-solid" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="3" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feMorphology in="d" operator="erode" radius="2.2" result="er"/>
+    <feComposite in="d" in2="er" operator="out" result="ring"/>
+    <feGaussianBlur in="ring" stdDeviation="0.7" result="ringb"/>
+    <feColorMatrix in="ringb" type="matrix" values="0.62 0 0 0 0  0 0.58 0 0 0  0 0 0.6 0 0  0 0 0 0.75 0" result="ringc"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="9" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.18 0 0 0 0.9" result="ga"/>
+    <feComposite in="d" in2="ga" operator="in" result="dg"/>
+    <feMerge><feMergeNode in="dg"/><feMergeNode in="ringc"/></feMerge>
+  </filter>
+  <filter id="l09-wc-bleed" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="4" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="38" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feGaussianBlur in="d" stdDeviation="3.2" result="b"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="7" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.6 0 0 0 0.5" result="ga"/>
+    <feComposite in="b" in2="ga" operator="in"/>
+  </filter>
+  <filter id="l09-pen" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="5" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="l09-press-grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="8" result="t"/>
+    <feColorMatrix in="t" type="matrix" values="0 0 0 0 0.23  0 0 0 0 0.16  0 0 0 0 0.14  -1.1 0 0 0 0.72"/>
+  </filter>
+  <filter id="l09-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="l09-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+  <filter id="l09-mist" x="-20%" y="-40%" width="140%" height="180%"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.06" numOctaves="3" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="40" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="8"/></filter>
+  <filter id="l09-shadow" x="-10%" y="-10%" width="125%" height="125%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dx="10" dy="14"/>
+    <feComponentTransfer><feFuncA type="linear" slope="0.35"/></feComponentTransfer>
+    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <pattern id="l09-halftone" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+    <circle cx="3.5" cy="3.5" r="1.5" fill="#3B2A24"/>
+  </pattern>
+</defs>
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    #look-09 #l09-record{ animation: l09-slide 1.6s cubic-bezier(.2,.7,.2,1) both; }
+    #look-09 .l09-shimmer{ animation: l09-sh 7s linear infinite; }
+    #look-09 .l09-steam{ animation: l09-st 6s ease-in-out infinite; }
+    #look-09 .l09-flutter{ animation: l09-fl 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 90% 10%; }
+  }
+  @media print { #look-09 #l09-record,#look-09 .l09-shimmer,#look-09 .l09-steam,#look-09 .l09-flutter{ animation: none; } }
+  @keyframes l09-slide { from { transform: translateX(-260px); } to { transform: translateX(0); } }
+  @keyframes l09-sh { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -240; } }
+  @keyframes l09-st { 0% { transform: translateY(6px); opacity: .0; } 30% { opacity: .8; } 100% { transform: translateY(-26px); opacity: 0; } }
+  @keyframes l09-fl { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-2.2deg); } }
+</style>
+  <g id="l09-record">
+    <circle cx="1010" cy="450" r="400" fill="#1E2836"/>
+    <circle cx="1010" cy="450" r="400" fill="url(#l09-halftone)" opacity="0.22"/>
+    <circle cx="1010" cy="450" r="148.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.1"/>
+<circle cx="1010" cy="450" r="152.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="158.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="164.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="168.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="174.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.1"/>
+<circle cx="1010" cy="450" r="180.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="185.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="190.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="196.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="201.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.1"/>
+<circle cx="1010" cy="450" r="206.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="212.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="217.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="222.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="229.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.1"/>
+<circle cx="1010" cy="450" r="233.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="239.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="245.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="249.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="255.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.1"/>
+<circle cx="1010" cy="450" r="261.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="266.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="271.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="277.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="282.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.1"/>
+<circle cx="1010" cy="450" r="287.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="293.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="298.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="303.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="310.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.1"/>
+<circle cx="1010" cy="450" r="314.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="320.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="326.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="330.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="336.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.1"/>
+<circle cx="1010" cy="450" r="342.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="347.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="352.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="358.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="363.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.1"/>
+<circle cx="1010" cy="450" r="368.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="374.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="379.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="384.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="391.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.1"/>
+<circle cx="1010" cy="450" r="395.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+    <path d="M710,230 A372,372 0 0 1 1090,90" stroke="#F5EFE4" stroke-width="16" fill="none" opacity="0.07" filter="url(#l09-soft)"/>
+    <path d="M1050,818 A372,372 0 0 1 730,690" stroke="#C9A15A" stroke-width="10" fill="none" opacity="0.12" filter="url(#l09-soft)"/>
+    <circle cx="1010" cy="450" r="137" fill="none" stroke="#F5EFE4" stroke-width="1.4" opacity="0.5"/>
+    <path d="M1015.1,324.1 A126,126 0 0 1 1135.9,444.9" fill="none" stroke="#EDE6D6" stroke-width="18"/><path d="M1135.9,455.1 A126,126 0 0 1 1015.1,575.9" fill="none" stroke="#6F6B45" stroke-width="18"/><path d="M1004.9,575.9 A126,126 0 0 1 884.1,455.1" fill="none" stroke="#34486A" stroke-width="18"/><path d="M884.1,444.9 A126,126 0 0 1 1004.9,324.1" fill="none" stroke="#A4472F" stroke-width="18"/>
+    <circle cx="1010" cy="450" r="112" fill="#C8682A" filter="url(#l09-wc-edge)"/>
+    <circle cx="1010" cy="450" r="104" fill="none" stroke="#F5EFE4" stroke-width="1" opacity="0.6"/>
+    <circle cx="1010" cy="450" r="5" fill="#3B2A24"/>
+    <text x="1010" y="428" text-anchor="middle" font-family="'Bodoni Moda','Gowun Batang','Noto Serif TC','Casa Sans','LXGW WenKai TC','Casa Pen','Didot','Times New Roman',serif" font-size="20" fill="#F5EFE4" letter-spacing="3">C8b ★</text>
+    <text x="1010" y="470" text-anchor="middle" font-family="'Casa Pen','LXGW WenKai TC','Casa Sans','Noto Serif TC','Gowun Batang','Bodoni Moda','Gaegu',cursive" font-size="40" fill="#F5EFE4">13:30</text>
+    <text x="1010" y="500" text-anchor="middle" font-family="'LXGW WenKai TC','Noto Serif TC','Casa Pen','Gowun Batang','Casa Sans','Bodoni Moda','Kaiti TC','DFKai-SB','BiauKai',serif" font-size="17" fill="#F5EFE4">富貴角 · 風</text>
+    <g font-family="'Casa Pen','LXGW WenKai TC','Casa Sans','Noto Serif TC','Gowun Batang','Bodoni Moda','Gaegu',cursive" font-size="19" fill="#F5EFE4">
+
+      <g transform="translate(892,96) rotate(-6)">
+        <path d="M24,0 L48,-4 C54,8 70,8 76,-4 L100,0 L124,40 L104,52 L98,36 L98,150 L26,150 L26,36 L20,52 L0,40 Z" fill="#EDE6D6" stroke="#F5EFE4" stroke-width="1" filter="url(#l09-wc-edge)"/>
+        <rect x="26" y="44" width="72" height="7" fill="#3B2A24"/><rect x="26" y="59" width="72" height="7" fill="#3B2A24"/><rect x="26" y="74" width="72" height="7" fill="#3B2A24"/><rect x="26" y="89" width="72" height="7" fill="#3B2A24"/><rect x="26" y="104" width="72" height="7" fill="#3B2A24"/><rect x="26" y="119" width="72" height="7" fill="#3B2A24"/><rect x="26" y="134" width="72" height="7" fill="#3B2A24"/><rect x="26" y="149" width="72" height="7" fill="#3B2A24"/>
+        <path d="M6,42 l18,-6" stroke="#3B2A24" stroke-width="4"/><path d="M12,45 l18,-6" stroke="#3B2A24" stroke-width="4"/>
+      </g>
+      <text x="892" y="280">브르통 줄무늬 니트</text><text x="892" y="302">(등대 흑백 줄)</text>
+      <g transform="translate(1030,72) rotate(8)">
+        <path d="M30,6 C40,-14 80,-14 90,6 L118,20 L124,130 L-4,130 L2,20 Z" fill="#6F6B45" stroke="#F5EFE4" stroke-width="1" filter="url(#l09-wc-edge)"/>
+        <path d="M60,8 L60,130" stroke="#F5EFE4" stroke-width="1" stroke-dasharray="3 3"/>
+        <path d="M14,80 L44,80 M76,80 L106,80" stroke="#4E4B30" stroke-width="2"/>
+        <path d="M52,10 L50,40 M68,10 L70,40" stroke="#EDE6D6" stroke-width="1.4"/>
+      </g>
+      <text x="1030" y="276">방수 후드 파카</text><text x="1030" y="298">엉덩이 기장</text>
+      <g transform="translate(1142,150) rotate(18)"><path d="M0,30 C-2,0 18,-14 36,-12 C56,-10 66,8 62,32 Z" fill="#A4472F" filter="url(#l09-wc-edge)"/><path d="M-4,24 L66,26 L66,40 L-4,38 Z" fill="#8E3A26"/></g>
+      <text x="1112" y="230">벽돌 비니</text>
+      <g transform="translate(912,586) rotate(-4)">
+        <path d="M0,0 L56,0 L62,150 L26,150 L28,40 L22,150 L-12,150 Z" fill="#34486A" stroke="#F5EFE4" stroke-width="1" filter="url(#l09-wc-edge)"/>
+        <path d="M28,6 L28,40" stroke="#C9B48A" stroke-width="1" stroke-dasharray="3 3"/>
+      </g>
+      <text x="892" y="768">와이드 데님</text>
+      <g transform="translate(1000,640)">
+        <path d="M0,0 L30,0 L32,34 C44,38 56,42 60,52 L60,62 L-2,62 Z" fill="#231915" stroke="#F5EFE4" stroke-width="1" filter="url(#l09-wc-edge)"/>
+        <path d="M-2,62 L60,62 L60,72 L-2,72 Z" fill="#0F0B09"/><path d="M8,8 l14,0 M8,16 l14,0 M8,24 l14,0" stroke="#C9B48A" stroke-width="1.2"/>
+        <path d="M74,8 L104,8 L106,42 C118,46 130,50 134,60 L134,70 L72,70 Z" fill="#231915" stroke="#F5EFE4" stroke-width="1" filter="url(#l09-wc-edge)"/>
+        <path d="M72,70 L134,70 L134,80 L72,80 Z" fill="#0F0B09"/>
+      </g>
+      <text x="986" y="744">방수 레이스업 부츠</text><text x="986" y="766">굽 3cm</text>
+      <g transform="translate(1118,580) rotate(6)"><rect x="0" y="16" width="58" height="48" rx="6" fill="#D8CBB0" stroke="#F5EFE4" stroke-width="1" filter="url(#l09-wc-edge)"/><path d="M4,18 C10,-20 50,-20 56,18" stroke="#A4472F" stroke-width="3" fill="none"/></g>
+      <text x="1100" y="676">캔버스 크로스백</text>
+
+    </g>
+  </g>
+  <g id="l09-sleeve" transform="translate(30,40) rotate(1.0 410 410)" filter="url(#l09-shadow)">
+    <clipPath id="l09-clip"><rect x="0" y="0" width="820" height="820" rx="3"/></clipPath>
+    <g clip-path="url(#l09-clip)">
+      <rect x="0" y="0" width="820" height="820" fill="#F3ECDF"/>
+      <defs>
+<linearGradient id="l09-sky" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#6E8594"/><stop offset="0.55" stop-color="#9DAAB0"/><stop offset="1" stop-color="#C9CCC4"/></linearGradient>
+<linearGradient id="l09-sea" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#5F7C82"/><stop offset="1" stop-color="#3E5560"/></linearGradient>
+<linearGradient id="l09-den" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#2B3B58"/><stop offset="0.45" stop-color="#5C7395"/><stop offset="0.6" stop-color="#34486A"/><stop offset="1" stop-color="#24324C"/></linearGradient>
+<clipPath id="l09-knitclip"><path d="M258,188 L292,188 C298,250 300,310 302,388 L248,388 C250,310 252,250 258,188 Z"/></clipPath>
+</defs>
+
+  <rect x="-40" y="-40" width="900" height="340" fill="url(#l09-sky)" filter="url(#l09-wc-bleed)"/>
+  <g filter="url(#l09-wc-bleed)" opacity="0.6">
+    <path d="M-20,60 C140,40 300,80 480,56 C620,40 740,70 860,52 L860,110 C700,130 560,100 420,120 C260,140 120,104 -20,124 Z" fill="#56707E"/>
+    <path d="M200,170 C320,156 460,176 620,160 C700,152 780,166 860,158 L860,190 C740,200 620,186 480,200 C360,212 260,196 200,204 Z" fill="#8597A0"/>
+  </g>
+  
+  <g stroke="#E9EEF0" stroke-width="1" opacity="0.35">
+    <path d="M40,90 l14,-26"/><path d="M120,150 l14,-26"/><path d="M210,70 l14,-26"/><path d="M330,130 l14,-26"/><path d="M420,60 l14,-26"/><path d="M520,140 l14,-26"/><path d="M610,80 l14,-26"/><path d="M700,150 l14,-26"/><path d="M780,100 l14,-26"/><path d="M90,230 l14,-26"/><path d="M470,220 l14,-26"/><path d="M650,240 l14,-26"/>
+  </g>
+  
+  <rect x="-20" y="262" width="880" height="230" fill="url(#l09-sea)" filter="url(#l09-wc-edge)"/>
+  <g class="l09-shimmer" stroke="#F5EFE4" fill="none" stroke-linecap="round" stroke-dasharray="20 14 6 26" opacity="0.85">
+    <path d="M10,290 C60,284 100,292 150,286" stroke-width="2.2"/><path d="M300,282 C360,276 420,286 470,280" stroke-width="1.8"/>
+    <path d="M80,330 C140,322 200,334 260,326" stroke-width="2.6"/><path d="M400,320 C470,312 540,326 600,318" stroke-width="2.2"/>
+    <path d="M20,380 C100,368 180,386 250,376" stroke-width="3"/><path d="M520,372 C600,362 680,380 760,368" stroke-width="2.6"/>
+    <path d="M300,420 C380,408 460,428 540,416" stroke-width="3.2"/>
+  </g>
+  
+  <g fill="#F5EFE4" filter="url(#l09-wc-edge)" opacity="0.9">
+    <path d="M330,444 C350,424 380,428 400,438 C420,424 452,430 466,446 Z"/>
+    <path d="M640,430 C660,414 690,418 704,430 C722,420 748,424 760,436 Z"/>
+  </g>
+  
+  <path d="M430,318 C500,300 560,286 620,282 C680,278 740,286 800,298 C820,302 840,304 860,306 L860,346 C760,340 640,334 520,330 C480,328 450,326 430,324 Z" fill="#7F8461" filter="url(#l09-wc-edge)" opacity="0.95"/>
+  <path d="M430,318 C500,300 560,286 620,282 C680,278 740,286 800,298" fill="none" stroke="#C9A15A" stroke-width="1.4" filter="url(#l09-pen)"/>
+  <path d="M440,326 C520,334 640,340 860,348" stroke="#F5EFE4" stroke-width="3" fill="none" opacity="0.8" filter="url(#l09-wc-edge)"/>
+  <g fill="#5E6646" filter="url(#l09-wc-edge)">
+    <path d="M560,298 C570,286 596,282 618,288 C604,292 588,296 560,298 Z"/>
+    <path d="M704,286 C718,276 746,278 768,288 C750,292 728,292 704,286 Z"/>
+  </g>
+  <g transform="translate(612,152)" filter="url(#l09-pen)">
+    
+    <path d="M-12,118 L-9,20 L9,20 L12,118 Z" fill="#F5EFE4"/>
+    <path d="M-12.0,118 L12.0,118 L11.6,106 L-11.6,106 Z" fill="#3B2A24"/><path d="M-11.3,94 L11.3,94 L10.9,82 L-10.9,82 Z" fill="#3B2A24"/><path d="M-10.6,70 L10.6,70 L10.2,58 L-10.2,58 Z" fill="#3B2A24"/><path d="M-9.8,46 L9.8,46 L9.5,34 L-9.5,34 Z" fill="#3B2A24"/>
+    <path d="M-12,118 L-9,20 M12,118 L9,20 M-4,118 L-3,20 M4,118 L3,20" stroke="#3B2A24" stroke-width="0.7" opacity="0.6"/>
+    <rect x="-13" y="14" width="26" height="6" fill="#3B2A24"/>
+    <rect x="-7" y="0" width="14" height="14" fill="#FFE2A8" stroke="#3B2A24" stroke-width="1"/>
+    <path d="M-9,0 L0,-10 L9,0 Z" fill="#3B2A24"/>
+    <path d="M-30,124 L30,124 L30,132 L-30,132 Z" fill="#E7E0CF" opacity="0.9"/>
+  </g>
+  <circle cx="612" cy="159" r="18" fill="#FFE2A8" opacity="0.35" filter="url(#l09-soft)"/>
+  
+  <path d="M-20,430 C120,440 260,470 420,486 C560,500 700,520 860,530 L860,760 L-20,760 Z" fill="#B7AE8E" filter="url(#l09-wc-edge)"/>
+  <path d="M-20,470 C140,486 300,508 470,530 C620,550 740,566 860,572 L860,760 L-20,760 Z" fill="#A79F80" filter="url(#l09-wc-edge)" opacity="0.9"/>
+  
+  <path d="M60,760 C160,700 300,640 420,590 C500,556 560,530 600,512 L622,514 C590,536 540,566 470,604 C360,664 260,720 220,760 Z" fill="#E4D8BC" filter="url(#l09-wc-edge)" opacity="0.95"/>
+  
+  <g stroke="#6E6A44" stroke-width="1.6" fill="none" filter="url(#l09-pen)">
+    <path d="M470,560 c4,-10 10,-16 22,-20 M476,560 c4,-12 12,-18 26,-22 M482,560 c2,-8 8,-12 18,-14"/><path d="M560,540 c4,-10 10,-16 22,-20 M566,540 c4,-12 12,-18 26,-22 M572,540 c2,-8 8,-12 18,-14"/><path d="M700,585 c4,-10 10,-16 22,-20 M706,585 c4,-12 12,-18 26,-22 M712,585 c2,-8 8,-12 18,-14"/><path d="M760,560 c4,-10 10,-16 22,-20 M766,560 c4,-12 12,-18 26,-22 M772,560 c2,-8 8,-12 18,-14"/><path d="M30,520 c4,-10 10,-16 22,-20 M36,520 c4,-12 12,-18 26,-22 M42,520 c2,-8 8,-12 18,-14"/><path d="M110,540 c4,-10 10,-16 22,-20 M116,540 c4,-12 12,-18 26,-22 M122,540 c2,-8 8,-12 18,-14"/>
+  </g>
+  <g filter="url(#l09-wc-edge)">
+    <g transform="translate(120,78)"><path d="M520,650 L560,604 L626,596 L668,628 L652,676 L548,684 Z" fill="#5A5248"/>
+    <path d="M560,604 L600,640 L668,628 M600,640 L590,684" stroke="#3B332C" stroke-width="2" fill="none"/>
+    <path d="M560,604 L626,596 L600,640 Z" fill="#7B7166"/></g>
+    <path d="M470,712 L490,690 L530,688 L548,712 L536,732 L478,734 Z" fill="#4E473F"/><path d="M490,690 L530,688 L512,708 Z" fill="#6F665B"/>
+    <path d="M20,640 L44,610 L92,612 L110,646 L60,668 Z" fill="#5E564C"/>
+    <path d="M44,610 L92,612 L70,640 Z" fill="#81786C"/>
+  </g>
+  <g stroke="#C9A15A" stroke-width="1.1" fill="none" opacity="0.8" filter="url(#l09-pen)"><path d="M680,682 L746,674 L788,706"/><path d="M490,690 L530,688 L548,712"/></g>
+  
+  <g transform="translate(486,470)" filter="url(#l09-pen)">
+    <path d="M10,22 C6,32 4,50 4,72 L18,74 L20,96 L28,96 L30,74 L42,72 C40,50 36,32 30,22 Z" fill="#3B2A24" opacity="0.88"/>
+    <ellipse cx="20" cy="12" rx="7.5" ry="9" fill="#3B2A24" opacity="0.9"/>
+    <path d="M12,6 C14,-2 26,-2 28,6 Z" fill="#5A4034"/>
+    <path d="M30,24 C36,40 38,56 36,72" stroke="#C9A15A" stroke-width="1" fill="none"/>
+  </g>
+  <text x="773.8" y="85.4" font-family="'Noto Serif TC','Gowun Batang','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','PMingLiU','Songti TC',serif" font-weight="900" font-size="58" fill="#C8682A" opacity="0.64" text-anchor="middle">富</text><text x="772" y="84.0" font-family="'Noto Serif TC','Gowun Batang','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','PMingLiU','Songti TC',serif" font-weight="900" font-size="58" fill="#F5EFE4" opacity="0.92" text-anchor="middle">富</text><text x="773.8" y="147.5" font-family="'Noto Serif TC','Gowun Batang','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','PMingLiU','Songti TC',serif" font-weight="900" font-size="58" fill="#C8682A" opacity="0.64" text-anchor="middle">貴</text><text x="772" y="146.1" font-family="'Noto Serif TC','Gowun Batang','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','PMingLiU','Songti TC',serif" font-weight="900" font-size="58" fill="#F5EFE4" opacity="0.92" text-anchor="middle">貴</text><text x="773.8" y="209.5" font-family="'Noto Serif TC','Gowun Batang','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','PMingLiU','Songti TC',serif" font-weight="900" font-size="58" fill="#C8682A" opacity="0.64" text-anchor="middle">角</text><text x="772" y="208.1" font-family="'Noto Serif TC','Gowun Batang','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','PMingLiU','Songti TC',serif" font-weight="900" font-size="58" fill="#F5EFE4" opacity="0.92" text-anchor="middle">角</text>
+  <text x="728" y="80" font-family="'Casa Pen','LXGW WenKai TC','Casa Sans','Noto Serif TC','Gowun Batang','Bodoni Moda','Gaegu',cursive" font-size="24" fill="#F5EFE4" writing-mode="vertical-rl" letter-spacing="2">타이완 맨 북쪽 바람길</text>
+
+  
+  <g id="l09-figure">
+    
+    <path d="M266,386 L310,386 C322,470 346,560 370,660 C350,668 318,668 298,664 C292,560 280,470 266,386 Z" fill="url(#l09-den)" filter="url(#l09-wc-solid)"/>
+    <path d="M300,420 C312,500 326,580 342,660" stroke="#5C7395" stroke-width="3" fill="none" opacity="0.7"/>
+    <path d="M298,664 C318,668 350,668 370,660" stroke="#C9B48A" stroke-width="1.4" fill="none" stroke-dasharray="3 3"/>
+    
+    <path d="M308,660 L346,658 L356,684 C366,688 368,696 364,704 L312,706 C308,692 306,676 308,660 Z" fill="#231915" filter="url(#l09-wc-solid)"/>
+    <path d="M312,706 L364,704 L364,712 L312,714 Z" fill="#0F0B09"/>
+    
+    <path d="M232,386 L278,386 C276,470 266,560 254,668 C232,674 200,674 176,668 C192,580 214,480 232,386 Z" fill="url(#l09-den)" filter="url(#l09-wc-solid)"/>
+    <path d="M256,420 C252,500 244,590 234,668" stroke="#5C7395" stroke-width="3.4" fill="none" opacity="0.75"/>
+    <path d="M176,668 C200,674 232,674 254,668" stroke="#C9B48A" stroke-width="1.4" fill="none" stroke-dasharray="3 3"/>
+    <path d="M190,668 L240,668 L244,690 C254,692 258,700 256,708 L182,710 C178,702 184,694 192,690 Z" fill="#231915" filter="url(#l09-wc-solid)"/>
+    <path d="M182,710 L256,708 L256,717 L182,718 Z" fill="#0F0B09"/>
+    <path d="M200,686 l14,-2 M202,694 l14,-2" stroke="#8C7C6A" stroke-width="1"/>
+    <path d="M232,386 C214,480 192,580 176,668 M278,386 C276,470 266,560 254,668 M266,386 C280,470 292,560 298,664 M310,386 C322,470 346,560 370,660" stroke="#3B2A24" stroke-width="1.2" fill="none" filter="url(#l09-pen)" stroke-dasharray="90 4 40 3 120 5" opacity="1"/>
+    
+    <path d="M258,188 L292,188 C298,250 300,310 302,388 L248,388 C250,310 252,250 258,188 Z" fill="#EDE6D6" filter="url(#l09-wc-solid)"/>
+    <g clip-path="url(#l09-knitclip)"><rect x="240" y="196" width="70" height="6" fill="#3B2A24" opacity="0.85"/><rect x="240" y="209" width="70" height="6" fill="#3B2A24" opacity="0.85"/><rect x="240" y="222" width="70" height="6" fill="#3B2A24" opacity="0.85"/><rect x="240" y="235" width="70" height="6" fill="#3B2A24" opacity="0.85"/><rect x="240" y="248" width="70" height="6" fill="#3B2A24" opacity="0.85"/><rect x="240" y="261" width="70" height="6" fill="#3B2A24" opacity="0.85"/><rect x="240" y="274" width="70" height="6" fill="#3B2A24" opacity="0.85"/><rect x="240" y="287" width="70" height="6" fill="#3B2A24" opacity="0.85"/><rect x="240" y="300" width="70" height="6" fill="#3B2A24" opacity="0.85"/><rect x="240" y="313" width="70" height="6" fill="#3B2A24" opacity="0.85"/><rect x="240" y="326" width="70" height="6" fill="#3B2A24" opacity="0.85"/><rect x="240" y="339" width="70" height="6" fill="#3B2A24" opacity="0.85"/><rect x="240" y="352" width="70" height="6" fill="#3B2A24" opacity="0.85"/><rect x="240" y="365" width="70" height="6" fill="#3B2A24" opacity="0.85"/><rect x="240" y="378" width="70" height="6" fill="#3B2A24" opacity="0.85"/><rect x="240" y="391" width="70" height="6" fill="#3B2A24" opacity="0.85"/></g>
+    
+    <path d="M288,186 C306,188 322,196 328,214 C338,270 350,330 378,384 C346,396 312,394 294,390 C298,320 296,250 288,194 Z" fill="#6F6B45" filter="url(#l09-wc-solid)"/>
+    <path d="M306,240 C316,300 330,350 352,388" stroke="#857F55" stroke-width="3" fill="none"/>
+    <path d="M294,390 C312,394 346,396 378,384" fill="url(#l09-halftone)" opacity="0.2"/>
+    
+    <path d="M262,188 C246,192 234,200 230,214 C224,260 220,320 214,390 C232,396 250,396 260,392 C256,330 256,260 264,196 Z" fill="#6F6B45" filter="url(#l09-wc-solid)"/>
+    <path d="M238,250 C236,300 232,350 228,388" stroke="#857F55" stroke-width="2.6" fill="none"/>
+    <path d="M222,330 L252,330 M222,334 L252,334" stroke="#4E4B30" stroke-width="1.4"/>
+    <path d="M288,186 C306,188 322,196 328,214 C338,270 350,330 378,384 C346,396 312,394 294,390 M262,188 C246,192 234,200 230,214 C224,260 220,320 214,390 C232,396 250,396 260,392" stroke="#3B2A24" stroke-width="1.4" fill="none" filter="url(#l09-pen)" stroke-dasharray="90 4 40 3 120 5" opacity="1"/>
+    <path d="M328,214 C338,270 350,330 378,384" stroke="#C9A15A" stroke-width="1" fill="none" opacity="0.6"/>
+    
+    <path d="M252,196 C276,260 306,320 330,368" stroke="#A4472F" stroke-width="4" fill="none"/>
+    <rect x="316" y="358" width="42" height="36" rx="5" fill="#D8CBB0" stroke="#3B2A24" stroke-width="1" filter="url(#l09-wc-solid)" transform="rotate(-8 337 376)"/>
+    
+    <path d="M250,190 C258,172 298,170 308,188 C304,200 256,202 250,190 Z" fill="#7A7650" filter="url(#l09-wc-solid)"/>
+    <path d="M270,196 L268,232 M282,196 L286,230" stroke="#EDE6D6" stroke-width="1.4"/>
+    
+    <path d="M322,206 C338,232 344,290 340,342 L316,348 C320,300 318,250 306,222 Z" fill="#666240" filter="url(#l09-wc-solid)"/>
+    <path d="M322,206 C338,232 344,290 340,342 L316,348" stroke="#3B2A24" stroke-width="1.2" fill="none" filter="url(#l09-pen)" stroke-dasharray="90 4 40 3 120 5" opacity="1"/>
+    
+    <path d="M244,204 C222,196 204,182 198,160 C194,140 214,112 234,98 L248,108 C232,124 220,146 224,162 C228,178 244,186 256,192 Z" fill="#666240" filter="url(#l09-wc-solid)"/>
+    <path d="M244,204 C222,196 204,182 198,160 C194,140 214,112 234,98" stroke="#3B2A24" stroke-width="1.2" fill="none" filter="url(#l09-pen)" stroke-dasharray="90 4 40 3 120 5" opacity="1"/>
+    <path d="M232,96 C238,88 250,86 256,92 C258,100 252,108 244,110 C238,108 232,104 232,96 Z" fill="#F4E3D3" stroke="#3B2A24" stroke-width="0.9"/>
+    
+    <g class="l09-flutter">
+      <path d="M294,112 C318,114 348,124 372,136 C352,140 334,138 318,142 C334,150 346,164 354,178 C332,172 312,160 298,150 Z" fill="#2A1E1B" filter="url(#l09-wc-solid)"/>
+      <path d="M300,120 C330,124 352,132 380,128 M302,134 C326,146 346,152 368,160 M300,146 C318,160 332,170 344,186" stroke="#2A1E1B" stroke-width="1.3" fill="none"/>
+    </g>
+    
+    <path d="M266,148 L282,148 L284,182 L266,182 Z" fill="#F4E3D3"/>
+    
+    <path d="M298,118 C298,98 284,86 270,88 C256,90 248,102 248,114 L243,124 L247,127 C246,133 248,139 250,143 C254,151 262,155 272,155 C286,155 298,140 298,118 Z" fill="#F4E3D3" filter="url(#l09-wc-solid)"/>
+    <path d="M248,114 L243,124 L247,127 C246,133 248,139 250,143 C254,151 262,155 272,155" stroke="#3B2A24" stroke-width="1.1" fill="none" filter="url(#l09-pen)" opacity="1"/>
+    <ellipse cx="262" cy="134" rx="7" ry="4" fill="#E9A07A" opacity="0.6"/>
+    <path d="M254,118 C258,116 263,116 266,118" stroke="#3B2A24" stroke-width="1.4" fill="none"/>
+    <path d="M252,112 C256,109 262,109 266,111" stroke="#3B2A24" stroke-width="1" fill="none"/>
+    <path d="M249,141 C251,140 254,140 255,142" stroke="#A4472F" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <circle cx="288" cy="136" r="2.6" fill="#F5EFE4" stroke="#C9A15A" stroke-width="1"/>
+    
+    <path d="M244,114 C240,86 258,70 278,72 C300,74 308,94 304,116 Z" fill="#A4472F" filter="url(#l09-wc-solid)"/>
+    <path d="M240,110 C262,100 288,100 306,110 L306,124 C288,114 262,114 240,124 Z" fill="#8E3A26" filter="url(#l09-wc-solid)"/>
+    <g stroke="#6E2C1C" stroke-width="1"><path d="M246,107 l0,14"/><path d="M252,106 l0,14"/><path d="M258,105 l0,14"/><path d="M264,105 l0,14"/><path d="M270,104 l0,14"/><path d="M276,104 l0,14"/><path d="M282,105 l0,14"/><path d="M288,105 l0,14"/><path d="M294,106 l0,14"/><path d="M300,107 l0,14"/></g>
+    <path d="M244,114 C240,86 258,70 278,72 C300,74 308,94 304,116" stroke="#3B2A24" stroke-width="1.2" fill="none" filter="url(#l09-pen)" stroke-dasharray="90 4 40 3 120 5" opacity="1"/>
+  </g>
+  <text x="400" y="642" font-family="'Casa Pen','LXGW WenKai TC','Casa Sans','Noto Serif TC','Gowun Batang','Bodoni Moda','Gaegu',cursive" font-size="27" fill="#3B2A24" opacity="0.9">바람을 안고, 맨 북쪽 끝까지</text>
+  <text x="400" y="668" font-family="'Casa Pen','LXGW WenKai TC','Casa Sans','Noto Serif TC','Gowun Batang','Bodoni Moda','Gaegu',cursive" font-size="19" fill="#3B2A24" opacity="0.8">추천안: 등대 줄무늬 니트 + 해초 카키 파카 + 와이드 데님</text>
+
+      <g class="band">
+        <rect x="0" y="728" width="820" height="92" fill="#F3ECDF"/>
+        <rect x="0" y="728" width="820" height="7" fill="#6E8594" filter="url(#l09-wc-edge)"/>
+        <text x="26" y="774" font-family="'Bodoni Moda','Gowun Batang','Noto Serif TC','Casa Sans','LXGW WenKai TC','Casa Pen','Didot','Times New Roman',serif" font-size="30" font-weight="700" fill="#C8682A" opacity="0.85" letter-spacing="3">C8b</text>
+        <text x="25" y="773" font-family="'Bodoni Moda','Gowun Batang','Noto Serif TC','Casa Sans','LXGW WenKai TC','Casa Pen','Didot','Times New Roman',serif" font-size="30" font-weight="700" fill="#3B2A24" letter-spacing="3">C8b</text>
+        <text x="26" y="800" font-family="'Bodoni Moda','Gowun Batang','Noto Serif TC','Casa Sans','LXGW WenKai TC','Casa Pen','Didot','Times New Roman',serif" font-size="13" fill="#3B2A24" letter-spacing="2">WIND WALK · SIDE A</text>
+        <text x="240" y="768" font-family="'Bodoni Moda','Gowun Batang','Noto Serif TC','Casa Sans','LXGW WenKai TC','Casa Pen','Didot','Times New Roman',serif" font-size="21" fill="#3B2A24" style="white-space:nowrap">12/20 SUN · 13:30</text>
+        <text x="240" y="798" font-family="'Gowun Batang','Noto Serif TC','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','Nanum Myeongjo','Noto Serif KR','Batang',serif" font-size="19" fill="#3B2A24"><tspan font-family="'LXGW WenKai TC','Noto Serif TC','Casa Pen','Gowun Batang','Casa Sans','Bodoni Moda','Kaiti TC','DFKai-SB','BiauKai',serif" font-size="21">富貴角 步道</tspan>  푸구이자오 해안 바람길</text>
+        <text x="794" y="770" text-anchor="end" font-family="'Bodoni Moda','Gowun Batang','Noto Serif TC','Casa Sans','LXGW WenKai TC','Casa Pen','Didot','Times New Roman',serif" font-size="28" fill="#A4472F">★</text>
+        <text x="794" y="798" text-anchor="end" font-family="'Gowun Batang','Noto Serif TC','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','Nanum Myeongjo','Noto Serif KR','Batang',serif" font-size="16" fill="#3B2A24">C8a 룩 그대로 · 비니 추가</text>
+      </g>
+      <rect x="0" y="0" width="820" height="820" filter="url(#l09-press-grain)" opacity="0.9" style="mix-blend-mode:multiply"/>
+      
+      <path d="M2,2 L818,2 L818,818 L2,818 Z" fill="none" stroke="#3B2A24" stroke-width="1.2" opacity="0.35"/>
+    </g>
+  </g>
+</svg>

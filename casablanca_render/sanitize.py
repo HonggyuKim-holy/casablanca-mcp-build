@@ -20,7 +20,7 @@ ok opt p-book p-conf p-need p-walk pick pill r say scene scene-id shoe side-h si
 sheet-title skip small sem src src-list star star2 stay sun sw swatches sz t tag tblwrap thumb thumb-cap tl
 tm tn tno track track-head tracks tt tv unused use warn caution why wl-empty wrap ask printbtn trackbar lbl
 caution seasons sz-grid szs muted2 kv note badge k sz-list star2 hl money-grid mail mini src-t
-appx nofig
+appx nofig chg chg-tag
 '''.split())
 ALLOWED_ATTRS = {'class', 'href', 'id', 'colspan', 'rowspan', 'style', 'aria-label', 'open', 'title', 'lang'}
 STYLE_OK = re.compile(r'^\s*(--c:\s*#[0-9A-Fa-f]{3,8}|--track-accent:\s*(#[0-9A-Fa-f]{3,8}|var\(--[a-z\-]+\))|background:\s*#[0-9A-Fa-f]{3,8}|margin-top:\s*\d+px|padding-top:\s*\d+px)\s*;?\s*$')

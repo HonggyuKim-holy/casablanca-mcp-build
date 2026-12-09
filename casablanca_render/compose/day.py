@@ -3,6 +3,7 @@
 import math
 import re
 
+from . import itinerary
 from .text import (esc, nw, bold_times, tmin, hm, dur, md, dow, dotted, mmdd_dot, cut, wrap_lines, money_range,
                    won_range, DOW_EN)
 
@@ -52,7 +53,13 @@ def _season_tags(cx, places, limit=2, date=None, no=''):
     return ''.join('<a class="tag" href="#%s">🌿 %s</a>' % (sid, esc(cx.season_short[sid])) for sid in seen[:limit])
 
 
-def _sun_item(items):
+def _sun_item(items, pd=None, date=None, pin=None):
+    if pin:                      # 여행 중 반영이 고정한 해 장면 기준 들름(코디 들름) — 그날 그 곳이 남아 있을 때만
+        c = [it for it in items if it.get('key') == pin and 'stop' in (it.get('kinds') or ())]
+        if c:
+            return next((it for it in c if it.get('look')), c[0])
+    if pd is not None and date is not None and (pd.meta or {}).get('generic'):
+        return _generic_sun_item(items, pd, date)
     for it in items:
         if it['look']:
             return it
@@ -60,6 +67,24 @@ def _sun_item(items):
         if (it['place'] or {}).get('cat') == 'sun':
             return it
     return None
+
+
+def _generic_sun_item(items, pd, date):
+    """기본판: 코디 장소가 아니라 그날 일몰 무렵(일몰 2시간 전 ~ 박명 끝 45분 뒤)에 닿는 바깥 장소를 해 보는 곳으로 본다."""
+    from ..caps import sun as capsun
+    c = pd.cfg.get('center')
+    if not c:
+        return None
+    r = capsun.compute(c[0], c[1], date.isoformat(), pd.cfg.get('tz', 'UTC'))
+    ss, cd = tmin((r.get('sunset') or '')[:5]), tmin((r.get('civil_dusk') or '')[:5])
+    if ss is None:
+        return None
+    pool = [it for it in items if it.get('place') and it['t'] is not None and 'stop' in it['kinds']
+            and it['place'].get('cat') not in ('food', 'stay', 'hub') and not it['place'].get('indoor')
+            and ss - 120 <= it['t'] <= (cd or ss) + 45]
+    if pool:
+        return min(pool, key=lambda it: abs(it['t'] - ss))
+    return next((it for it in items if (it.get('place') or {}).get('cat') == 'sun'), None)
 
 
 _INTERNAL = re.compile(r'v\d|r_[a-z]+|\bF\d+|food\.md|plan|facts|guide|brief|days\.py|(?<![A-Za-z])[MDSC]\d+\b|\d{1,2}/\d{1,2}|BR\d|빌더|견본|좌표|bella|§|grandview|「센과|OPTION|차선책|대체지|백업|후보|\d+차')
@@ -182,6 +207,8 @@ def build_day(cx, i):
     for it in items:      # 끼니면 그 끼니 ⛔ 와 부딪히는 제철은 빼고(명푸 ⛔ 烏魚子 → 숭어 어기 안 붙임)
         no_ = (day['meals'][it['meal']].get('no') or '') if it['meal'] is not None else ''
         for t_ in re.findall(r'<a class="tag"[^>]*>.*?</a>', _season_tags(cx, [it['place']], date=date, no=no_)):
+            if day.get('notag') and any('href="#%s"' % x in t_ for x in day['notag']):
+                continue
             if t_ not in seen_t:
                 seen_t.add(t_)
                 tags_day.append(t_)
@@ -197,14 +224,23 @@ def build_day(cx, i):
     body.append({'kind': 'html', 'html': '<div class="box"><b>오늘 한 화면</b><table class="grid-t mini"><tbody>%s</tbody></table></div>' % rows})
     # ③ daytop
     rain = next((v for k, v in day['alt'] if k.startswith('비')), '') or (day['screen'][4] if day['screen'][4] not in ('', '—') else '')
-    if rain:
+    fixed = next(((k, v) for k, v in day['alt'] if k in ('개면', '그치면', '잦아들면')), None)
+    if fixed:                       # 여행 중 날씨를 이미 반영한 날 — 비 판정 문장 대신 바꾼 사실과 되돌리는 길
+        side_html = ['<div class="sem caution"><b>날씨</b> — 이미 바꾼 일정입니다. <a href="#d%d-rain">%s</a> %s.</div>'
+                     % (n, esc(fixed[0]), esc(fixed[1].rstrip('.')))]
+    elif rain:
         side_html = ['<div class="sem caution"><b>비 판정</b> — %s <a href="#d%d-rain">비 판</a>으로: %s.</div>'
                      % (esc(pd.cfg.get('rain_rule', '')), n, esc(rain.rstrip('.')))]
     else:
         side_html = ['<div class="sem caution"><b>비 판정</b> — %s <a href="#d%d-rain">오늘의 차선책</a>을 봅니다.</div>'
                      % (esc(pd.cfg.get('rain_rule', '')), n)]
     lad = ['<tr><td>%s</td><td>%s</td></tr>' % (it['ts'], esc(cut(it['name'] + (' · ' + it['note'] if it['note'] else ''), 40))) for it in items[:6]]
-    si = _sun_item(items)
+    si = _sun_item(items, cx.pd, date, day.get('sun_p'))
+    if si and ((si.get('place') or {}).get('cat') == 'stay'):
+        # 해 장면을 숙소(이른 체크인)로 바꾼 날 — 객실 체크인을 일몰과 견주지 않고 체크인 시각만
+        if not any(it is si for it in items[:6]):
+            lad.append('<tr><td>%s</td><td>%s 체크인</td></tr>' % (si['ts'], esc(cut(si['name'], 16))))
+        si = None
     if si:
         a, ss, cd = si['t'], tmin(sun['sunset']), tmin(sun['civil_dusk'])
         if a <= ss:
@@ -218,7 +254,7 @@ def build_day(cx, i):
     mv_total = sum(l['minutes'] or 0 for l in lg if l and not l.get('same'))
     if moves:
         side_html.append('<p class="small">이동 %d회 · 합 ≈%d분(추정) · 장소 사이는 %s</p>'
-                         % (moves, mv_total, esc(mode_ko.get(day['move'], day['move']))))
+                         % (moves, mv_total, esc(itinerary.mode_ko(pd, day['move']))))
     st = cx.steps[i]
     if trip.get('steps'):
         over = st > trip['steps']
@@ -228,7 +264,7 @@ def build_day(cx, i):
             cx.warn('%d일 걸음 ≈%s보 — 상한 %s보를 넘음' % (n, format(st, ','), format(trip['steps'], ',')))
     if 'knee' in trip['tags']:
         walks = cx.walks[i]
-        mk_ = mode_ko.get(day['move'], day['move'])
+        mk_ = itinerary.mode_ko(pd, day['move'])
         if walks:
             line = pd.cfg.get('tag_lines', {}).get('knee', '').format(mode=mk_, walks=' · '.join(esc(cut(w, 14)) for w in walks))
         else:
@@ -281,6 +317,8 @@ def build_day(cx, i):
             cx.noted.add(it['key'])
             bits = []
             cn = clean_note(p, date=date, solstice=cx.is_solstice(date))
+            if cn and getattr(cx, 'avoid', None) and cx.avoid.search(cn):      # 빼 달라고 한 재료를 권하는 문장은 싣지 않는다
+                cn = ' '.join(x for x in re.split(r'(?<=[.。])\s+', cn) if not cx.avoid.search(x))
             if cn:
                 bits.append(esc(cn))
             if it['meal'] is None and cat in ('nature', 'sun', 'food'):
@@ -312,18 +350,21 @@ def build_day(cx, i):
         if j < len(lg) and lg[j] and not lg[j].get('same'):
             l = lg[j]
             nxt = items[j + 1]
-            mk = mode_ko.get(l['mode'], l['mode'])
+            mk = itinerary.mode_ko(pd, l['mode'])
             d = l['label'][len(mk):].strip() if l['label'].startswith(mk) else l['label']
             if l['minutes'] is None:
                 pend.append('%s→%s 이동' % (cut(it['name'], 8), cut(nxt['name'], 8)))
             say = ''
             if l['mode'] in ('taxi', 'car') and nxt['zh'] and nxt['key'] != (items[0]['key'] if items else None):
                 zh0 = nxt['zh'].split(' · ')[0].split('(')[0].strip()
-                say = (' <span class="say">기사님께: <span class="kai">請到%s</span> — %s%s 가 주세요</span>'
-                       % (esc(zh0), esc(cut(nxt['name'], 16)), josa_ro(cut(nxt['name'], 16))))
+                if pd.cfg.get('say_taxi'):          # 기본판: 현지 말 문장은 짓지 않고 현지 표기만 보여 준다
+                    say = ' <span class="say">%s</span>' % pd.cfg['say_taxi'].format(local=esc(zh0))
+                else:
+                    say = (' <span class="say">기사님께: <span class="kai">請到%s</span> — %s%s 가 주세요</span>'
+                           % (esc(zh0), esc(cut(nxt['name'], 16)), josa_ro(cut(nxt['name'], 16))))
             rows.append({'kind': 'mv', 'time': hm(l['dep']) if l.get('dep') is not None else it['ts'], 'time_note': '',
                          'what_html': '%s → %s%s' % (esc(mk), esc(nxt['name']), say), 'what_cls': '',
-                         'cost_html': '%s <span class="dur">%s</span> · %s' % (esc(mk), esc(d), fares.get(l['mode'], '⏳'))})
+                         'cost_html': '%s <span class="dur">%s</span> · %s' % (esc(mk), esc(d), itinerary.fare(pd, l['mode']))})
     if day.get('opt'):
         rows.append({'kind': 'opt', 'time': 'OPTION', 'time_note': '', 'what_html': esc(day['opt']), 'what_cls': '', 'cost_html': '—'})
     if day['move'] == 'car':
@@ -403,6 +444,10 @@ def build_day(cx, i):
     return sec
 
 
+WX_LINE = {'더위': '이 날은 더위가 심함 — 얇게 입고 모자 · 물 · 그늘에서 쉬기',
+           '추위': '이 날은 추위가 심함 — 한 겹 더 · 장갑 · 핫팩'}
+
+
 def _scene(cx, n, date, day, it, k, sun):
     pd = cx.pd
     lk = day['look']
@@ -411,7 +456,24 @@ def _scene(cx, n, date, day, it, k, sun):
     lvl = lk.get('level') or ('★★' if star else '★')
     t = lk.get('t') or it['ts']
     pl = it['name']
-    line = '%s · %s %s · %s <span class="lv">%s</span>' % (esc(ent.get('time_of_day') or ''), md(date), esc(t), esc(pl), esc(lvl))
+    gen = bool(pd.meta.get('generic'))
+    tod, light_note, weather = ent.get('time_of_day') or '', ent.get('light_note') or '', '그림 속 날씨: %s' % (ent.get('weather_drawn') or '⏳')
+    if gen:     # 기본판: 그림은 인물만(빛 · 배경 없음) — 빛과 기온 글은 그날 그 시각으로 쓴다
+        from . import generic as _g
+        t_ = tmin((t or '').split('–')[0])
+        tod, light_note = _g.scene_light(sun, t_, bool((it['place'] or {}).get('indoor')))
+        tc = _g.temp_at(pd, t_, tmin(sun.get('sunrise') or ''))
+        weather = ('이 시각 평년 기온 어림 %d° 안팎 ⏳ · %s 옷차림' % (round(tc), _g.BAND_KO[_g.band(tc)])) if tc is not None else '기온은 출발 전 예보로 ⏳'
+        if lk.get('wx') in WX_LINE:     # 여행 중 반영 · 추위 · 더위 — 평년 기온 말 대신 손님이 겪는 날씨(띠 「챙길 것」과 같은 말)
+            weather = WX_LINE[lk['wx']]
+        weather += ' · 그림은 옷차림 참고용'
+    if lk.get('tod'):               # 여행 중 반영으로 코디를 다른 곳 · 시각으로 옮긴 판 — 그림 대신 실제 시간대 · 빛을 적는다
+        tod = lk['tod']
+    if lk.get('light'):
+        light_note = lk['light']
+    if lk.get('drawn'):
+        weather = lk['drawn']
+    line = '%s · %s %s · %s <span class="lv">%s</span>' % (esc(tod), md(date), esc(t), esc(pl), esc(lvl))
     if (it['place'] or {}).get('cat') == 'sun' and 'sz-shortday' in cx.season_ids:
         line += ' <a class="tag" href="#sz-shortday">🌿 일몰 %s</a>' % sun['sunset']
     # 빛 맞춤(경고만)
@@ -425,17 +487,19 @@ def _scene(cx, n, date, day, it, k, sun):
         bad = not (ss - 90 <= t0 <= ss + 10)
     elif light == 'day' and gs:
         bad = t0 >= gs
-    if bad:
+    if bad and not gen:
         cx.warn('%d일 코디 %s: 그림의 빛(%s)과 시각 %s 이 안 맞음' % (n, lk['card'], light, t))
     w = ent.get('woman') or {}
     from ..cards import look_lines
-    its, shoes = look_lines(ent)
+    its, shoes = look_lines(ent, same=bool(lk.get('night')))   # 첫 판의 글은 그대로(바이트 불변) · 다시 고른 코디만 같은 옷을 한 번씩
     items = ''.join('<li>%s</li>' % esc(x) for x in its)
     pal = ''.join('<span class="sw" style="--c:%s">%s</span>' % (x.get('hex'), esc(x.get('name')))
                   for x in (w.get('palette') or [])[:5] if re.match(r'^#[0-9A-Fa-f]{3,8}$', str(x.get('hex', ''))))
     c3 = '<h4>신발 먼저</h4><p class="shoe">%s</p><p>%s</p>' % (esc(shoes), esc(w.get('extras') or ''))
     if lk.get('mom'):
         c3 += '<p class="small">%s</p>' % esc(lk['mom'])
+    if lk.get('each'):   # 일행 각자 — 그림은 한 사람 예시라 구성원별 옷은 글로
+        c3 += '<h4>우리 일행</h4><ul class="each">%s</ul><p class="small">그림은 옷 고르는 예시 한 벌</p>' % ''.join('<li>%s</li>' % esc(x) for x in lk['each'])
     if 'knee' in cx.brief['trip']['tags']:
         c3 += '<p class="small">굽 낮고 미끄럽지 않은 신발이 먼저 — 그림은 비슷한 코디</p>'
     if pal:
@@ -444,9 +508,10 @@ def _scene(cx, n, date, day, it, k, sun):
             'line_html': line,
             'look_card': {'id': lk['card'], 'code': 'C%d' % k, 'level': lvl, 'title': cut(lk.get('title') or day['big'], 30),
                           'time': '%s %s · %s' % (mmdd_dot(date).replace('.', '/'), DOW_EN[date.weekday()], t),
-                          'place': cut(pl + (' · ' + it['note'] if it['note'] and it['note'] != lk.get('title') else ''), 40)},
-            'cols': ['<h4>장면</h4><p>%s</p><h4>빛</h4><p>%s</p><p class="small">그림 속 날씨: %s</p>' % (
-                         esc(lk.get('scene') or day['big']), esc(ent.get('light_note') or ''), esc(ent.get('weather_drawn') or '⏳')),
+                          'place': cut(pl + (' · ' + it['note'] if it['note'] and it['note'] != lk.get('title') else ''), 40),
+                          **({'same': True} if lk.get('night') else {})},
+            'cols': ['<h4>장면</h4><p>%s</p><h4>빛</h4><p>%s</p><p class="small">%s</p>' % (
+                         esc(lk.get('scene') or day['big']), esc(light_note), esc(weather)),
                      '<h4>The Look</h4><ol>%s</ol>' % items, c3]}
 
 
@@ -463,7 +528,7 @@ def _meal(cx, n, i, date, day, it, k, prev_name):
     rel = cx.brief['trip']['rel']
     dish = pd.foods.get(ml['dish']) if ml.get('dish') else None
     dz = (dish or {}).get('dish') or {}
-    title = ml.get('title') or cut(dz.get('ko') or (ml['must'][0] if ml['must'] else short_name(it['name'])), 30)
+    title = ml.get('title') or cut(ml.get('dish_name') or dz.get('ko') or (ml['must'][0] if ml['must'] else short_name(it['name'])), 30)
     fields = []
     if ml.get('want'):
         fields.append({'k': '원하는 경험', 'v': esc(ml['want'])})
@@ -477,6 +542,8 @@ def _meal(cx, n, i, date, day, it, k, prev_name):
             cx.warn('%d일 %s: %s(%s)은 휴무일' % (n, it['name'], md(date), dow(date)))
     fields.append({'k': '1순위', 'v': first})
     must = list(ml['must'])
+    if not must and ml.get('dish_name'):        # 기본판: 요리 이름(+ 현지 표기)이 곧 ★필수
+        must = ['%s%s' % (ml['dish_name'], (' ' + ml['dish_local']) if ml.get('dish_local') else '')]
     lis = []
     use_card = (i, it['meal']) in cx.food_alloc and dish is not None
     dish_star = False
@@ -501,12 +568,32 @@ def _meal(cx, n, i, date, day, it, k, prev_name):
         ko_ = cut(re.split(r'\s+—\s+|\s+-\s+', re.sub(r'[㐀-鿿，、]+', ' ', must[0]))[0].strip(' ·,'), 20)
     else:
         zh_, ko_ = [], ''
-    if zh_:
+    # 여행 중 「빼 주세요」 한 재료(trip.avoid)가 이 끼니 ⛔ 에 있으면 주문 줄에 빼 달라는 말을 넣는다 — avoid 가 없는 판은 그대로
+    av = [w for w in (cx.brief['trip'].get('avoid') or []) if isinstance(w, str) and w and w in (ml.get('no') or '')]
+    av_zh, av_ko = [], []
+    if av:
+        from . import react as _react
+        for w in av:
+            loc = [x for x in _react.synonyms(pd, w) if re.fullmatch(r'[㐀-鿿]{1,6}', x)]
+            loc = [x for x in loc if len(x) >= 2] or loc
+            if loc and not pd.meta.get('generic'):
+                av_zh.append(loc[0])
+            av_ko.append(w)
+    if zh_ and not pd.meta.get('generic'):     # 기본판: 현지 말 주문 문장은 짓지 않음
         tags = cx.brief['trip']['tags']
-        add_zh = ('，少油' if 'no_oily' in tags else '') + ('，不要辣' if 'no_spicy' in tags else '')
-        add_ko = ' · '.join(x for x in (('기름 적게' if 'no_oily' in tags else ''), ('맵지 않게' if 'no_spicy' in tags else '')) if x)
+        add_zh = ('，少油' if 'no_oily' in tags else '') + ('，不要辣' if 'no_spicy' in tags else '') + ''.join('，不要%s' % x for x in av_zh)
+        add_ko = ' · '.join(x for x in (('기름 적게' if 'no_oily' in tags else ''), ('맵지 않게' if 'no_spicy' in tags else ''))
+                            + tuple('%s 빼고' % w for w in av_ko) if x)
         fields.append({'k': '주문 한 줄', 'v': '<span class="say">請給我%s%s，謝謝。</span>%s%s' % (
-            esc(zh_[0]), add_zh, (' — %s 주세요' % esc(ko_)) if ko_ else '', (' (%s)' % add_ko) if add_ko else '')})
+            esc(zh_[0]), esc(add_zh), (' — %s 주세요' % esc(ko_)) if ko_ else '', (' (%s)' % esc(add_ko)) if add_ko else '')})
+    elif av_zh:                                # 요리 한자는 없지만 뺄 재료의 현지 표기가 있으면 그 말만
+        fields.append({'k': '주문 한 줄', 'v': '<span class="say">請不要加%s，謝謝。</span> — %s 빼 주세요' % (
+            esc('、'.join(av_zh)), esc(' · '.join(av_ko)))})
+    elif av_ko:                                # 현지 말을 모르면 한국어 칸만 — 현지 말 문장을 지어내지 않는다
+        fields.append({'k': '빼 달라는 말', 'v': '%s 빼 주세요 — 현지 말 표현은 ⏳ 확인 필요' % esc(' · '.join(av_ko))})
+    if ml.get('gyeol'):                         # 기본판: 끼니의 결(앞 끼니와 다른지)
+        fields.append({'k': '결', 'v': esc(ml['gyeol']) + (' — 앞 끼니와 같은 결' if ml.get('gyeol_same') else
+                                                          (' <span class="small">← 앞 끼니(%s)와 다른 결</span>' % esc(ml['gyeol_prev'])) if ml.get('gyeol_prev') else '')})
     if ml.get('no'):
         fields.append({'k': '⛔', 'v': esc(ml['no'])})
     if ml.get('price'):
@@ -555,4 +642,8 @@ def _meal(cx, n, i, date, day, it, k, prev_name):
         foot = ('⛔ %s 빼고' % cut(ml['no'], 26)) if ml.get('no') else ''
         blk['food_card'] = {'id': ml['dish'], 'track': 'TRACK M%d · %s %s · %s' % (k, mmdd_dot(date).replace('.', '/'), DOW_EN[date.weekday()], it['ts']),
                             'place': cut('%s %s' % (it['name'], it['zh']), 34), 'code': 'M%d' % k, 'note': note[:3], 'foot': foot}
+        if ml.get('dish_name'):                 # 기본판: 그림은 비슷한 요리 — 이름 줄은 실제 요리로 채우고 그렇다고 적는다
+            blk['food_card']['dish'] = {'title': ml.get('dish_local') or ml['dish_name'],
+                                        'ko': ml['dish_name'] if ml.get('dish_local') else '', 'like': '그림은 비슷한 요리'}
+            blk['food_card']['note'] = wrap_lines(ml.get('why') or ml.get('gyeol') or '', 18, 2)
     return blk

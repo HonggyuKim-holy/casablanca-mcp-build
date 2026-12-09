@@ -1,0 +1,458 @@
+{
+ "id": "world",
+ "kind": "generic",
+ "city": "",
+ "month": "",
+ "note": "어느 도시·달이든 쓰는 공용 재료(기본판). 도시 사실(좌표 · 시간대 · 통화 · 기후 · 제철)은 브리프 city · places 칸이 채운다.",
+ "style_pack": "casablanca-world",
+ "fonts": {
+  "display": [
+   "Noto Serif TC 900",
+   "Bodoni Moda"
+  ],
+  "serif_ko": "Gowun Batang",
+  "body": "Casa Sans",
+  "hand": [
+   "Casa Pen",
+   "LXGW WenKai TC"
+  ]
+ },
+ "palette": {
+  "tamsui-dusk": "#E9A07A",
+  "guanyin-violet": "#8E7BA3",
+  "river-silt": "#5F7C82",
+  "night-river": "#1E2836",
+  "lantern-gold": "#C9A15A",
+  "redbrick-fort": "#A4472F",
+  "mullet-roe": "#C8682A",
+  "tangyuan-white": "#F5EFE4",
+  "sulphur-steam": "#B9C7A2",
+  "miscanthus-silver": "#D8D2C2",
+  "northeast-rain": "#6E8594",
+  "paper-coldpress": "#F3ECDF",
+  "sepia-ink": "#3B2A24",
+  "skin-flat": "#F4E3D3"
+ },
+ "svg": {
+  "cover_desk_plain_winter": {
+   "viewBox": "0 0 1600 900",
+   "bytes": 29274,
+   "label": "표지 — 두 사람 뒷모습 · winter"
+  },
+  "cover_desk_scenery_winter": {
+   "viewBox": "0 0 1600 900",
+   "bytes": 28468,
+   "label": "표지 — 풍경만 · winter"
+  },
+  "cover_desk_plain_spring": {
+   "viewBox": "0 0 1600 900",
+   "bytes": 29274,
+   "label": "표지 — 두 사람 뒷모습 · spring"
+  },
+  "cover_desk_scenery_spring": {
+   "viewBox": "0 0 1600 900",
+   "bytes": 28468,
+   "label": "표지 — 풍경만 · spring"
+  },
+  "cover_desk_plain_summer": {
+   "viewBox": "0 0 1600 900",
+   "bytes": 29274,
+   "label": "표지 — 두 사람 뒷모습 · summer"
+  },
+  "cover_desk_scenery_summer": {
+   "viewBox": "0 0 1600 900",
+   "bytes": 28468,
+   "label": "표지 — 풍경만 · summer"
+  },
+  "cover_desk_plain_autumn": {
+   "viewBox": "0 0 1600 900",
+   "bytes": 29274,
+   "label": "표지 — 두 사람 뒷모습 · autumn"
+  },
+  "cover_desk_scenery_autumn": {
+   "viewBox": "0 0 1600 900",
+   "bytes": 28468,
+   "label": "표지 — 풍경만 · autumn"
+  },
+  "cover_desk_plain_tropic": {
+   "viewBox": "0 0 1600 900",
+   "bytes": 29274,
+   "label": "표지 — 두 사람 뒷모습 · tropic"
+  },
+  "cover_desk_scenery_tropic": {
+   "viewBox": "0 0 1600 900",
+   "bytes": 28468,
+   "label": "표지 — 풍경만 · tropic"
+  },
+  "cover_mob_plain_winter": {
+   "viewBox": "0 0 750 1624",
+   "bytes": 28754,
+   "label": "표지 — 두 사람 뒷모습 · winter"
+  },
+  "cover_mob_scenery_winter": {
+   "viewBox": "0 0 750 1624",
+   "bytes": 27948,
+   "label": "표지 — 풍경만 · winter"
+  },
+  "cover_mob_plain_spring": {
+   "viewBox": "0 0 750 1624",
+   "bytes": 28754,
+   "label": "표지 — 두 사람 뒷모습 · spring"
+  },
+  "cover_mob_scenery_spring": {
+   "viewBox": "0 0 750 1624",
+   "bytes": 27948,
+   "label": "표지 — 풍경만 · spring"
+  },
+  "cover_mob_plain_summer": {
+   "viewBox": "0 0 750 1624",
+   "bytes": 28754,
+   "label": "표지 — 두 사람 뒷모습 · summer"
+  },
+  "cover_mob_scenery_summer": {
+   "viewBox": "0 0 750 1624",
+   "bytes": 27948,
+   "label": "표지 — 풍경만 · summer"
+  },
+  "cover_mob_plain_autumn": {
+   "viewBox": "0 0 750 1624",
+   "bytes": 28754,
+   "label": "표지 — 두 사람 뒷모습 · autumn"
+  },
+  "cover_mob_scenery_autumn": {
+   "viewBox": "0 0 750 1624",
+   "bytes": 27948,
+   "label": "표지 — 풍경만 · autumn"
+  },
+  "cover_mob_plain_tropic": {
+   "viewBox": "0 0 750 1624",
+   "bytes": 28754,
+   "label": "표지 — 두 사람 뒷모습 · tropic"
+  },
+  "cover_mob_scenery_tropic": {
+   "viewBox": "0 0 750 1624",
+   "bytes": 27948,
+   "label": "표지 — 풍경만 · tropic"
+  },
+  "look_w01": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 74014,
+   "label": "코디(여자 한 명) — 카멜 울 코트 + 버건디 새틴 스커트"
+  },
+  "look_w02": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 60953,
+   "label": "코디(여자 한 명) — 주황 케이블 니트 + 차콜 크롭 슬랙스"
+  },
+  "look_w03": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 73359,
+   "label": "코디(여자 한 명) — 주황 니트 + 청록 울 케이프"
+  },
+  "look_w04": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 79194,
+   "label": "코디(여자 한 명) — 브르통 줄무늬 니트 + 인디고 데님 + 카키 파카"
+  },
+  "look_w05": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 34801,
+   "label": "코디(여자 한 명) — 브르통 줄무늬 니트 + 카키 방수 파카"
+  },
+  "look_w06": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 34692,
+   "label": "코디(여자 한 명) — 줄무늬 니트 + 체크 울 블랭킷 숄"
+  },
+  "look_w07": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 29822,
+   "label": "코디(여자 한 명) — 네이비 롱 코트 망토 + 앰버 새틴 원피스"
+  },
+  "look_w08": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 67207,
+   "label": "코디(여자 한 명) — 네이비 롱 코트 + 앰버 새틴 원피스"
+  },
+  "look_w09": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 35305,
+   "label": "코디(여자 한 명) — 네이비 롱 코트 + 앰버 새틴 원피스"
+  },
+  "look_w11": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 87635,
+   "label": "코디(두 사람) — 숲색 실크 셔츠 + 생지 데님 + 오트 카디건"
+  },
+  "look_w11s": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 54018,
+   "label": "코디(한 사람) — 숲색 실크 셔츠 + 생지 데님 + 오트 카디건"
+  },
+  "look_w12": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 83423,
+   "label": "코디(두 사람) — 머스터드 아노락 + 트레킹 팬츠"
+  },
+  "look_w12s": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 48849,
+   "label": "코디(한 사람) — 머스터드 아노락 + 트레킹 팬츠"
+  },
+  "look_w13": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 84712,
+   "label": "코디(두 사람) — 샴브레이 셔츠 원피스"
+  },
+  "look_w13s": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 45612,
+   "label": "코디(한 사람) — 샴브레이 셔츠 원피스"
+  },
+  "look_w14": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 79271,
+   "label": "코디(두 사람) — 코랄 리넨 점프슈트"
+  },
+  "look_w14s": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 48330,
+   "label": "코디(한 사람) — 코랄 리넨 점프슈트"
+  },
+  "look_w16": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 88875,
+   "label": "코디(두 사람) — 브르통 티 + 흰 크롭 진 + 바람막이"
+  },
+  "look_w16s": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 51167,
+   "label": "코디(한 사람) — 브르통 티 + 흰 크롭 진 + 바람막이"
+  },
+  "look_w17": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 82793,
+   "label": "코디(두 사람) — 라즈베리 랩 원피스"
+  },
+  "look_w17s": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 46549,
+   "label": "코디(한 사람) — 라즈베리 랩 원피스"
+  },
+  "look_w18": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 83321,
+   "label": "코디(두 사람) — 숲색 리넨 팬츠 + 흰 박시 티"
+  },
+  "look_w18s": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 50968,
+   "label": "코디(한 사람) — 숲색 리넨 팬츠 + 흰 박시 티"
+  },
+  "look_w20": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 73971,
+   "label": "코디(두 사람) — 체리색 실크 셔츠 + 리넨 스커트 + 밀짚모자"
+  },
+  "look_w20s": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 43985,
+   "label": "코디(한 사람) — 체리색 실크 셔츠 + 리넨 스커트 + 밀짚모자"
+  },
+  "look_w21": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 70511,
+   "label": "코디(두 사람) — 청록 티어드 맥시 + 흰 아일렛 블라우스"
+  },
+  "look_w21s": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 41037,
+   "label": "코디(한 사람) — 청록 티어드 맥시 + 흰 아일렛 블라우스"
+  },
+  "look_w22": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 92425,
+   "label": "코디(두 사람) — 연어색 후드 파카 + 메리노 터틀넥"
+  },
+  "look_w22s": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 52969,
+   "label": "코디(한 사람) — 연어색 후드 파카 + 메리노 터틀넥"
+  },
+  "look_w23": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 81016,
+   "label": "코디(두 사람) — 아이보리 새틴 슬립 원피스 + 카멜 트렌치"
+  },
+  "look_w23s": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 43213,
+   "label": "코디(한 사람) — 아이보리 새틴 슬립 원피스 + 카멜 트렌치"
+  },
+  "look_w24": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 66787,
+   "label": "코디(두 사람) — 오트밀 니트 팬츠 + 네이비 롱 카디건"
+  },
+  "look_w24s": {
+   "viewBox": "0 0 1200 900",
+   "bytes": 37716,
+   "label": "코디(한 사람) — 오트밀 니트 팬츠 + 네이비 롱 카디건"
+  },
+  "food_g01": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 108573,
+   "label": "음식 — 맑은 국물 면"
+  },
+  "food_g02": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 96115,
+   "label": "음식 — 진한 국물 면"
+  },
+  "food_g03": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 124596,
+   "label": "음식 — 삶은 고기 한 접시"
+  },
+  "food_g04": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 118286,
+   "label": "음식 — 맑은 전골 냄비"
+  },
+  "food_g05": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 62535,
+   "label": "음식 — 죽과 데친 채소"
+  },
+  "food_g06": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 75949,
+   "label": "음식 — 쪄 낸 게 · 해산물"
+  },
+  "food_g07": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 84281,
+   "label": "음식 — 파스타와 와인"
+  },
+  "food_g08": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 51937,
+   "label": "음식 — 따뜻한 차와 과일"
+  },
+  "food_g09": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 58792,
+   "label": "음식 — 조림 정찬 한 접시"
+  },
+  "food_g10": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 103605,
+   "label": "음식 — 맑은 국물 경단 · 완자"
+  },
+  "food_g11": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 91204,
+   "label": "음식 — 작은 안주 접시"
+  },
+  "food_g21": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 14520,
+   "label": "음식 — 생선 구이와 화이트 와인"
+  },
+  "food_g23": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 13748,
+   "label": "음식 — 코스 요리 한 접시"
+  },
+  "food_g25": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 95715,
+   "label": "음식 — 덮밥"
+  },
+  "food_g26": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 39145,
+   "label": "음식 — 작은 접시 여럿"
+  },
+  "food_g27": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 13035,
+   "label": "음식 — 파르페와 커피"
+  },
+  "food_g28": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 27867,
+   "label": "음식 — 튀김"
+  },
+  "food_g29": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 25269,
+   "label": "음식 — 생선 숯불구이"
+  },
+  "food_g30": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 17973,
+   "label": "음식 — 샌드위치 도시락"
+  },
+  "food_g31": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 14672,
+   "label": "음식 — 수프와 샐러드"
+  },
+  "food_g32": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 12465,
+   "label": "음식 — 구운 고기 메인과 레드 와인"
+  },
+  "food_g33": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 10254,
+   "label": "음식 — 커피와 빵"
+  },
+  "food_g34": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 240263,
+   "label": "음식 — 조개 찜"
+  },
+  "food_g35": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 16513,
+   "label": "음식 — 스테이크와 레드 와인"
+  },
+  "food_g36": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 22771,
+   "label": "음식 — 치즈 보드와 와인"
+  },
+  "food_g37": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 14537,
+   "label": "음식 — 타코"
+  },
+  "food_g38": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 16604,
+   "label": "음식 — 수프와 샌드위치"
+  },
+  "food_g39": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 14084,
+   "label": "음식 — 생선 정찬과 와인"
+  },
+  "food_g40": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 18115,
+   "label": "음식 — 아침 커피와 과일"
+  },
+  "food_g41": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 18349,
+   "label": "음식 — 진한 국물 라멘"
+  },
+  "food_g42": {
+   "viewBox": "0 0 900 1100",
+   "bytes": 28217,
+   "label": "음식 — 과일과 샴페인"
+  }
+ }
+}

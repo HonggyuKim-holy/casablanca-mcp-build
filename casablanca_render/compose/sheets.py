@@ -27,7 +27,10 @@ def front(cx):
     headline_html = safe_inline(trip['headline']) if trip['headline'] else '%s의 <em>%d일</em>' % (esc(rel), N)
     star = cx.star
     sd = b['days'][star - 1]
-    title = trip['title'] or '%s, %s 그리고 %s' % (city, cut(b['days'][0]['title'], 16), cut(sd['title'], 16))
+    # 별 날이 첫날이면 같은 제목이 두 번 나오지 않게 마지막 날과 잇는다
+    sd2 = sd if star > 1 or N == 1 else b['days'][-1]
+    title = trip['title'] or ('%s, %s 그리고 %s' % (city, cut(b['days'][0]['title'], 16), cut(sd2['title'], 16)) if sd2 is not b['days'][0]
+                              else '%s, %s' % (city, cut(b['days'][0]['title'], 16)))
     d1 = cx.end_date
     span = '%s–%s' % (dotted(d0), mmdd_dot(d1)) if cx.total > 1 else dotted(d0)
     meta_title = '%s — %s · %s' % (strip_tags(headline_html), title, span)
@@ -51,7 +54,7 @@ def front(cx):
             a = pd.cfg.get('areas', {}).get(((it['place'] or {}).get('area')) or '')
             if a and a not in areas:
                 areas.append(a)
-    place_line = ' · '.join([pd.cfg.get('city_zh')] + areas[:1])
+    place_line = ' · '.join(x for x in [pd.cfg.get('city_zh')] + areas[:1] if x)
     dl = s0['day_length_min']
     side = 'A' if star <= -(-N // 2) else 'B'
     sol = cx.solstice_day()
@@ -60,12 +63,12 @@ def front(cx):
         foot = '마지막 날 새벽' if k == N else '첫날 새벽' if k == 1 else '%d일째 새벽' % k
         badge = {'head': '冬至', 'lines': [md(cx.dates[k - 1]), pd.cfg['solstice']['time']], 'foot': foot}
     else:
-        badge = {'head': '日落', 'lines': [md(cx.dates[star - 1]), ssun['sunset']], 'foot': '★★ 날의 일몰'}
+        badge = {'head': pd.cfg.get('badge_sunset', '日落'), 'lines': [md(cx.dates[star - 1]), ssun['sunset']], 'foot': '★★ 날의 일몰'}
     cover = dict(pd.cfg.get('climate', {}))
     cover.update({
         'sr_title': meta_title,
-        'svg_desk': 'cover_desk_plain' if trip['couple'] else 'cover_desk_scenery',
-        'svg_mob': 'cover_mob_plain' if trip['couple'] else 'cover_mob_scenery',
+        'svg_desk': ('cover_desk_plain' if trip['couple'] else 'cover_desk_scenery') + pd.cfg.get('cover_suffix', ''),
+        'svg_mob': ('cover_mob_plain' if trip['couple'] else 'cover_mob_scenery') + pd.cfg.get('cover_suffix', ''),
         'headline_html': headline_html, 'title': esc(title),
         'dates': '%s — %s' % (dotted(d0), mmdd_dot(d1)) if cx.total > 1 else dotted(d0),
         'place_line': place_line,
@@ -77,8 +80,69 @@ def front(cx):
         'record_arc': 'SIDE %s · TRACK %d · %s %s · %s · 33⅓ R.P.M. ·' % (side, star, mmdd_dot(cx.dates[star - 1]), DOW_EN[cx.dates[star - 1].weekday()], zh_star),
         'seal': 'PRIVATE PRESSING · %s · %02d%02d ·' % (pd.cfg.get('city_en'), d0.month, d0.day),
     })
-    art = {'pack': '오리지널 · %s %s' % (city, pd.meta.get('month')), 'fonts': pd.meta.get('fonts'), 'palette': pd.meta.get('palette')}
+    if pd.meta.get('generic'):
+        cover['city_mark'] = city_mark(cx)
+    art = {'pack': ('공용 그림 · %s %s' if pd.meta.get('generic') else '오리지널 · %s %s') % (city, pd.meta.get('month')), 'fonts': pd.meta.get('fonts'), 'palette': pd.meta.get('palette')}
     return meta, nav, cover, art
+
+
+def _is_cjk(s):
+    return bool(s) and all(0x3040 <= ord(ch) <= 0x30ff or 0x3400 <= ord(ch) <= 0x9fff or 0xac00 <= ord(ch) <= 0xd7a3 for ch in s if not ch.isspace())
+
+
+def city_mark(cx):
+    """기본판 표지의 도시 표식 — 그림은 공용이어도 표지가 도시마다 달라지게 하는 것들(전부 계산 · 새 그림 없음).
+
+    big = 현지 글자 도시 이름(한자 · 가나) 또는 영문 대문자 · sub = 위도 · 경도 · days = 날마다 들르는 곳을 실제 좌표로 찍은 별자리
+    (0~1000 × 0~460 칸) · star = ★★ 날의 해 지는 곳 · hue = 도시 이름에서 정한 색조(도)."""
+    pd = cx.pd
+    local = (pd.cfg.get('city_zh') or '').strip()
+    en = (pd.cfg.get('city_en') or '').strip()
+    if _is_cjk(local) and len(local) <= 6:
+        big, script = local, 'han'
+    else:
+        big, script = (en if en and en != 'TRAVEL' else local or pd.cfg.get('city') or '')[:18].upper(), 'lat'
+    lat, lng = (pd.cfg.get('center') or [0, 0])[:2]
+    sub = '%.2f°%s · %.2f°%s' % (abs(lat), 'N' if lat >= 0 else 'S', abs(lng), 'E' if lng >= 0 else 'W')
+    # 별자리 — 공항·역은 빼고, 혼자 멀리 떨어진 점(근교 당일치기)은 나머지를 뭉개지 않게 뺀다
+    days = []
+    for its in cx.items:
+        row = []
+        for it in its:
+            p = it.get('place') or {}
+            if p.get('ll') and p.get('cat') != 'hub' and p.get('kind') != 'airport' and (not row or row[-1][0] != it['key']):
+                row.append((it['key'], p['ll'][0], p['ll'][1]))
+        days.append(row)
+    pts = {k: (a, b) for row in days for k, a, b in row}
+    out = {'big': big, 'script': script, 'sub': sub, 'days': [], 'star': None, 'hue': _hue(big + sub)}
+    if len(pts) >= 3:
+        import math
+        la = sorted(v[0] for v in pts.values())[len(pts) // 2]
+        lo = sorted(v[1] for v in pts.values())[len(pts) // 2]
+        kx = math.cos(math.radians(la))
+        dist = {k: math.hypot((v[1] - lo) * kx, v[0] - la) for k, v in pts.items()}
+        med = sorted(dist.values())[len(dist) // 2] or 1e-6
+        keep = {k for k, d in dist.items() if d <= 4 * med} if len(pts) > 4 else set(pts)
+        if len(keep) >= 3:
+            xs = [(pts[k][1] - lo) * kx for k in keep]
+            ys = [pts[k][0] - la for k in keep]
+            w, h = (max(xs) - min(xs)) or 1e-6, (max(ys) - min(ys)) or 1e-6
+            sc = min(880 / w, 360 / h)
+            ox, oy = 500 - (max(xs) + min(xs)) / 2 * sc, 230 + (max(ys) + min(ys)) / 2 * sc
+
+            def xy(k):
+                return [int(round(ox + (pts[k][1] - lo) * kx * sc)), int(round(oy - (pts[k][0] - la) * sc))]
+            out['days'] = [[xy(k) for k, _, _ in row if k in keep] for row in days]
+            si = cx.sun_item(cx.star - 1)
+            if si and si.get('key') in keep:
+                out['star'] = xy(si['key'])
+    return out
+
+
+def _hue(seed):
+    """도시마다 다른 색조 — 이름과 좌표에서 정한다(같은 도시는 늘 같은 색)."""
+    import hashlib
+    return (-24, -16, -8, 0, 8, 16, 24)[int(hashlib.sha1(seed.encode('utf-8')).hexdigest(), 16) % 7]
 
 
 # ---------------------------------------------------------------- back
@@ -129,7 +193,7 @@ def back(cx):
     for d in b['days']:
         for ml in d['meals']:
             dz = (pd.foods.get(ml['dish']) or {}).get('dish', {}) if ml.get('dish') else {}
-            foods.append(esc(cut(dz.get('ko') or (ml['must'][0] if ml['must'] else (ml['title'] or '')), 16)))
+            foods.append(esc(cut(ml.get('dish_name') or dz.get('ko') or (ml['must'][0] if ml['must'] else (ml['title'] or '')), 16)))
     books = []
     for d in b['days']:
         for ml in d['meals']:
@@ -198,6 +262,13 @@ def _in_range(d, frm, to):
     return a <= md_ <= z
 
 
+def _avoided(cx, e):
+    """손님이 빼 달라고 한 재료(trip.avoid)의 제철 항목인가 — 계산 항목(해 · 달 · 절기)은 해당 없음."""
+    if not getattr(cx, 'avoid', None) or e.get('computed'):
+        return False
+    return bool(cx.avoid.search(re.sub(r'<[^>]*>', ' ', '%s %s %s' % (e.get('h3') or '', e.get('short') or '', e.get('text') or ''))))
+
+
 def pick_season(cx):
     """실릴 제철 id(날 지면이 링크를 걸기 전에 정함)."""
     pd = cx.pd
@@ -212,6 +283,8 @@ def pick_season(cx):
         if e.get('computed') == 'solstice' and not cx.solstice_day():
             continue
         if e.get('computed') == 'moon' and not _moon_text(cx)[1]:
+            continue
+        if _avoided(cx, e):
             continue
         if e.get('always') or e['id'] in used or e.get('text'):
             out.append(e)
@@ -281,7 +354,8 @@ def season(cx):
     N = len(cx.dates)
     html = ('<div class="kick">Obi Notes · 이 시기 이 땅에서만</div>\n<h2 class="sheet-title">이 %d일에만 있는 것</h2>\n<p class="lead">%s</p>\n<div class="sz-list">\n%s\n</div>'
             % (N, pd.cfg.get('season_lead', ''), '\n'.join(items)))
-    unused = [e for e in pd.cfg.get('season', []) if e not in cx.season_list and e.get('text') and any(_in_range(d, e['from'], e['to']) for d in cx.dates)]
+    unused = [e for e in pd.cfg.get('season', []) if e not in cx.season_list and e.get('text') and any(_in_range(d, e['from'], e['to']) for d in cx.dates)
+              and not _avoided(cx, e)]
     app = []
     if unused:
         app.append({'title': '이번엔 쓰지 않은 제철',
@@ -451,6 +525,9 @@ def alt(cx):
 
 
 # ---------------------------------------------------------------- credits
+DATA_NOTICE = '입력하신 여행 내용(요청 · 취향 · 바뀐 사항)은 더 나은 일정을 위해 저장해 활용합니다. 이름 · 연락처 · 여권 · 카드 번호 같은 식별 정보는 걸러 내고 저장합니다.'
+
+
 def credits(cx):
     pd = cx.pd
     c = pd.cfg.get('credits', {})
@@ -463,7 +540,8 @@ def credits(cx):
          % ''.join('<tr><th>%s</th><td>%s</td></tr>' % (esc(a), esc(b_)) for a, b_ in c.get('art_rows', [])),
          '<h3>서체</h3><div class="tblwrap"><table class="grid-t"><thead><tr><th>역할</th><th>설계한 서체</th><th>이 파일에 실은 것</th></tr></thead><tbody>%s</tbody></table></div><p class="small">%s</p>'
          % (''.join('<tr><td>%s</td><td>%s</td><td>%s</td></tr>' % tuple(esc(x) for x in r) for r in c.get('font_rows', [])), esc(c.get('fonts_note', ''))),
-         '<h3>알려 드릴 것</h3><ul class="small">%s</ul>' % ''.join('<li>%s</li>' % x for x in c.get('notices', []))]
+         '<h3>알려 드릴 것</h3><ul class="small">%s</ul>' % ''.join('<li>%s</li>' % x for x in c.get('notices', [])),
+         '<p class="small">%s</p>' % esc(DATA_NOTICE)]
     pal = ''.join('<span class="sw" style="--c:%s">%s</span>' % (hx, esc(nm)) for hx, nm in c.get('palette', []))
     src_rows = []
     seen = set()

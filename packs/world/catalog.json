@@ -1,0 +1,2968 @@
+{
+ "schema": "casablanca.catalog/1",
+ "pack": "world",
+ "generic": true,
+ "built_by": "tools/build_world_pack.py",
+ "rules": [
+  "공용 그림 — 도시·날짜·가게가 그림에 박혀 있지 않다(요리 이름 · TRACK 줄은 찍을 때 채움)",
+  "음식 그림은 「비슷한 요리」 — 끼니 글이 실제 요리 이름을 말하고, 그림 설명 줄에 「그림은 비슷한 요리」를 적는다"
+ ],
+ "looks": [
+  {
+   "look": "look_w01",
+   "svg_root_id": "look-02",
+   "light": "blue_hour",
+   "temps": [
+    "cool",
+    "cold"
+   ],
+   "kinds": [
+    "waterfront",
+    "walk",
+    "sunset",
+    "city"
+   ],
+   "single": true,
+   "couple": false,
+   "time_of_day": "해 진 뒤",
+   "light_note": "해 진 뒤 푸른 빛 — 밝은 색 한 점이 돋보입니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 저녁",
+   "outfit_family": "카멜 울 코트 + 버건디 새틴 스커트",
+   "woman": {
+    "items": [
+     "버건디 새틴 플리츠 미디 스커트",
+     "초콜릿 파인 게이지 터틀넥(스커트에 넣어) + 크림 실크 스카프 한 번 두름",
+     "카멜 더블페이스 울 코트"
+    ],
+    "shoes": "다크 초콜릿 고무창 방수 레이스업 앵클부츠(굽 3cm)",
+    "extras": "",
+    "palette": [
+     {
+      "name": "버건디",
+      "hex": "#6E2433"
+     },
+     {
+      "name": "카멜",
+      "hex": "#B98A4E"
+     },
+     {
+      "name": "초콜릿",
+      "hex": "#2E2220"
+     },
+     {
+      "name": "크림",
+      "hex": "#F2EADB"
+     }
+    ]
+   },
+   "man_line": "",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "taipei"
+  },
+  {
+   "look": "look_w02",
+   "svg_root_id": "look-04",
+   "light": "day",
+   "temps": [
+    "cool",
+    "mild"
+   ],
+   "kinds": [
+    "market",
+    "city",
+    "walk",
+    "breakfast"
+   ],
+   "single": true,
+   "couple": false,
+   "time_of_day": "낮",
+   "light_note": "한낮의 고른 빛 — 색이 그대로 보입니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 낮",
+   "outfit_family": "주황 케이블 니트 + 차콜 크롭 슬랙스",
+   "woman": {
+    "items": [
+     "차콜 울 크롭 스트레이트 슬랙스",
+     "주황 케이블 피셔맨 니트"
+    ],
+    "shoes": "방수 레이스업 앵클부츠(굽 3cm)",
+    "extras": "",
+    "palette": [
+     {
+      "name": "주황",
+      "hex": "#C8682A"
+     },
+     {
+      "name": "크림",
+      "hex": "#F2EADB"
+     },
+     {
+      "name": "차콜",
+      "hex": "#3A3836"
+     },
+     {
+      "name": "다크 초콜릿",
+      "hex": "#3D2A22"
+     }
+    ]
+   },
+   "man_line": "",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "taipei"
+  },
+  {
+   "look": "look_w03",
+   "svg_root_id": "look-06",
+   "light": "sunset",
+   "temps": [
+    "cool",
+    "cold"
+   ],
+   "kinds": [
+    "view",
+    "nature",
+    "sunset",
+    "mountain"
+   ],
+   "single": true,
+   "couple": false,
+   "time_of_day": "해 질 녘",
+   "light_note": "해 지기 전 금빛 — 따뜻한 색이 살아납니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 해 질 녘",
+   "outfit_family": "주황 니트 + 청록 울 케이프",
+   "woman": {
+    "items": [
+     "크롭 슬랙스 + 얇은 발열 레깅스",
+     "주황 니트 + 청록 케이프",
+     "크림 캐시미어 큰 스카프를 어깨 숄로, 한쪽 끝은 바람에 · 비니는 손에"
+    ],
+    "shoes": "방수 앵클부츠",
+    "extras": "",
+    "palette": [
+     {
+      "name": "청록",
+      "hex": "#2F5E5C"
+     },
+     {
+      "name": "크림",
+      "hex": "#F2EADB"
+     },
+     {
+      "name": "주황",
+      "hex": "#C8682A"
+     },
+     {
+      "name": "차콜",
+      "hex": "#3A3836"
+     }
+    ]
+   },
+   "man_line": "",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "taipei"
+  },
+  {
+   "look": "look_w04",
+   "svg_root_id": "look-08",
+   "light": "day",
+   "temps": [
+    "cool",
+    "mild"
+   ],
+   "kinds": [
+    "sea",
+    "harbor",
+    "walk"
+   ],
+   "single": true,
+   "couple": false,
+   "time_of_day": "낮",
+   "light_note": "한낮의 고른 빛 — 색이 그대로 보입니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 낮",
+   "outfit_family": "브르통 줄무늬 니트 + 인디고 데님 + 카키 파카",
+   "woman": {
+    "items": [
+     "인디고 하이웨이스트 와이드 데님",
+     "흑백 브르통 줄무늬 니트(크림 바탕에 먹색 줄)",
+     "카키 방수 후드 파카"
+    ],
+    "shoes": "고무창 방수 레이스업 앵클부츠(굽 3cm)",
+    "extras": "",
+    "palette": [
+     {
+      "name": "카키",
+      "hex": "#6F6B45"
+     },
+     {
+      "name": "인디고",
+      "hex": "#34486A"
+     },
+     {
+      "name": "크림",
+      "hex": "#EDE6D6"
+     },
+     {
+      "name": "다크 초콜릿",
+      "hex": "#3D2A22"
+     }
+    ]
+   },
+   "man_line": "",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "taipei"
+  },
+  {
+   "look": "look_w05",
+   "svg_root_id": "look-09",
+   "light": "day",
+   "temps": [
+    "cool",
+    "mild"
+   ],
+   "kinds": [
+    "sea",
+    "nature",
+    "walk",
+    "view"
+   ],
+   "single": true,
+   "couple": false,
+   "time_of_day": "낮",
+   "light_note": "한낮의 고른 빛 — 색이 그대로 보입니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 낮",
+   "outfit_family": "브르통 줄무늬 니트 + 카키 방수 파카",
+   "woman": {
+    "items": [
+     "흑백 브르통 줄무늬 니트 위 카키 방수 파카(열어)",
+     "인디고 와이드 데님",
+     "벽돌 리브 비니를 한 손으로 누르며"
+    ],
+    "shoes": "고무창 방수 레이스업 앵클부츠",
+    "extras": "",
+    "palette": [
+     {
+      "name": "크림",
+      "hex": "#EDE6D6"
+     },
+     {
+      "name": "카키",
+      "hex": "#6F6B45"
+     },
+     {
+      "name": "인디고",
+      "hex": "#34486A"
+     },
+     {
+      "name": "벽돌 비니",
+      "hex": "#A4472F"
+     }
+    ]
+   },
+   "man_line": "",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "taipei"
+  },
+  {
+   "look": "look_w06",
+   "svg_root_id": "look-10",
+   "light": "sunset",
+   "temps": [
+    "cold",
+    "cool"
+   ],
+   "kinds": [
+    "sea",
+    "sunset",
+    "harbor"
+   ],
+   "single": true,
+   "couple": false,
+   "time_of_day": "해 질 녘",
+   "light_note": "해 지기 전 금빛 — 따뜻한 색이 살아납니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 해 질 녘",
+   "outfit_family": "줄무늬 니트 + 체크 울 블랭킷 숄",
+   "woman": {
+    "items": [
+     "벽돌·크림·금선 체크 울 블랭킷 숄(약 130×190cm)을 어깨부터 허벅지까지 코쿤처럼"
+    ],
+    "shoes": "방수 레이스업 부츠",
+    "extras": "",
+    "palette": [
+     {
+      "name": "벽돌 체크",
+      "hex": "#A4472F"
+     },
+     {
+      "name": "크림",
+      "hex": "#EDE6D6"
+     },
+     {
+      "name": "카키",
+      "hex": "#6F6B45"
+     },
+     {
+      "name": "인디고",
+      "hex": "#34486A"
+     }
+    ]
+   },
+   "man_line": "",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "taipei"
+  },
+  {
+   "look": "look_w07",
+   "svg_root_id": "look-13",
+   "light": "day",
+   "temps": [
+    "cool",
+    "mild"
+   ],
+   "kinds": [
+    "landmark",
+    "city",
+    "walk",
+    "museum"
+   ],
+   "single": true,
+   "couple": false,
+   "time_of_day": "낮",
+   "light_note": "한낮의 고른 빛 — 색이 그대로 보입니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 낮",
+   "outfit_family": "네이비 롱 코트 망토 + 앰버 새틴 원피스",
+   "woman": {
+    "items": [
+     "네이비 울 캐시미어 롱 코트를 소매를 비워 망토처럼",
+     "앰버 새틴 바이어스 원피스 · 짙은 네이비 타이츠",
+     "크림 실크 스카프를 목 옆으로 반다나처럼 · 대모 캣아이 선글라스는 머리 위에"
+    ],
+    "shoes": "다크 초콜릿 방수 앵클부츠(굽 3cm)",
+    "extras": "",
+    "palette": [
+     {
+      "name": "네이비",
+      "hex": "#22304A"
+     },
+     {
+      "name": "앰버 새틴",
+      "hex": "#C0662E"
+     },
+     {
+      "name": "크림",
+      "hex": "#EFE5D3"
+     },
+     {
+      "name": "다크 초콜릿",
+      "hex": "#3D2A22"
+     }
+    ]
+   },
+   "man_line": "",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "taipei"
+  },
+  {
+   "look": "look_w08",
+   "svg_root_id": "look-c12p",
+   "light": "day",
+   "temps": [
+    "mild",
+    "cool"
+   ],
+   "kinds": [
+    "landmark",
+    "garden",
+    "city"
+   ],
+   "single": true,
+   "couple": false,
+   "time_of_day": "낮",
+   "light_note": "한낮의 고른 빛 — 색이 그대로 보입니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 낮",
+   "outfit_family": "네이비 롱 코트 + 앰버 새틴 원피스",
+   "woman": {
+    "items": [
+     "네이비 롱 코트를 소매 비워 망토로",
+     "앰버 새틴 원피스 · 짙은 네이비 타이츠",
+     "크림 실크 스카프는 목 옆으로 · 대모 캣아이 선글라스는 머리 위 · 쪽머리와 금 링"
+    ],
+    "shoes": "다크 초콜릿 방수 앵클부츠(굽 3cm)",
+    "extras": "",
+    "palette": [
+     {
+      "name": "네이비",
+      "hex": "#22304A"
+     },
+     {
+      "name": "앰버 새틴",
+      "hex": "#C0662E"
+     },
+     {
+      "name": "크림",
+      "hex": "#EFE5D3"
+     },
+     {
+      "name": "다크 초콜릿",
+      "hex": "#3D2A22"
+     }
+    ]
+   },
+   "man_line": "",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "taipei"
+  },
+  {
+   "look": "look_w09",
+   "svg_root_id": "look-14",
+   "light": "sunset",
+   "temps": [
+    "cool",
+    "cold"
+   ],
+   "kinds": [
+    "bridge",
+    "waterfront",
+    "sunset"
+   ],
+   "single": true,
+   "couple": false,
+   "time_of_day": "해 질 녘",
+   "light_note": "해 지기 전 금빛 — 따뜻한 색이 살아납니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 해 질 녘",
+   "outfit_family": "네이비 롱 코트 + 앰버 새틴 원피스",
+   "woman": {
+    "items": [
+     "네이비 울 캐시미어 롱 코트",
+     "앰버 새틴 바이어스 원피스",
+     "크림 캐시미어 큰 스카프"
+    ],
+    "shoes": "다크 초콜릿 방수 앵클부츠(굽 3cm)",
+    "extras": "",
+    "palette": [
+     {
+      "name": "네이비",
+      "hex": "#22304A"
+     },
+     {
+      "name": "앰버 새틴",
+      "hex": "#C0662E"
+     },
+     {
+      "name": "크림",
+      "hex": "#EFE5D3"
+     },
+     {
+      "name": "다크 초콜릿",
+      "hex": "#3D2A22"
+     }
+    ]
+   },
+   "man_line": "",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "taipei"
+  },
+  {
+   "look": "look_w11",
+   "svg_root_id": "look-w11",
+   "light": "sunset",
+   "temps": [
+    "mild",
+    "warm"
+   ],
+   "kinds": [
+    "sea",
+    "sunset",
+    "walk",
+    "waterfront"
+   ],
+   "single": false,
+   "couple": true,
+   "time_of_day": "해 질 녘",
+   "light_note": "해 지기 전 금빛 — 따뜻한 색이 살아납니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 해 질 녘",
+   "outfit_family": "숲색 실크 셔츠 + 생지 데님 + 오트 카디건",
+   "woman": {
+    "items": [
+     "숲색 실크 셔츠 — 데님에 넣어",
+     "생지 인디고 일자 데님",
+     "오트 캐시미어 카디건 — 바람에 열어 입기",
+     "금빛 실크 스카프를 목에 묶어 바람막이"
+    ],
+    "shoes": "탄 가죽 로퍼",
+    "extras": "남자: 회색 니트 · 흰 셔츠 깃 · 데님 · 브라운 로퍼",
+    "palette": [
+     {
+      "name": "숲색",
+      "hex": "#2E4A3C"
+     },
+     {
+      "name": "인디고",
+      "hex": "#2B3A5A"
+     },
+     {
+      "name": "오트",
+      "hex": "#D8C8AE"
+     },
+     {
+      "name": "금빛",
+      "hex": "#E9B04F"
+     }
+    ]
+   },
+   "man_line": "남자: 회색 니트 · 흰 셔츠 깃 · 데님 · 브라운 로퍼",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "look": "look_w11s",
+   "svg_root_id": "look-w11s",
+   "light": "sunset",
+   "temps": [
+    "mild",
+    "warm"
+   ],
+   "kinds": [
+    "sea",
+    "sunset",
+    "walk",
+    "waterfront"
+   ],
+   "single": true,
+   "couple": false,
+   "time_of_day": "해 질 녘",
+   "light_note": "해 지기 전 금빛 — 따뜻한 색이 살아납니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 해 질 녘",
+   "outfit_family": "숲색 실크 셔츠 + 생지 데님 + 오트 카디건",
+   "woman": {
+    "items": [
+     "숲색 실크 셔츠 — 데님에 넣어",
+     "생지 인디고 일자 데님",
+     "오트 캐시미어 카디건 — 바람에 열어 입기",
+     "금빛 실크 스카프를 목에 묶어 바람막이"
+    ],
+    "shoes": "탄 가죽 로퍼",
+    "extras": "",
+    "palette": [
+     {
+      "name": "숲색",
+      "hex": "#2E4A3C"
+     },
+     {
+      "name": "인디고",
+      "hex": "#2B3A5A"
+     },
+     {
+      "name": "오트",
+      "hex": "#D8C8AE"
+     },
+     {
+      "name": "금빛",
+      "hex": "#E9B04F"
+     }
+    ]
+   },
+   "man_line": "",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "look": "look_w12",
+   "svg_root_id": "look-w12",
+   "light": "day",
+   "temps": [
+    "cool",
+    "mild"
+   ],
+   "kinds": [
+    "hike",
+    "mountain",
+    "nature",
+    "forest"
+   ],
+   "single": false,
+   "couple": true,
+   "time_of_day": "낮",
+   "light_note": "한낮의 고른 빛 — 색이 그대로 보입니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 낮",
+   "outfit_family": "머스터드 아노락 + 트레킹 팬츠",
+   "woman": {
+    "items": [
+     "머스터드 반집업 아노락",
+     "메리노 반팔 티",
+     "차콜 슬림 트레킹 팬츠 — 발목 위 기장",
+     "선글라스 · 작은 배낭"
+    ],
+    "shoes": "코랄 트레일 운동화",
+    "extras": "남자: 숲색 플리스 · 회색 팬츠 · 네이비 모자",
+    "palette": [
+     {
+      "name": "머스터드",
+      "hex": "#E0AE3A"
+     },
+     {
+      "name": "차콜",
+      "hex": "#3B3A3F"
+     },
+     {
+      "name": "코랄",
+      "hex": "#E59570"
+     },
+     {
+      "name": "크림",
+      "hex": "#F1ECE2"
+     }
+    ]
+   },
+   "man_line": "남자: 숲색 플리스 · 회색 팬츠 · 네이비 모자",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "look": "look_w12s",
+   "svg_root_id": "look-w12s",
+   "light": "day",
+   "temps": [
+    "cool",
+    "mild"
+   ],
+   "kinds": [
+    "hike",
+    "mountain",
+    "nature",
+    "forest"
+   ],
+   "single": true,
+   "couple": false,
+   "time_of_day": "낮",
+   "light_note": "한낮의 고른 빛 — 색이 그대로 보입니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 낮",
+   "outfit_family": "머스터드 아노락 + 트레킹 팬츠",
+   "woman": {
+    "items": [
+     "머스터드 반집업 아노락",
+     "메리노 반팔 티",
+     "차콜 슬림 트레킹 팬츠 — 발목 위 기장",
+     "선글라스 · 작은 배낭"
+    ],
+    "shoes": "코랄 트레일 운동화",
+    "extras": "",
+    "palette": [
+     {
+      "name": "머스터드",
+      "hex": "#E0AE3A"
+     },
+     {
+      "name": "차콜",
+      "hex": "#3B3A3F"
+     },
+     {
+      "name": "코랄",
+      "hex": "#E59570"
+     },
+     {
+      "name": "크림",
+      "hex": "#F1ECE2"
+     }
+    ]
+   },
+   "man_line": "",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "look": "look_w13",
+   "svg_root_id": "look-w13",
+   "light": "day",
+   "temps": [
+    "warm",
+    "hot"
+   ],
+   "kinds": [
+    "lunch",
+    "lake",
+    "city",
+    "cafe",
+    "waterfront"
+   ],
+   "single": false,
+   "couple": true,
+   "time_of_day": "낮",
+   "light_note": "한낮의 고른 빛 — 색이 그대로 보입니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 낮",
+   "outfit_family": "샴브레이 셔츠 원피스",
+   "woman": {
+    "items": [
+     "샴브레이 셔츠 원피스 — 미디 기장, 소매 걷음",
+     "탄 가죽 벨트",
+     "라탄 바구니 가방"
+    ],
+    "shoes": "흰 가죽 스니커즈",
+    "extras": "남자: 흰 티 · 올리브 오버셔츠 · 카키 바지",
+    "palette": [
+     {
+      "name": "샴브레이",
+      "hex": "#7F9BB8"
+     },
+     {
+      "name": "흰색",
+      "hex": "#F3F1EA"
+     },
+     {
+      "name": "탄",
+      "hex": "#A8743F"
+     }
+    ]
+   },
+   "man_line": "남자: 흰 티 · 올리브 오버셔츠 · 카키 바지",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "look": "look_w13s",
+   "svg_root_id": "look-w13s",
+   "light": "day",
+   "temps": [
+    "warm",
+    "hot"
+   ],
+   "kinds": [
+    "lunch",
+    "lake",
+    "city",
+    "cafe",
+    "waterfront"
+   ],
+   "single": true,
+   "couple": false,
+   "time_of_day": "낮",
+   "light_note": "한낮의 고른 빛 — 색이 그대로 보입니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 낮",
+   "outfit_family": "샴브레이 셔츠 원피스",
+   "woman": {
+    "items": [
+     "샴브레이 셔츠 원피스 — 미디 기장, 소매 걷음",
+     "탄 가죽 벨트",
+     "라탄 바구니 가방"
+    ],
+    "shoes": "흰 가죽 스니커즈",
+    "extras": "",
+    "palette": [
+     {
+      "name": "샴브레이",
+      "hex": "#7F9BB8"
+     },
+     {
+      "name": "흰색",
+      "hex": "#F3F1EA"
+     },
+     {
+      "name": "탄",
+      "hex": "#A8743F"
+     }
+    ]
+   },
+   "man_line": "",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "look": "look_w14",
+   "svg_root_id": "look-w14",
+   "light": "day",
+   "temps": [
+    "warm",
+    "hot"
+   ],
+   "kinds": [
+    "forest",
+    "hike",
+    "nature",
+    "waterfall",
+    "park"
+   ],
+   "single": false,
+   "couple": true,
+   "time_of_day": "낮",
+   "light_note": "한낮의 고른 빛 — 색이 그대로 보입니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 낮",
+   "outfit_family": "코랄 리넨 점프슈트",
+   "woman": {
+    "items": [
+     "코랄 리넨 유틸리티 점프슈트 — 소매 걷고 발목 조임",
+     "차콜 벨트",
+     "모래색 벨트 백"
+    ],
+    "shoes": "트레일 운동화",
+    "extras": "남자: 네이비 티 · 회색 트레킹 팬츠",
+    "palette": [
+     {
+      "name": "코랄",
+      "hex": "#E59570"
+     },
+     {
+      "name": "크림",
+      "hex": "#F1ECE2"
+     },
+     {
+      "name": "차콜",
+      "hex": "#3B3A3F"
+     },
+     {
+      "name": "모래",
+      "hex": "#D9C8A6"
+     }
+    ]
+   },
+   "man_line": "남자: 네이비 티 · 회색 트레킹 팬츠",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "look": "look_w14s",
+   "svg_root_id": "look-w14s",
+   "light": "day",
+   "temps": [
+    "warm",
+    "hot"
+   ],
+   "kinds": [
+    "forest",
+    "hike",
+    "nature",
+    "waterfall",
+    "park"
+   ],
+   "single": true,
+   "couple": false,
+   "time_of_day": "낮",
+   "light_note": "한낮의 고른 빛 — 색이 그대로 보입니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 낮",
+   "outfit_family": "코랄 리넨 점프슈트",
+   "woman": {
+    "items": [
+     "코랄 리넨 유틸리티 점프슈트 — 소매 걷고 발목 조임",
+     "차콜 벨트",
+     "모래색 벨트 백"
+    ],
+    "shoes": "트레일 운동화",
+    "extras": "",
+    "palette": [
+     {
+      "name": "코랄",
+      "hex": "#E59570"
+     },
+     {
+      "name": "크림",
+      "hex": "#F1ECE2"
+     },
+     {
+      "name": "차콜",
+      "hex": "#3B3A3F"
+     },
+     {
+      "name": "모래",
+      "hex": "#D9C8A6"
+     }
+    ]
+   },
+   "man_line": "",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "look": "look_w16",
+   "svg_root_id": "look-w16",
+   "light": "day",
+   "temps": [
+    "mild",
+    "cool"
+   ],
+   "kinds": [
+    "boat",
+    "sea",
+    "harbor",
+    "island",
+    "walk",
+    "city",
+    "view"
+   ],
+   "single": false,
+   "couple": true,
+   "time_of_day": "낮",
+   "light_note": "한낮의 고른 빛 — 색이 그대로 보입니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 낮",
+   "outfit_family": "브르통 티 + 흰 크롭 진 + 바람막이",
+   "woman": {
+    "items": [
+     "크림·네이비 브르통 줄무늬 티",
+     "흰 스트레이트 크롭 진",
+     "네이비 바람막이",
+     "빨간 실크 스카프"
+    ],
+    "shoes": "흰 밑창 갑판화",
+    "extras": "남자: 데님 셔츠 · 치노 · 네이비 모자",
+    "palette": [
+     {
+      "name": "네이비",
+      "hex": "#23304A"
+     },
+     {
+      "name": "흰색",
+      "hex": "#F4F2EC"
+     },
+     {
+      "name": "빨강",
+      "hex": "#C8402F"
+     }
+    ]
+   },
+   "man_line": "남자: 데님 셔츠 · 치노 · 네이비 모자",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "look": "look_w16s",
+   "svg_root_id": "look-w16s",
+   "light": "day",
+   "temps": [
+    "mild",
+    "cool"
+   ],
+   "kinds": [
+    "boat",
+    "sea",
+    "harbor",
+    "island",
+    "walk",
+    "city",
+    "view"
+   ],
+   "single": true,
+   "couple": false,
+   "time_of_day": "낮",
+   "light_note": "한낮의 고른 빛 — 색이 그대로 보입니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 낮",
+   "outfit_family": "브르통 티 + 흰 크롭 진 + 바람막이",
+   "woman": {
+    "items": [
+     "크림·네이비 브르통 줄무늬 티",
+     "흰 스트레이트 크롭 진",
+     "네이비 바람막이",
+     "빨간 실크 스카프"
+    ],
+    "shoes": "흰 밑창 갑판화",
+    "extras": "",
+    "palette": [
+     {
+      "name": "네이비",
+      "hex": "#23304A"
+     },
+     {
+      "name": "흰색",
+      "hex": "#F4F2EC"
+     },
+     {
+      "name": "빨강",
+      "hex": "#C8402F"
+     }
+    ]
+   },
+   "man_line": "",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "look": "look_w17",
+   "svg_root_id": "look-w17",
+   "light": "day",
+   "temps": [
+    "hot",
+    "warm"
+   ],
+   "kinds": [
+    "lunch",
+    "waterfront",
+    "city",
+    "beach",
+    "cafe"
+   ],
+   "single": false,
+   "couple": true,
+   "time_of_day": "낮",
+   "light_note": "한낮의 고른 빛 — 색이 그대로 보입니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 낮",
+   "outfit_family": "라즈베리 랩 원피스",
+   "woman": {
+    "items": [
+     "라즈베리색 랩 원피스 — 미디 기장, 짧은 플러터 소매",
+     "밀짚 토트",
+     "금 귀고리 · 선글라스는 머리에"
+    ],
+    "shoes": "낮은 탄 슬라이드",
+    "extras": "남자: 흰 리넨 셔츠 · 네이비 바지",
+    "palette": [
+     {
+      "name": "라즈베리",
+      "hex": "#C23B5E"
+     },
+     {
+      "name": "탄",
+      "hex": "#B07A48"
+     },
+     {
+      "name": "코랄",
+      "hex": "#E8876A"
+     }
+    ]
+   },
+   "man_line": "남자: 흰 리넨 셔츠 · 네이비 바지",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "look": "look_w17s",
+   "svg_root_id": "look-w17s",
+   "light": "day",
+   "temps": [
+    "hot",
+    "warm"
+   ],
+   "kinds": [
+    "lunch",
+    "waterfront",
+    "city",
+    "beach",
+    "cafe"
+   ],
+   "single": true,
+   "couple": false,
+   "time_of_day": "낮",
+   "light_note": "한낮의 고른 빛 — 색이 그대로 보입니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 낮",
+   "outfit_family": "라즈베리 랩 원피스",
+   "woman": {
+    "items": [
+     "라즈베리색 랩 원피스 — 미디 기장, 짧은 플러터 소매",
+     "밀짚 토트",
+     "금 귀고리 · 선글라스는 머리에"
+    ],
+    "shoes": "낮은 탄 슬라이드",
+    "extras": "",
+    "palette": [
+     {
+      "name": "라즈베리",
+      "hex": "#C23B5E"
+     },
+     {
+      "name": "탄",
+      "hex": "#B07A48"
+     },
+     {
+      "name": "코랄",
+      "hex": "#E8876A"
+     }
+    ]
+   },
+   "man_line": "",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "look": "look_w18",
+   "svg_root_id": "look-w18",
+   "light": "sunset",
+   "temps": [
+    "warm",
+    "hot"
+   ],
+   "kinds": [
+    "walk",
+    "evening",
+    "city",
+    "dinner",
+    "market"
+   ],
+   "single": false,
+   "couple": true,
+   "time_of_day": "해 질 녘",
+   "light_note": "해 지기 전 금빛 — 따뜻한 색이 살아납니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 해 질 녘",
+   "outfit_family": "숲색 리넨 팬츠 + 흰 박시 티",
+   "woman": {
+    "items": [
+     "숲색 와이드 리넨 팬츠",
+     "흰 박시 티",
+     "크림 케이블 카디건을 어깨에 묶음",
+     "짚 클러치"
+    ],
+    "shoes": "탄 슬라이드",
+    "extras": "남자: 네이비 폴로 · 회색 치노",
+    "palette": [
+     {
+      "name": "숲색",
+      "hex": "#2F4A3A"
+     },
+     {
+      "name": "흰색",
+      "hex": "#F6F3EC"
+     },
+     {
+      "name": "크림",
+      "hex": "#EFE6D2"
+     },
+     {
+      "name": "탄",
+      "hex": "#B07A48"
+     }
+    ]
+   },
+   "man_line": "남자: 네이비 폴로 · 회색 치노",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "look": "look_w18s",
+   "svg_root_id": "look-w18s",
+   "light": "sunset",
+   "temps": [
+    "warm",
+    "hot"
+   ],
+   "kinds": [
+    "walk",
+    "evening",
+    "city",
+    "dinner",
+    "market"
+   ],
+   "single": true,
+   "couple": false,
+   "time_of_day": "해 질 녘",
+   "light_note": "해 지기 전 금빛 — 따뜻한 색이 살아납니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 해 질 녘",
+   "outfit_family": "숲색 리넨 팬츠 + 흰 박시 티",
+   "woman": {
+    "items": [
+     "숲색 와이드 리넨 팬츠",
+     "흰 박시 티",
+     "크림 케이블 카디건을 어깨에 묶음",
+     "짚 클러치"
+    ],
+    "shoes": "탄 슬라이드",
+    "extras": "",
+    "palette": [
+     {
+      "name": "숲색",
+      "hex": "#2F4A3A"
+     },
+     {
+      "name": "흰색",
+      "hex": "#F6F3EC"
+     },
+     {
+      "name": "크림",
+      "hex": "#EFE6D2"
+     },
+     {
+      "name": "탄",
+      "hex": "#B07A48"
+     }
+    ]
+   },
+   "man_line": "",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "look": "look_w20",
+   "svg_root_id": "look-w20",
+   "light": "day",
+   "temps": [
+    "hot",
+    "warm"
+   ],
+   "kinds": [
+    "garden",
+    "lunch",
+    "park",
+    "vineyard"
+   ],
+   "single": false,
+   "couple": true,
+   "time_of_day": "낮",
+   "light_note": "한낮의 고른 빛 — 색이 그대로 보입니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 낮",
+   "outfit_family": "체리색 실크 셔츠 + 리넨 스커트 + 밀짚모자",
+   "woman": {
+    "items": [
+     "빙 체리색 실크 셔츠",
+     "에크루 리넨 컬럼 미디 스커트",
+     "챙 넓은 밀짚모자 · 선글라스"
+    ],
+    "shoes": "잉크색 플랫 뮬",
+    "extras": "남자: 흰 티 · 진청 데님 · 모자",
+    "palette": [
+     {
+      "name": "체리",
+      "hex": "#7A1E2C"
+     },
+     {
+      "name": "에크루",
+      "hex": "#E9DFC9"
+     },
+     {
+      "name": "밀짚",
+      "hex": "#D8BC86"
+     }
+    ]
+   },
+   "man_line": "남자: 흰 티 · 진청 데님 · 모자",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "look": "look_w20s",
+   "svg_root_id": "look-w20s",
+   "light": "day",
+   "temps": [
+    "hot",
+    "warm"
+   ],
+   "kinds": [
+    "garden",
+    "lunch",
+    "park",
+    "vineyard"
+   ],
+   "single": true,
+   "couple": false,
+   "time_of_day": "낮",
+   "light_note": "한낮의 고른 빛 — 색이 그대로 보입니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 낮",
+   "outfit_family": "체리색 실크 셔츠 + 리넨 스커트 + 밀짚모자",
+   "woman": {
+    "items": [
+     "빙 체리색 실크 셔츠",
+     "에크루 리넨 컬럼 미디 스커트",
+     "챙 넓은 밀짚모자 · 선글라스"
+    ],
+    "shoes": "잉크색 플랫 뮬",
+    "extras": "",
+    "palette": [
+     {
+      "name": "체리",
+      "hex": "#7A1E2C"
+     },
+     {
+      "name": "에크루",
+      "hex": "#E9DFC9"
+     },
+     {
+      "name": "밀짚",
+      "hex": "#D8BC86"
+     }
+    ]
+   },
+   "man_line": "",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "look": "look_w21",
+   "svg_root_id": "look-w21",
+   "light": "sunset",
+   "temps": [
+    "warm",
+    "hot"
+   ],
+   "kinds": [
+    "river",
+    "sunset",
+    "walk",
+    "waterfront",
+    "park"
+   ],
+   "single": false,
+   "couple": true,
+   "time_of_day": "해 질 녘",
+   "light_note": "해 지기 전 금빛 — 따뜻한 색이 살아납니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 해 질 녘",
+   "outfit_family": "청록 티어드 맥시 + 흰 아일렛 블라우스",
+   "woman": {
+    "items": [
+     "청록 티어드 맥시 스커트",
+     "흰 아일렛 퍼프 블라우스",
+     "데님 재킷을 어깨에",
+     "금 귀고리"
+    ],
+    "shoes": "에스파드리유 플랫",
+    "extras": "남자: 흰 리넨 셔츠 · 올리브 치노",
+    "palette": [
+     {
+      "name": "청록",
+      "hex": "#1F6F78"
+     },
+     {
+      "name": "흰색",
+      "hex": "#F6F3EC"
+     },
+     {
+      "name": "데님",
+      "hex": "#7F9BB8"
+     },
+     {
+      "name": "카멜",
+      "hex": "#C9A06A"
+     }
+    ]
+   },
+   "man_line": "남자: 흰 리넨 셔츠 · 올리브 치노",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "look": "look_w21s",
+   "svg_root_id": "look-w21s",
+   "light": "sunset",
+   "temps": [
+    "warm",
+    "hot"
+   ],
+   "kinds": [
+    "river",
+    "sunset",
+    "walk",
+    "waterfront",
+    "park"
+   ],
+   "single": true,
+   "couple": false,
+   "time_of_day": "해 질 녘",
+   "light_note": "해 지기 전 금빛 — 따뜻한 색이 살아납니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 해 질 녘",
+   "outfit_family": "청록 티어드 맥시 + 흰 아일렛 블라우스",
+   "woman": {
+    "items": [
+     "청록 티어드 맥시 스커트",
+     "흰 아일렛 퍼프 블라우스",
+     "데님 재킷을 어깨에",
+     "금 귀고리"
+    ],
+    "shoes": "에스파드리유 플랫",
+    "extras": "",
+    "palette": [
+     {
+      "name": "청록",
+      "hex": "#1F6F78"
+     },
+     {
+      "name": "흰색",
+      "hex": "#F6F3EC"
+     },
+     {
+      "name": "데님",
+      "hex": "#7F9BB8"
+     },
+     {
+      "name": "카멜",
+      "hex": "#C9A06A"
+     }
+    ]
+   },
+   "man_line": "",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "look": "look_w22",
+   "svg_root_id": "look-w22",
+   "light": "day",
+   "temps": [
+    "cold",
+    "cool"
+   ],
+   "kinds": [
+    "mountain",
+    "snow",
+    "hike",
+    "view"
+   ],
+   "single": false,
+   "couple": true,
+   "time_of_day": "낮",
+   "light_note": "한낮의 고른 빛 — 색이 그대로 보입니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 낮",
+   "outfit_family": "연어색 후드 파카 + 메리노 터틀넥",
+   "woman": {
+    "items": [
+     "연어색 허벅지 기장 후드 파카",
+     "크림 메리노 터틀넥",
+     "올리브 스트레이트 팬츠",
+     "크림 비니"
+    ],
+    "shoes": "코랄 트레일 운동화",
+    "extras": "남자: 네이비 경량 패딩 · 회색 팬츠 · 회색 비니",
+    "palette": [
+     {
+      "name": "연어",
+      "hex": "#C8402F"
+     },
+     {
+      "name": "크림",
+      "hex": "#EFE6D2"
+     },
+     {
+      "name": "올리브",
+      "hex": "#6E7046"
+     }
+    ]
+   },
+   "man_line": "남자: 네이비 경량 패딩 · 회색 팬츠 · 회색 비니",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "look": "look_w22s",
+   "svg_root_id": "look-w22s",
+   "light": "day",
+   "temps": [
+    "cold",
+    "cool"
+   ],
+   "kinds": [
+    "mountain",
+    "snow",
+    "hike",
+    "view"
+   ],
+   "single": true,
+   "couple": false,
+   "time_of_day": "낮",
+   "light_note": "한낮의 고른 빛 — 색이 그대로 보입니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 낮",
+   "outfit_family": "연어색 후드 파카 + 메리노 터틀넥",
+   "woman": {
+    "items": [
+     "연어색 허벅지 기장 후드 파카",
+     "크림 메리노 터틀넥",
+     "올리브 스트레이트 팬츠",
+     "크림 비니"
+    ],
+    "shoes": "코랄 트레일 운동화",
+    "extras": "",
+    "palette": [
+     {
+      "name": "연어",
+      "hex": "#C8402F"
+     },
+     {
+      "name": "크림",
+      "hex": "#EFE6D2"
+     },
+     {
+      "name": "올리브",
+      "hex": "#6E7046"
+     }
+    ]
+   },
+   "man_line": "",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "look": "look_w23",
+   "svg_root_id": "look-w23",
+   "light": "night",
+   "temps": [
+    "mild",
+    "warm"
+   ],
+   "kinds": [
+    "dinner",
+    "evening",
+    "garden",
+    "hotel"
+   ],
+   "single": false,
+   "couple": true,
+   "time_of_day": "저녁",
+   "light_note": "밤 조명 — 광택 있는 천이 빛납니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 밤",
+   "outfit_family": "아이보리 새틴 슬립 원피스 + 카멜 트렌치",
+   "woman": {
+    "items": [
+     "아이보리 새틴 슬립 원피스 — 카울넥, 미디",
+     "카멜 트렌치를 어깨에",
+     "금 커프"
+    ],
+    "shoes": "금빛 플랫 샌들",
+    "extras": "남자: 네이비 블레이저 · 흰 셔츠 · 회색 바지",
+    "palette": [
+     {
+      "name": "아이보리",
+      "hex": "#F1E8D6"
+     },
+     {
+      "name": "카멜",
+      "hex": "#B8895A"
+     },
+     {
+      "name": "금빛",
+      "hex": "#C9A24E"
+     }
+    ]
+   },
+   "man_line": "남자: 네이비 블레이저 · 흰 셔츠 · 회색 바지",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "look": "look_w23s",
+   "svg_root_id": "look-w23s",
+   "light": "night",
+   "temps": [
+    "mild",
+    "warm"
+   ],
+   "kinds": [
+    "dinner",
+    "evening",
+    "garden",
+    "hotel"
+   ],
+   "single": true,
+   "couple": false,
+   "time_of_day": "저녁",
+   "light_note": "밤 조명 — 광택 있는 천이 빛납니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 밤",
+   "outfit_family": "아이보리 새틴 슬립 원피스 + 카멜 트렌치",
+   "woman": {
+    "items": [
+     "아이보리 새틴 슬립 원피스 — 카울넥, 미디",
+     "카멜 트렌치를 어깨에",
+     "금 커프"
+    ],
+    "shoes": "금빛 플랫 샌들",
+    "extras": "",
+    "palette": [
+     {
+      "name": "아이보리",
+      "hex": "#F1E8D6"
+     },
+     {
+      "name": "카멜",
+      "hex": "#B8895A"
+     },
+     {
+      "name": "금빛",
+      "hex": "#C9A24E"
+     }
+    ]
+   },
+   "man_line": "",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "look": "look_w24",
+   "svg_root_id": "look-w24",
+   "light": "day",
+   "temps": [
+    "mild",
+    "cool"
+   ],
+   "kinds": [
+    "travel",
+    "airport",
+    "departure",
+    "arrival"
+   ],
+   "single": false,
+   "couple": true,
+   "time_of_day": "낮",
+   "light_note": "한낮의 고른 빛 — 색이 그대로 보입니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 낮",
+   "outfit_family": "오트밀 니트 팬츠 + 네이비 롱 카디건",
+   "woman": {
+    "items": [
+     "오트밀 니트 와이드 팬츠",
+     "크림 티",
+     "네이비 롱 캐시미어 카디건",
+     "코냑 토트"
+    ],
+    "shoes": "흰 스니커즈",
+    "extras": "남자: 회색 니트 폴로 · 네이비 여행 바지 · 흰 스니커즈",
+    "palette": [
+     {
+      "name": "오트밀",
+      "hex": "#D9C8AA"
+     },
+     {
+      "name": "네이비",
+      "hex": "#23304A"
+     },
+     {
+      "name": "코냑",
+      "hex": "#9A5B32"
+     }
+    ]
+   },
+   "man_line": "남자: 회색 니트 폴로 · 네이비 여행 바지 · 흰 스니커즈",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "look": "look_w24s",
+   "svg_root_id": "look-w24s",
+   "light": "day",
+   "temps": [
+    "mild",
+    "cool"
+   ],
+   "kinds": [
+    "travel",
+    "airport",
+    "departure",
+    "arrival"
+   ],
+   "single": true,
+   "couple": false,
+   "time_of_day": "낮",
+   "light_note": "한낮의 고른 빛 — 색이 그대로 보입니다.",
+   "setting": {
+    "drawn_place": "인물만(배경 없음)",
+    "place_specific": "generic"
+   },
+   "weather_drawn": "맑은 낮",
+   "outfit_family": "오트밀 니트 팬츠 + 네이비 롱 카디건",
+   "woman": {
+    "items": [
+     "오트밀 니트 와이드 팬츠",
+     "크림 티",
+     "네이비 롱 캐시미어 카디건",
+     "코냑 토트"
+    ],
+    "shoes": "흰 스니커즈",
+    "extras": "",
+    "palette": [
+     {
+      "name": "오트밀",
+      "hex": "#D9C8AA"
+     },
+     {
+      "name": "네이비",
+      "hex": "#23304A"
+     },
+     {
+      "name": "코냑",
+      "hex": "#9A5B32"
+     }
+    ]
+   },
+   "man_line": "",
+   "figure_only": {
+    "usable": true,
+    "why_not": []
+   },
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  }
+ ],
+ "foods": [
+  {
+   "food": "food_g01",
+   "svg_root_id": "f03",
+   "meal_code": "M3",
+   "dish": {
+    "zh": "",
+    "ko": "맑은 국물 면",
+    "like": ""
+   },
+   "label": "맑은 국물 면",
+   "tags": [
+    "noodle",
+    "soup",
+    "hot",
+    "light",
+    "seafood",
+    "breakfast",
+    "local"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": false,
+    "alcohol": false
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "taipei"
+  },
+  {
+   "food": "food_g02",
+   "svg_root_id": "f10",
+   "meal_code": "M10",
+   "dish": {
+    "zh": "",
+    "ko": "진한 국물 면",
+    "like": ""
+   },
+   "label": "진한 국물 면",
+   "tags": [
+    "noodle",
+    "soup",
+    "hot",
+    "rich",
+    "ramen"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": true,
+    "alcohol": false
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "taipei"
+  },
+  {
+   "food": "food_g03",
+   "svg_root_id": "f04",
+   "meal_code": "M4",
+   "dish": {
+    "zh": "",
+    "ko": "삶은 고기 한 접시",
+    "like": ""
+   },
+   "label": "삶은 고기 한 접시",
+   "tags": [
+    "meat",
+    "chicken",
+    "boiled",
+    "light",
+    "cold"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": false,
+    "alcohol": false
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "taipei"
+  },
+  {
+   "food": "food_g04",
+   "svg_root_id": "f05",
+   "meal_code": "M5",
+   "dish": {
+    "zh": "",
+    "ko": "맑은 전골 냄비",
+    "like": ""
+   },
+   "label": "맑은 전골 냄비",
+   "tags": [
+    "hotpot",
+    "soup",
+    "stew",
+    "hot",
+    "meat",
+    "share"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": false,
+    "alcohol": false
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "taipei"
+  },
+  {
+   "food": "food_g05",
+   "svg_root_id": "f06",
+   "meal_code": "M6",
+   "dish": {
+    "zh": "",
+    "ko": "죽과 데친 채소",
+    "like": ""
+   },
+   "label": "죽과 데친 채소",
+   "tags": [
+    "porridge",
+    "rice",
+    "breakfast",
+    "light",
+    "hot",
+    "veg"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": false,
+    "alcohol": false
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "taipei"
+  },
+  {
+   "food": "food_g06",
+   "svg_root_id": "f07",
+   "meal_code": "M7",
+   "dish": {
+    "zh": "",
+    "ko": "쪄 낸 게 · 해산물",
+    "like": ""
+   },
+   "label": "쪄 낸 게 · 해산물",
+   "tags": [
+    "seafood",
+    "crab",
+    "steamed",
+    "light",
+    "share"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": false,
+    "alcohol": false
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "taipei"
+  },
+  {
+   "food": "food_g07",
+   "svg_root_id": "f08",
+   "meal_code": "M8",
+   "dish": {
+    "zh": "",
+    "ko": "파스타와 와인",
+    "like": ""
+   },
+   "label": "파스타와 와인",
+   "tags": [
+    "pasta",
+    "noodle",
+    "western",
+    "dinner",
+    "wine"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": false,
+    "alcohol": true
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "taipei"
+  },
+  {
+   "food": "food_g08",
+   "svg_root_id": "f09",
+   "meal_code": "M9",
+   "dish": {
+    "zh": "",
+    "ko": "따뜻한 차와 과일",
+    "like": ""
+   },
+   "label": "따뜻한 차와 과일",
+   "tags": [
+    "tea",
+    "fruit",
+    "breakfast",
+    "cafe",
+    "light",
+    "sweet"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": true,
+    "oily_or_rich": false,
+    "alcohol": false
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "taipei"
+  },
+  {
+   "food": "food_g09",
+   "svg_root_id": "f11",
+   "meal_code": "M11",
+   "dish": {
+    "zh": "",
+    "ko": "조림 정찬 한 접시",
+    "like": ""
+   },
+   "label": "조림 정찬 한 접시",
+   "tags": [
+    "braised",
+    "fine",
+    "dinner",
+    "rich",
+    "seafood",
+    "meat"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": true,
+    "alcohol": false
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "taipei"
+  },
+  {
+   "food": "food_g10",
+   "svg_root_id": "f13",
+   "meal_code": "M13",
+   "dish": {
+    "zh": "",
+    "ko": "맑은 국물 경단 · 완자",
+    "like": ""
+   },
+   "label": "맑은 국물 경단 · 완자",
+   "tags": [
+    "dumpling",
+    "soup",
+    "hot",
+    "light"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": false,
+    "alcohol": false
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "taipei"
+  },
+  {
+   "food": "food_g11",
+   "svg_root_id": "f02",
+   "meal_code": "M2",
+   "dish": {
+    "zh": "",
+    "ko": "작은 안주 접시",
+    "like": ""
+   },
+   "label": "작은 안주 접시",
+   "tags": [
+    "small",
+    "bites",
+    "snack",
+    "seafood",
+    "share"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": true,
+    "alcohol": false
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "taipei"
+  },
+  {
+   "food": "food_g21",
+   "svg_root_id": "g21",
+   "meal_code": "",
+   "dish": {
+    "zh": "",
+    "ko": "생선 구이와 화이트 와인",
+    "like": ""
+   },
+   "label": "생선 구이와 화이트 와인",
+   "tags": [
+    "fish",
+    "grill",
+    "seafood",
+    "dinner",
+    "wine",
+    "western"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": false,
+    "alcohol": true
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "food": "food_g23",
+   "svg_root_id": "g23",
+   "meal_code": "",
+   "dish": {
+    "zh": "",
+    "ko": "코스 요리 한 접시",
+    "like": ""
+   },
+   "label": "코스 요리 한 접시",
+   "tags": [
+    "fine",
+    "course",
+    "dinner",
+    "fish",
+    "wine"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": false,
+    "alcohol": true
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "food": "food_g25",
+   "svg_root_id": "g25",
+   "meal_code": "",
+   "dish": {
+    "zh": "",
+    "ko": "덮밥",
+    "like": ""
+   },
+   "label": "덮밥",
+   "tags": [
+    "rice",
+    "bowl",
+    "lunch",
+    "fish",
+    "hot"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": false,
+    "alcohol": false
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "food": "food_g26",
+   "svg_root_id": "g26",
+   "meal_code": "",
+   "dish": {
+    "zh": "",
+    "ko": "작은 접시 여럿",
+    "like": ""
+   },
+   "label": "작은 접시 여럿",
+   "tags": [
+    "small",
+    "bites",
+    "tapas",
+    "share",
+    "dinner",
+    "spicy"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": true,
+    "alcohol": false
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "food": "food_g27",
+   "svg_root_id": "g27",
+   "meal_code": "",
+   "dish": {
+    "zh": "",
+    "ko": "파르페와 커피",
+    "like": ""
+   },
+   "label": "파르페와 커피",
+   "tags": [
+    "dessert",
+    "sweet",
+    "coffee",
+    "breakfast",
+    "cafe",
+    "fruit"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": true,
+    "oily_or_rich": false,
+    "alcohol": false
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "food": "food_g28",
+   "svg_root_id": "g28",
+   "meal_code": "",
+   "dish": {
+    "zh": "",
+    "ko": "튀김",
+    "like": ""
+   },
+   "label": "튀김",
+   "tags": [
+    "fried",
+    "fish",
+    "lunch",
+    "casual",
+    "beer"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": true,
+    "alcohol": false
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "food": "food_g29",
+   "svg_root_id": "g29",
+   "meal_code": "",
+   "dish": {
+    "zh": "",
+    "ko": "생선 숯불구이",
+    "like": ""
+   },
+   "label": "생선 숯불구이",
+   "tags": [
+    "fish",
+    "grill",
+    "seafood",
+    "dinner"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": false,
+    "alcohol": false
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "food": "food_g30",
+   "svg_root_id": "g30",
+   "meal_code": "",
+   "dish": {
+    "zh": "",
+    "ko": "샌드위치 도시락",
+    "like": ""
+   },
+   "label": "샌드위치 도시락",
+   "tags": [
+    "sandwich",
+    "bread",
+    "picnic",
+    "lunch",
+    "light",
+    "cold"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": false,
+    "alcohol": false
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "food": "food_g31",
+   "svg_root_id": "g31",
+   "meal_code": "",
+   "dish": {
+    "zh": "",
+    "ko": "수프와 샐러드",
+    "like": ""
+   },
+   "label": "수프와 샐러드",
+   "tags": [
+    "soup",
+    "salad",
+    "lunch",
+    "light",
+    "hot",
+    "veg"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": false,
+    "alcohol": false
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "food": "food_g32",
+   "svg_root_id": "g32",
+   "meal_code": "",
+   "dish": {
+    "zh": "",
+    "ko": "구운 고기 메인과 레드 와인",
+    "like": ""
+   },
+   "label": "구운 고기 메인과 레드 와인",
+   "tags": [
+    "meat",
+    "roast",
+    "chicken",
+    "dinner",
+    "wine",
+    "western"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": true,
+    "alcohol": true
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "food": "food_g33",
+   "svg_root_id": "g33",
+   "meal_code": "",
+   "dish": {
+    "zh": "",
+    "ko": "커피와 빵",
+    "like": ""
+   },
+   "label": "커피와 빵",
+   "tags": [
+    "coffee",
+    "bread",
+    "pastry",
+    "breakfast",
+    "cafe",
+    "bakery"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": false,
+    "alcohol": false
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "food": "food_g34",
+   "svg_root_id": "g34",
+   "meal_code": "",
+   "dish": {
+    "zh": "",
+    "ko": "조개 찜",
+    "like": ""
+   },
+   "label": "조개 찜",
+   "tags": [
+    "shellfish",
+    "mussels",
+    "clam",
+    "seafood",
+    "steamed",
+    "lunch"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": false,
+    "alcohol": false
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "food": "food_g35",
+   "svg_root_id": "g35",
+   "meal_code": "",
+   "dish": {
+    "zh": "",
+    "ko": "스테이크와 레드 와인",
+    "like": ""
+   },
+   "label": "스테이크와 레드 와인",
+   "tags": [
+    "steak",
+    "beef",
+    "meat",
+    "grill",
+    "dinner",
+    "wine"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": true,
+    "alcohol": true
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "food": "food_g36",
+   "svg_root_id": "g36",
+   "meal_code": "",
+   "dish": {
+    "zh": "",
+    "ko": "치즈 보드와 와인",
+    "like": ""
+   },
+   "label": "치즈 보드와 와인",
+   "tags": [
+    "cheese",
+    "wine",
+    "board",
+    "snack",
+    "share"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": false,
+    "alcohol": true
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "food": "food_g37",
+   "svg_root_id": "g37",
+   "meal_code": "",
+   "dish": {
+    "zh": "",
+    "ko": "타코",
+    "like": ""
+   },
+   "label": "타코",
+   "tags": [
+    "taco",
+    "street",
+    "spicy",
+    "casual",
+    "dinner"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": false,
+    "alcohol": false
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "food": "food_g38",
+   "svg_root_id": "g38",
+   "meal_code": "",
+   "dish": {
+    "zh": "",
+    "ko": "수프와 샌드위치",
+    "like": ""
+   },
+   "label": "수프와 샌드위치",
+   "tags": [
+    "soup",
+    "sandwich",
+    "bread",
+    "lunch",
+    "hot"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": false,
+    "alcohol": false
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "food": "food_g39",
+   "svg_root_id": "g39",
+   "meal_code": "",
+   "dish": {
+    "zh": "",
+    "ko": "생선 정찬과 와인",
+    "like": ""
+   },
+   "label": "생선 정찬과 와인",
+   "tags": [
+    "fish",
+    "salmon",
+    "fine",
+    "dinner",
+    "wine"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": false,
+    "alcohol": true
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "food": "food_g40",
+   "svg_root_id": "g40",
+   "meal_code": "",
+   "dish": {
+    "zh": "",
+    "ko": "아침 커피와 과일",
+    "like": ""
+   },
+   "label": "아침 커피와 과일",
+   "tags": [
+    "coffee",
+    "fruit",
+    "breakfast",
+    "light"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": false,
+    "alcohol": false
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "food": "food_g41",
+   "svg_root_id": "g41",
+   "meal_code": "",
+   "dish": {
+    "zh": "",
+    "ko": "진한 국물 라멘",
+    "like": ""
+   },
+   "label": "진한 국물 라멘",
+   "tags": [
+    "ramen",
+    "noodle",
+    "soup",
+    "rich",
+    "hot"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": false,
+    "oily_or_rich": true,
+    "alcohol": false
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  },
+  {
+   "food": "food_g42",
+   "svg_root_id": "g42",
+   "meal_code": "",
+   "dish": {
+    "zh": "",
+    "ko": "과일과 샴페인",
+    "like": ""
+   },
+   "label": "과일과 샴페인",
+   "tags": [
+    "fruit",
+    "champagne",
+    "wine",
+    "sweet",
+    "night",
+    "celebration"
+   ],
+   "generic": true,
+   "flags": {
+    "sweet": true,
+    "oily_or_rich": false,
+    "alcohol": true
+   },
+   "drawn": "",
+   "reuse": {
+    "scene_only": false
+   },
+   "from": "seattle"
+  }
+ ],
+ "covers": [
+  {
+   "art": "cover_desk_plain_winter"
+  },
+  {
+   "art": "cover_desk_scenery_winter"
+  },
+  {
+   "art": "cover_desk_plain_spring"
+  },
+  {
+   "art": "cover_desk_scenery_spring"
+  },
+  {
+   "art": "cover_desk_plain_summer"
+  },
+  {
+   "art": "cover_desk_scenery_summer"
+  },
+  {
+   "art": "cover_desk_plain_autumn"
+  },
+  {
+   "art": "cover_desk_scenery_autumn"
+  },
+  {
+   "art": "cover_desk_plain_tropic"
+  },
+  {
+   "art": "cover_desk_scenery_tropic"
+  },
+  {
+   "art": "cover_mob_plain_winter"
+  },
+  {
+   "art": "cover_mob_scenery_winter"
+  },
+  {
+   "art": "cover_mob_plain_spring"
+  },
+  {
+   "art": "cover_mob_scenery_spring"
+  },
+  {
+   "art": "cover_mob_plain_summer"
+  },
+  {
+   "art": "cover_mob_scenery_summer"
+  },
+  {
+   "art": "cover_mob_plain_autumn"
+  },
+  {
+   "art": "cover_mob_scenery_autumn"
+  },
+  {
+   "art": "cover_mob_plain_tropic"
+  },
+  {
+   "art": "cover_mob_scenery_tropic"
+  }
+ ]
+}

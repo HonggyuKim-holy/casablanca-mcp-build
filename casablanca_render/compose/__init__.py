@@ -12,7 +12,7 @@ import datetime as _dt
 import json, os, re
 
 from ..caps import sun as capsun
-from . import brief as _brief, itinerary, day as _day, sheets, fit
+from . import brief as _brief, itinerary, day as _day, sheets, fit, generic as _generic
 from .brief import BriefError  # noqa: F401
 from .packdata import load as _load_pack
 
@@ -43,6 +43,11 @@ class Ctx:
         self.noted = set()
         self.gen_dates = set()       # 서버가 계산해 넣은 여행 밖 날짜 글(결정 기한 · 등록 창) — 견본 날짜 점검에서 풀어 줌
         self.season_by = {e['id']: e for e in pd.cfg.get('season', [])}
+        self.avoid = None            # 여행 중 「빼 주세요」 한 재료(trip.avoid) — 없으면 None(기존 판 불변)
+        av = [w for w in (brief['trip'].get('avoid') or []) if isinstance(w, str) and w.strip()]
+        if av:
+            from . import react as _react
+            self.avoid = _react._word_re([x for w in av for x in _react.synonyms(pd, w.strip())])
         self.today_d = _dt.date.fromisoformat(today)
 
     def gen_date(self, d):
@@ -93,7 +98,7 @@ class Ctx:
         return st[min(i, len(st) - 1)]
 
     def sun_item(self, i):
-        return _day._sun_item(self.items[i])
+        return _day._sun_item(self.items[i], self.pd, self.dates[i], self.brief['days'][i].get('sun_p'))
 
     def solstice_day(self):
         sol = (self.pd.cfg.get('solstice') or {}).get('date')
@@ -111,8 +116,8 @@ class Ctx:
 
 def _sun_for(cx, i):
     pd = cx.pd
-    it = _day._sun_item(cx.items[i])
-    ll = ((it or {}).get('place') or {}).get('ll')
+    it = _day._sun_item(cx.items[i], pd, cx.dates[i], cx.brief['days'][i].get('sun_p'))
+    ll = cx.brief['days'][i].get('sun_ll') or ((it or {}).get('place') or {}).get('ll')
     if not ll:
         k = cx.night_stay(i)
         ll = (pd.places.get(k) or {}).get('ll') if k else None
@@ -227,6 +232,14 @@ def _map_fallback(cx, i):
     cx.warn('%d일 지도: 좌표 있는 장소가 없어 숙소 한 점만 — 장소 키(get_pack view="brief")를 주면 동선이 그려짐' % (i + 1))
 
 
+LONG_RIDE = 70   # 분
+AIRPORT = re.compile(r'공항|airport|空港|机场|機場|(?<![a-z])(?:tpe|tsa|icn|gmp|kix|nrt|hnd|hgh|syd)(?![a-z])', re.I)
+
+
+def mode_word(m):
+    return {'taxi': '택시', 'car': '차', 'drive': '차', 'bus': '버스', 'mrt': '지하철', 'tram': '트램', 'walk': '도보'}.get(m, '이동')
+
+
 def compose(raw, packs_dir, today=None):
     """→ (plan, report). 브리프가 틀리면 BriefError(경로가 든 짧은 문구)."""
     packs = sorted(d for d in os.listdir(packs_dir) if os.path.isfile(os.path.join(packs_dir, d, 'compose.json')))
@@ -238,12 +251,21 @@ def compose(raw, packs_dir, today=None):
         cx.warn(w)
     N = len(brief['days'])
     cx.items, cx.legs, cx.mins, cx.steps, cx.walks = [], [], [], [], []
-    used_looks = {d['look']['card'] for d in brief['days'] if d.get('look')}
+    cx.long_rides = []
+    slow = bool(set(brief['trip'].get('tags') or []) & {'knee', 'kids'})
+    used_looks = {d['look']['card'] for d in brief['days'] if d.get('look') and d['look']['card'] != 'auto'}
+    gen = bool(pd.meta.get('generic'))
     for i, d in enumerate(brief['days']):
-        if not d.get('look'):
+        if gen and (not d.get('look') or d['look']['card'] == 'auto'):
+            d['look'] = _generic.auto_look(cx, i, d, used_looks, given=d.get('look'))
+            if d['look']:
+                used_looks.add(d['look']['card'])
+        elif not d.get('look'):
             d['look'] = _auto_look(cx, i, d, used_looks)
             if d['look']:
                 used_looks.add(d['look']['card'])
+    if gen:
+        _generic.assign_foods(cx)
     for i, d in enumerate(brief['days']):
         its = itinerary.merge_day(d, pd)
         lg = itinerary.legs(its, d, pd, cx.warn, i + 1)
@@ -253,6 +275,12 @@ def compose(raw, packs_dir, today=None):
         st, walks = itinerary.steps(its, lg, pd)
         cx.steps.append(st)
         cx.walks.append(walks)
+        if slow:   # 이동 약자(무릎 · 아이)인데 한 번에 오래 타는 구간(261209: 무릎 불편한 엄마에게 차로 76분 · 110분)
+            for j, l in enumerate(lg):
+                if (l and not l.get('same') and (l.get('minutes') or 0) >= LONG_RIDE and l.get('mode') not in ('ferry', 'train')
+                        and not any(AIRPORT.search(str(its[x]['name'] or '') + ' ' + str(its[x]['key'] or '')) for x in (j, j + 1))):   # 공항 오가기는 피할 수 없음
+                    cx.long_rides.append('%d일: %s → %s %s %d분 — 몸이 불편한 동행에겐 길음 · 가까운 곳으로 바꾸거나 중간에 쉬는 곳을 넣을 것'
+                                         % (i + 1, its[j]['name'] or '?', its[j + 1]['name'] or '?', mode_word(l['mode']), l['minutes']))
     cx.sun = [_sun_for(cx, i) for i in range(N)]
     cx.star = _star(cx)
     cx.season_list = sheets.pick_season(cx)
@@ -282,5 +310,5 @@ def compose(raw, packs_dir, today=None):
         cx.warn(w)
     report = {'brief_chars': brief_chars, 'who': brief['trip']['who'], 'days': N, 'dropped': brief['dropped'],
               'steps': cx.steps if brief['trip'].get('steps') else None, 'figures_plan': {'expected': figs, 'foods': figures_plan},
-              'residue_ok': plan['trip']['residue_ok'], 'warnings': cx.warnings}
+              'residue_ok': plan['trip']['residue_ok'], 'warnings': cx.warnings, 'long_rides': cx.long_rides[:6]}
     return plan, report

@@ -49,6 +49,8 @@ DIR8 = ("북", "북동", "동", "남동", "남", "남서", "서", "북서")
 # 이동 분 추정 표 — 엔진 가정값(조회값 아님). 결과에는 언제나 「추정」이 붙는다.
 #   kmh: 평균 속도 · fixed: 승하차·대기·역까지 걷기 고정 분 · detour: 직선 → 실제 길 굴곡계수
 WALK = {"kmh": 4.5, "fixed": 0, "detour": 1.3}
+CITY_KM = 8.0                                  # 시내 속도로 재는 앞 구간(경로 km)
+OUT_KMH = {"taxi": 50.0, "bus": 35.0}          # 그 뒤 교외 · 고속 구간 평균 속도
 SPEEDS = {
     "default": {"taxi": {"kmh": 22, "fixed": 3, "detour": 1.3},
                 "metro": {"kmh": 30, "fixed": 10, "detour": 1.2},
@@ -234,6 +236,9 @@ def travel_minutes(km, mode="walk", city=None):
                     note="30m 안 — 이동 없음", ms=_ms(t0))
     route_km = km * row["detour"]
     mins = route_km / row["kmh"] * 60 + row["fixed"]
+    far = OUT_KMH.get(m)
+    if far and route_km > CITY_KM:   # 시내 속도로 교외까지 재면 2~3배로 부풀음(261209: 35km 택시 128분) — 시내 밖 구간은 도로 속도로
+        mins = CITY_KM / row["kmh"] * 60 + (route_km - CITY_KM) / far * 60 + row["fixed"]
     n = max(1, int(round(mins)))
     note = "" if c != "default" or not city else "도시 %r 표 없음 — 기본 속도" % city
     return dict(base, minutes=n, route_km=round(route_km, 3),

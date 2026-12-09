@@ -36,7 +36,7 @@ CACHE_DIR = os.path.join(ROOT, 'out', 'cache', 'fonts')
 PACKS_DIR = os.path.join(ROOT, 'packs')
 PACK_LICENSES = PACKS_DIR      # packs/*/licenses/<서체>/ — 원본 폴더가 없을 때 라이선스 원문 사본을 찾는 곳
 TIMEOUT = 8
-CACHE_VERSION = 'c-font-3'          # 자르는 선택지가 바뀌면 올린다(캐시 무효)
+CACHE_VERSION = 'c-font-4'          # 자르는 선택지가 바뀌면 올린다(캐시 무효) · 4: head.modified 를 원본 그대로(자른 시각을 박지 않음)
 NEEDS_CHECK = '확인 필요'
 NO_EMBED = '서체 임베드 미확인'
 MODES = ('fast', 'small')
@@ -566,13 +566,13 @@ def _as_sfnt(src, cache_dir):
     """woff·woff2 원천 → TTF/OTF 바이트(한 번만 풀어 캐시) · 파일 경로·sfnt 바이트는 그대로."""
     if isinstance(src, str) or src[:4] not in (b'wOF2', b'wOFF'):
         return src
-    p = os.path.join(cache_dir, 'src_%s.sfnt' % hashlib.sha1(src).hexdigest()[:24])
+    p = os.path.join(cache_dir, 'src2_%s.sfnt' % hashlib.sha1(src).hexdigest()[:24])      # src2: 푼 시각을 박지 않는 판
     try:
         with open(p, 'rb') as f:
             return f.read()
     except OSError:
         pass
-    font = TTFont(io.BytesIO(src))
+    font = TTFont(io.BytesIO(src), recalcTimestamp=False)
     font.flavor = None
     buf = io.BytesIO()
     font.save(buf)
@@ -676,7 +676,10 @@ def _subset_job(job):
     src, chars, mode, cache_dir = job[:4]
     opts = job[4] if len(job) > 4 and job[4] else {}
     src = _as_sfnt(src, cache_dir)
-    font = TTFont(src if isinstance(src, str) else io.BytesIO(src), recalcBBoxes=False)  # lazy=False 면 글리프를 전부 풀어 3배 느림
+    # recalcTimestamp=False — head.modified 에 자른 시각을 박지 않는다(같은 글자면 언제 · 어디서 잘라도 같은 바이트 ·
+    # 캐시가 비었을 때만 판의 서체 바이트가 달라지던 원인)
+    font = TTFont(src if isinstance(src, str) else io.BytesIO(src), recalcBBoxes=False,
+                  recalcTimestamp=False)  # lazy=False 면 글리프를 전부 풀어 3배 느림
     cmap = font.getBestCmap() or {}
     covered = ''.join(sorted(c for c in chars if ord(c) in cmap))
     s = ft_subset.Subsetter(options=_options())

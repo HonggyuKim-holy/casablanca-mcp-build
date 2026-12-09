@@ -1,0 +1,377 @@
+<svg id="look-14" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="l14-t l14-d">
+<title id="l14-t">C13 ★★ 12/21(월) 단수이 정런차오 일몰 코디</title>
+<desc id="l14-d">강 하구의 노을 속, 연인의 다리 위를 걷다 어깨 너머 해를 돌아보는 여성. 잉크 네이비 울 롱 코트 안에 숭어알 앰버 새틴 바이어스 원피스, 크림 캐시미어 큰 스카프가 바람에 날리고, 굽 낮은 다크 초콜릿 방수 앵클부츠. 다리 끝에는 울 오버코트의 남성이 작게 서 있다. 오른쪽 레코드 원판에 옷·신발·가방 플랫레이와 4색 링.</desc>
+<defs>
+  <filter id="l14-wc-edge" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="3" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feMorphology in="d" operator="erode" radius="2.2" result="er"/>
+    <feComposite in="d" in2="er" operator="out" result="ring"/>
+    <feGaussianBlur in="ring" stdDeviation="0.7" result="ringb"/>
+    <feColorMatrix in="ringb" type="matrix" values="0.62 0 0 0 0  0 0.58 0 0 0  0 0 0.6 0 0  0 0 0 0.75 0" result="ringc"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="9" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.5 0 0 0 0.58" result="ga"/>
+    <feComposite in="d" in2="ga" operator="in" result="dg"/>
+    <feMerge><feMergeNode in="dg"/><feMergeNode in="ringc"/></feMerge>
+  </filter>
+  <filter id="l14-wc-solid" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="3" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feMorphology in="d" operator="erode" radius="2.2" result="er"/>
+    <feComposite in="d" in2="er" operator="out" result="ring"/>
+    <feGaussianBlur in="ring" stdDeviation="0.7" result="ringb"/>
+    <feColorMatrix in="ringb" type="matrix" values="0.62 0 0 0 0  0 0.58 0 0 0  0 0 0.6 0 0  0 0 0 0.75 0" result="ringc"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="9" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.18 0 0 0 0.9" result="ga"/>
+    <feComposite in="d" in2="ga" operator="in" result="dg"/>
+    <feMerge><feMergeNode in="dg"/><feMergeNode in="ringc"/></feMerge>
+  </filter>
+  <filter id="l14-wc-bleed" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="4" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="38" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feGaussianBlur in="d" stdDeviation="3.2" result="b"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="7" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.6 0 0 0 0.5" result="ga"/>
+    <feComposite in="b" in2="ga" operator="in"/>
+  </filter>
+  <filter id="l14-pen" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="5" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="l14-press-grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="8" result="t"/>
+    <feColorMatrix in="t" type="matrix" values="0 0 0 0 0.23  0 0 0 0 0.16  0 0 0 0 0.14  -1.1 0 0 0 0.72"/>
+  </filter>
+  <filter id="l14-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="l14-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+  <filter id="l14-shadow" x="-10%" y="-10%" width="125%" height="125%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dx="10" dy="14"/>
+    <feComponentTransfer><feFuncA type="linear" slope="0.35"/></feComponentTransfer>
+    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <pattern id="l14-halftone" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+    <circle cx="3.5" cy="3.5" r="1.5" fill="#3B2A24"/>
+  </pattern>
+  <pattern id="l14-grooves" width="1200" height="900" patternUnits="userSpaceOnUse">
+  </pattern>
+</defs>
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    #look-14 #l14-record{ animation: l14-slide 1.6s cubic-bezier(.2,.7,.2,1) both; }
+    #look-14 #l14-record .spin{ transform-origin: center; }
+    #look-14 .l14-shimmer{ animation: l14-sh 7s linear infinite; }
+    #look-14 .l14-steam{ animation: l14-st 6s ease-in-out infinite; }
+    #look-14 .l14-flutter{ animation: l14-fl 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 90% 10%; }
+  }
+  @keyframes l14-slide { from { transform: translateX(-260px); } to { transform: translateX(0); } }
+  @keyframes l14-sh { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -240; } }
+  @keyframes l14-st { 0% { transform: translateY(6px); opacity: .0; } 30% { opacity: .8; } 100% { transform: translateY(-26px); opacity: 0; } }
+  @keyframes l14-fl { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-2.2deg); } }
+</style>
+
+  <g id="l14-record" class="record">
+    <circle cx="1010" cy="450" r="400" fill="#1E2836"/>
+    <circle cx="1010" cy="450" r="400" fill="url(#l14-halftone)" opacity="0.22"/>
+    <circle cx="1010" cy="450" r="148.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.10"/>
+<circle cx="1010" cy="450" r="152.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="158.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="164.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="168.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="174.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.10"/>
+<circle cx="1010" cy="450" r="180.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="185.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="190.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="196.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="201.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.10"/>
+<circle cx="1010" cy="450" r="206.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="212.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="217.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="222.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="229.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.10"/>
+<circle cx="1010" cy="450" r="233.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="239.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="245.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="249.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="255.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.10"/>
+<circle cx="1010" cy="450" r="261.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="266.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="271.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="277.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="282.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.10"/>
+<circle cx="1010" cy="450" r="287.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="293.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="298.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="303.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="310.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.10"/>
+<circle cx="1010" cy="450" r="314.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="320.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="326.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="330.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="336.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.10"/>
+<circle cx="1010" cy="450" r="342.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="347.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="352.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="358.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="363.2" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.10"/>
+<circle cx="1010" cy="450" r="368.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+<circle cx="1010" cy="450" r="374.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.18"/>
+<circle cx="1010" cy="450" r="379.4" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.12"/>
+<circle cx="1010" cy="450" r="384.8" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.16"/>
+<circle cx="1010" cy="450" r="391.0" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.10"/>
+<circle cx="1010" cy="450" r="395.6" fill="none" stroke="#8a93a3" stroke-width="0.7" opacity="0.14"/>
+    <path d="M710.0,229.99999999999997 A372.0,372.0 0 0 1 1090.0,90.0" stroke="#F5EFE4" stroke-width="16" fill="none" opacity="0.07" filter="url(#l14-soft)"/>
+    <path d="M1050.0,818.0 A372.0,372.0 0 0 1 730.0,690.0" stroke="#C9A15A" stroke-width="10" fill="none" opacity="0.12" filter="url(#l14-soft)"/>
+    <circle cx="1010" cy="450" r="137" fill="none" stroke="#F5EFE4" stroke-width="1.4" opacity="0.5"/>
+    <path d="M1015.0,324.1 A126,126 0 0 1 1135.9,445.0" fill="none" stroke="#22304A" stroke-width="18"/><path d="M1135.9,455.0 A126,126 0 0 1 1015.0,575.9" fill="none" stroke="#C0662E" stroke-width="18"/><path d="M1005.0,575.9 A126,126 0 0 1 884.1,455.0" fill="none" stroke="#EFE5D3" stroke-width="18"/><path d="M884.1,445.0 A126,126 0 0 1 1005.0,324.1" fill="none" stroke="#3D2A22" stroke-width="18"/>
+    <circle cx="1010" cy="450" r="112" fill="#C8682A" filter="url(#l14-wc-edge)"/>
+    <circle cx="1010" cy="450" r="104" fill="none" stroke="#F5EFE4" stroke-width="1" opacity="0.6"/>
+    <circle cx="1010" cy="450" r="5" fill="#3B2A24"/>
+    <text x="1010" y="428" text-anchor="middle" font-family="'Bodoni Moda','Gowun Batang','Noto Serif TC','Casa Sans','LXGW WenKai TC','Casa Pen','Didot','Times New Roman',serif" font-size="20" fill="#F5EFE4" letter-spacing="3">C13 ★★</text><text x="1010" y="470" text-anchor="middle" font-family="'Casa Pen','LXGW WenKai TC','Casa Sans','Noto Serif TC','Gowun Batang','Bodoni Moda','Gaegu',cursive" font-size="40" fill="#F5EFE4">17:09</text><text x="1010" y="500" text-anchor="middle" font-family="'LXGW WenKai TC','Noto Serif TC','Casa Pen','Gowun Batang','Casa Sans','Bodoni Moda','Kaiti TC','DFKai-SB','BiauKai',serif" font-size="17" fill="#F5EFE4">冬至前夜</text>
+    
+    <g font-family="'Casa Pen','LXGW WenKai TC','Casa Sans','Noto Serif TC','Gowun Batang','Bodoni Moda','Gaegu',cursive" font-size="19" fill="#F5EFE4">
+      
+      <g transform="translate(880,92) rotate(-8)">
+        <path d="M0,0 L70,-6 L120,0 L128,150 L-6,156 Z" fill="#22304A" stroke="#F5EFE4" stroke-width="1" filter="url(#l14-wc-edge)"/>
+        <path d="M44,-4 L62,60 L80,-4" fill="#2E3D5C" stroke="#F5EFE4" stroke-width="1"/>
+        <path d="M62,60 L62,150" stroke="#F5EFE4" stroke-width="0.8" stroke-dasharray="4 4"/>
+        <circle cx="54" cy="84" r="3" fill="#C9A15A"/><circle cx="54" cy="112" r="3" fill="#C9A15A"/>
+      </g>
+      <text x="866" y="276">울 캐시미어</text><text x="866" y="298">롱 코트</text>
+      
+      <g transform="translate(1040,70) rotate(10)">
+        <path d="M20,0 L30,0 L34,14 L52,14 L56,0 L66,0 L64,30 C70,80 80,130 92,180 L-6,180 C6,130 16,80 22,30 Z" fill="url(#l14-satin)" stroke="#F5EFE4" stroke-width="1" filter="url(#l14-wc-edge)"/>
+        <path d="M40,40 C44,90 48,140 50,178" stroke="#F8D3A2" stroke-width="2" fill="none"/>
+      </g>
+      <text x="1010" y="276">바이어스</text><text x="1010" y="298">새틴 원피스</text>
+      
+      <g transform="translate(1132,150) rotate(-20) scale(0.9)"><path d="M0,0 C-30,-20 -10,-60 30,-50 C70,-40 60,10 30,20 C10,26 -6,14 0,0 Z" fill="#EFE5D3" filter="url(#l14-wc-edge)"/><path d="M8,-6 C14,-30 40,-30 44,-10 M30,20 C40,40 30,70 50,90 L64,84 C48,66 56,40 46,18" fill="#EFE5D3" stroke="#F5EFE4" stroke-width="0.8"/></g>
+      <text x="1140" y="236" font-family="'Casa Pen','LXGW WenKai TC','Casa Sans','Noto Serif TC','Gowun Batang','Bodoni Moda','Gaegu',cursive" font-size="17" fill="#F5EFE4">크림</text><text x="1140" y="256" font-family="'Casa Pen','LXGW WenKai TC','Casa Sans','Noto Serif TC','Gowun Batang','Bodoni Moda','Gaegu',cursive" font-size="17" fill="#F5EFE4">큰 스카프</text>
+      
+      <g transform="translate(900,600)">
+        <path d="M0,0 L30,0 L32,40 C46,44 64,48 72,58 L72,66 L0,66 Z" fill="#3D2A22" stroke="#F5EFE4" stroke-width="1" filter="url(#l14-wc-edge)"/>
+        <path d="M0,66 L72,66 L72,72 L0,72 Z" fill="#1E1410"/>
+        <path d="M84,10 L114,10 L116,50 C130,54 148,58 156,68 L156,76 L84,76 Z" fill="#3D2A22" stroke="#F5EFE4" stroke-width="1" filter="url(#l14-wc-edge)"/>
+        <path d="M84,76 L156,76 L156,82 L84,82 Z" fill="#1E1410"/>
+      </g>
+      <text x="880" y="706">방수 앵클부츠</text><text x="880" y="728">굽 3cm</text>
+      
+      <g transform="translate(1080,600) rotate(-6)">
+        <rect x="0" y="20" width="76" height="52" rx="8" fill="#3D2A22" stroke="#F5EFE4" stroke-width="1" filter="url(#l14-wc-edge)"/>
+        <path d="M6,22 C16,-14 60,-14 70,22" fill="none" stroke="#C9A15A" stroke-width="1.6"/>
+        <path d="M0,40 L76,40" stroke="#5A4034" stroke-width="2"/>
+      </g>
+      <text x="1078" y="706">작은 숄더백</text>
+      
+      <circle cx="925" cy="780" r="7" fill="none" stroke="#C9A15A" stroke-width="2.4"/>
+      <circle cx="947" cy="784" r="7" fill="none" stroke="#C9A15A" stroke-width="2.4"/>
+      <rect x="985" y="766" width="12" height="32" rx="3" fill="#C9A15A"/><rect x="986" y="752" width="10" height="16" rx="3" fill="#A4472F"/>
+      <text x="912" y="822">금 링 귀걸이 · 브릭 립</text>
+    </g>
+  </g>
+  <g id="l14-sleeve" class="sleeve" transform="translate(30,40) rotate(-1.2 410.0 410.0)" filter="url(#l14-shadow)">
+    <clipPath id="l14-clip"><rect x="0" y="0" width="820" height="820" rx="3"/></clipPath>
+    <g clip-path="url(#l14-clip)">
+      <rect x="0" y="0" width="820" height="820" fill="#F3ECDF"/>
+      
+  <defs>
+    <linearGradient id="l14-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8E7BA3"/>
+      <stop offset="0.38" stop-color="#B98CA0"/>
+      <stop offset="0.62" stop-color="#E9A07A"/>
+      <stop offset="0.72" stop-color="#F0B27E"/>
+    </linearGradient>
+    <linearGradient id="l14-river" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B98A8C"/>
+      <stop offset="0.25" stop-color="#5F7C82"/>
+      <stop offset="1" stop-color="#1E2836"/>
+    </linearGradient>
+    <radialGradient id="l14-sunglow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFD9A8" stop-opacity="0.95"/>
+      <stop offset="0.35" stop-color="#C8682A" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#E9A07A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="l14-satin" x1="0" y1="0" x2="1" y2="0.2">
+      <stop offset="0" stop-color="#C0662E"/>
+      <stop offset="0.45" stop-color="#E39A5C"/>
+      <stop offset="0.55" stop-color="#F6C48A"/>
+      <stop offset="0.7" stop-color="#C0662E"/>
+      <stop offset="1" stop-color="#8E4420"/>
+    </linearGradient>
+  </defs>
+  
+  <rect x="-40" y="-40" width="900" height="560" fill="url(#l14-sky)" filter="url(#l14-wc-bleed)"/>
+  <g filter="url(#l14-wc-bleed)" opacity="0.55">
+    <path d="M-20,120 C120,90 260,140 420,110 C560,86 700,120 860,96 L860,150 C700,170 560,140 420,168 C260,190 120,150 -20,170 Z" fill="#8E7BA3"/>
+    <path d="M380,260 C470,240 600,262 860,232 L860,268 C640,290 520,276 380,292 Z" fill="#F2C39A" opacity="0.8"/>
+    <path d="M-20,300 C90,288 200,310 300,296 L300,318 C190,332 90,316 -20,330 Z" fill="#C995A0"/>
+  </g>
+  
+  <circle cx="690" cy="430" r="190" fill="url(#l14-sunglow)"/>
+  <circle cx="690" cy="436" r="46" fill="#FBD6A0" filter="url(#l14-wc-edge)"/>
+  <circle cx="690" cy="436" r="46" fill="none" stroke="#C9A15A" stroke-width="1.5" opacity="0.8"/>
+  
+  <path d="M-20,470 C40,452 90,430 150,436 C200,440 230,410 280,392 C320,378 350,388 380,402 C430,424 470,440 520,446 C580,452 640,470 700,476 C760,480 810,472 860,480 L860,520 L-20,520 Z" fill="#8E7BA3" opacity="0.92" filter="url(#l14-wc-edge)"/>
+  <path d="M-20,488 C80,478 160,470 260,474 C360,478 460,484 560,488 C680,492 760,486 860,494 L860,520 L-20,520 Z" fill="#6E5F86" opacity="0.85" filter="url(#l14-wc-edge)"/>
+  <path d="M150,436 C200,440 230,410 280,392 C320,378 350,388 380,402 C430,424 470,440 520,446" fill="none" stroke="#C9A15A" stroke-width="1.6" filter="url(#l14-pen)" opacity="0.9"/>
+  
+  <rect x="-20" y="496" width="880" height="260" fill="url(#l14-river)" filter="url(#l14-wc-edge)"/>
+  <g class="l14-shimmer" stroke-dasharray="26 18 8 30" fill="none" stroke-linecap="round">
+    <path d="M610,512 L770,512" stroke="#FBD6A0" stroke-width="3"/>
+    <path d="M590,528 L800,528" stroke="#F0B27E" stroke-width="2.5"/>
+    <path d="M640,546 L760,546" stroke="#FBD6A0" stroke-width="2"/>
+    <path d="M560,566 L820,566" stroke="#C9A15A" stroke-width="2"/>
+    <path d="M620,590 L780,590" stroke="#F0B27E" stroke-width="1.6"/>
+    <path d="M520,616 L840,616" stroke="#C9A15A" stroke-width="1.4" opacity="0.7"/>
+  </g>
+  
+  <g fill="#C9A15A"><circle cx="118" cy="520" r="2.6"/><circle cx="160" cy="526" r="2"/><circle cx="470" cy="514" r="2.2"/></g>
+  <path d="M100,524 l36,0 l-6,6 l-26,0 z" fill="#3B2A24" opacity="0.7"/>
+
+  
+  <g filter="url(#l14-pen)">
+    <path d="M598,640 L560,46 L574,44 L620,640 Z" fill="#F5EFE4" opacity="0.95"/>
+    <path d="M598,640 L560,46" stroke="#3B2A24" stroke-width="1.3" fill="none"/>
+    <path d="M620,640 L574,44" stroke="#C9A15A" stroke-width="1.8" fill="none"/>
+    <g stroke="#F5EFE4" stroke-width="1.1" opacity="0.85" fill="none">
+      <path d="M566,110 L330,606"/><path d="M568,150 L380,614"/><path d="M571,190 L430,622"/><path d="M573,232 L478,628"/><path d="M576,272 L524,634"/>
+      <path d="M566,110 L860,690"/><path d="M568,150 L860,668"/><path d="M571,190 L860,650"/><path d="M574,232 L840,646"/><path d="M577,272 L780,644"/>
+    </g>
+    <g stroke="#C9A15A" stroke-width="0.8" opacity="0.7" fill="none">
+      <path d="M566,110 L330,606"/><path d="M566,110 L860,690"/>
+    </g>
+  </g>
+  
+  <path d="M-20,620 C200,604 420,610 860,640 L860,760 L-20,760 Z" fill="#D9C7B8" filter="url(#l14-wc-edge)" opacity="0.95"/>
+  <path d="M-20,620 C200,604 420,610 860,640 L860,664 C420,636 200,630 -20,646 Z" fill="#B49AA0" opacity="0.7"/>
+  
+  <g filter="url(#l14-pen)" fill="none">
+    <path d="M-20,548 C200,534 420,544 860,586" stroke="#F5EFE4" stroke-width="4"/>
+    <path d="M-20,548 C200,534 420,544 860,586" stroke="#3B2A24" stroke-width="1" stroke-dasharray="70 4 30 3"/>
+    <path d="M-20,580 C200,568 420,576 860,612" stroke="#F5EFE4" stroke-width="1.4" opacity="0.8"/>
+    <g stroke="#F5EFE4" stroke-width="2" opacity="0.9">
+      <path d="M40,544 L40,626"/><path d="M120,540 L120,622"/><path d="M200,538 L200,616"/><path d="M420,544 L420,614"/><path d="M500,550 L500,618"/><path d="M660,566 L660,628"/><path d="M760,576 L760,636"/>
+    </g>
+  </g>
+  
+  <g fill="#FFE2A8"><circle cx="200" cy="534" r="3.5"/><circle cx="500" cy="546" r="3.5"/><circle cx="760" cy="572" r="3.5"/></g>
+  <g fill="#FFD9A0" opacity="0.4" filter="url(#l14-soft)"><circle cx="200" cy="534" r="12"/><circle cx="500" cy="546" r="12"/><circle cx="760" cy="572" r="12"/></g>
+
+  
+  <g transform="translate(626,472) scale(1.28)" filter="url(#l14-pen)">
+    <path d="M11,74 L10,104 L19,104 L20,74 Z M24,74 L25,104 L34,104 L33,74 Z" fill="#2A2A32"/>
+    <path d="M8,103 L21,103 L21,108 L7,108 Z M23,103 L36,103 L37,108 L23,108 Z" fill="#4A2E22"/>
+    <path d="M10,22 C6,30 4,46 3,70 L2,86 L42,86 L40,68 C38,46 36,30 32,22 C26,18 16,18 10,22 Z" fill="#3E3C46"/>
+    <path d="M21,24 L22,84" stroke="#2C2A32" stroke-width="1"/>
+    <path d="M12,21 C17,26 27,26 31,21 L31,29 C26,32 17,32 12,29 Z" fill="#9A989E"/><path d="M14,29 L12,46 L17,46 L18,30 Z" fill="#9A989E"/>
+    <ellipse cx="21" cy="12" rx="8" ry="9.6" fill="#E2C2A6"/>
+    <path d="M13,9 C13,0 29,0 30,8 C25,5 18,5 13,9 Z" fill="#3A302C"/>
+    <path d="M24,12 C26,11 27,11 28,12" stroke="#3B2A24" stroke-width="1" fill="none"/>
+    <path d="M6,32 C2,48 1,62 0,78" stroke="#34323C" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M32,22 C38,40 41,58 41,84 M29,4 C31,8 31,14 29,18" stroke="#E8B56A" stroke-width="1.3" fill="none"/>
+  </g>
+
+  
+  <text x="771.8" y="97.4" font-family="'Noto Serif TC','Gowun Batang','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','PMingLiU','Songti TC',serif" font-weight="900" font-size="58" fill="#C8682A" opacity="0.64" text-anchor="middle">淡</text><text x="770" y="96.0" font-family="'Noto Serif TC','Gowun Batang','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','PMingLiU','Songti TC',serif" font-weight="900" font-size="58" fill="#F5EFE4" opacity="0.92" text-anchor="middle">淡</text><text x="771.8" y="158.88000000000002" font-family="'Noto Serif TC','Gowun Batang','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','PMingLiU','Songti TC',serif" font-weight="900" font-size="58" fill="#C8682A" opacity="0.64" text-anchor="middle">水</text><text x="770" y="157.48000000000002" font-family="'Noto Serif TC','Gowun Batang','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','PMingLiU','Songti TC',serif" font-weight="900" font-size="58" fill="#F5EFE4" opacity="0.92" text-anchor="middle">水</text><text x="771.8" y="220.36" font-family="'Noto Serif TC','Gowun Batang','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','PMingLiU','Songti TC',serif" font-weight="900" font-size="58" fill="#C8682A" opacity="0.64" text-anchor="middle">情</text><text x="770" y="218.96" font-family="'Noto Serif TC','Gowun Batang','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','PMingLiU','Songti TC',serif" font-weight="900" font-size="58" fill="#F5EFE4" opacity="0.92" text-anchor="middle">情</text><text x="771.8" y="281.84" font-family="'Noto Serif TC','Gowun Batang','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','PMingLiU','Songti TC',serif" font-weight="900" font-size="58" fill="#C8682A" opacity="0.64" text-anchor="middle">人</text><text x="770" y="280.44" font-family="'Noto Serif TC','Gowun Batang','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','PMingLiU','Songti TC',serif" font-weight="900" font-size="58" fill="#F5EFE4" opacity="0.92" text-anchor="middle">人</text><text x="771.8" y="343.32" font-family="'Noto Serif TC','Gowun Batang','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','PMingLiU','Songti TC',serif" font-weight="900" font-size="58" fill="#C8682A" opacity="0.64" text-anchor="middle">橋</text><text x="770" y="341.92" font-family="'Noto Serif TC','Gowun Batang','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','PMingLiU','Songti TC',serif" font-weight="900" font-size="58" fill="#F5EFE4" opacity="0.92" text-anchor="middle">橋</text>
+  <text x="728" y="92" font-family="'Casa Pen','LXGW WenKai TC','Casa Sans','Noto Serif TC','Gowun Batang','Bodoni Moda','Gaegu',cursive" font-size="24" fill="#F5EFE4" writing-mode="vertical-rl" letter-spacing="2">단수이, 연인의 다리</text>
+
+  
+  <g id="l14-figure">
+    
+    <g class="l14-flutter">
+      <path d="M244,206 C200,196 150,176 104,186 C70,194 46,214 18,206 C40,226 74,232 108,222 C150,210 196,224 242,232 Z" fill="#EFE5D3" filter="url(#l14-wc-solid)" opacity="0.97"/>
+      <path d="M244,206 C200,196 150,176 104,186 C70,194 46,214 18,206" fill="none" stroke="#3B2A24" stroke-width="1.2" filter="url(#l14-pen)"/>
+      <path d="M30,210 l-14,10 M40,214 l-10,14 M52,216 l-6,14" stroke="#3B2A24" stroke-width="0.9" opacity="0.7"/>
+      <path d="M150,196 C130,200 110,204 90,200" stroke="#CDBFA8" stroke-width="2" fill="none"/>
+    </g>
+    
+    <path d="M276,574 C282,606 290,636 298,664 L310,664 C304,634 298,604 294,574 Z" fill="#2B3448" opacity="0.92" filter="url(#l14-wc-solid)"/>
+    <path d="M292,660 C300,662 312,662 318,666 C324,676 326,686 324,694 L296,696 C294,684 292,672 292,660 Z" fill="#3D2A22" filter="url(#l14-wc-solid)"/>
+    <path d="M296,696 L324,694 L322,700 L298,702 Z" fill="#1E1410"/>
+    
+    <path d="M236,572 C230,604 222,640 214,668 L228,670 C238,640 248,604 254,574 Z" fill="#2B3448" opacity="0.92" filter="url(#l14-wc-solid)"/>
+    <path d="M212,664 C222,664 232,666 234,672 C236,684 236,694 232,702 L190,704 C186,700 188,694 196,690 C204,686 208,678 212,664 Z" fill="#3D2A22" filter="url(#l14-wc-solid)"/>
+    <path d="M190,704 L232,702 L233,708 L226,708 L222,712 L214,712 L214,708 L190,708 Z" fill="#1E1410"/>
+    <path d="M214,668 C222,640 230,604 236,572 M228,670 C238,640 248,604 254,574 M282,606 C290,636 298,664 298,664" stroke="#3B2A24" stroke-width="1" fill="none" filter="url(#l14-pen)" opacity="0.8"/>
+    <path d="M196,690 C204,686 208,678 212,664 M232,702 L190,704 M292,660 L296,696 L324,694" stroke="#3B2A24" stroke-width="1.2" fill="none" filter="url(#l14-pen)"/>
+    <path d="M216,676 C222,674 228,676 232,680" stroke="#C9A15A" stroke-width="1" fill="none" opacity="0.8"/>
+
+    
+    <path d="M246,214 C262,212 274,214 284,220 C288,300 292,400 302,470 C312,520 316,556 304,580 C280,588 256,588 230,580 C226,540 232,480 238,420 C242,340 242,270 246,214 Z" fill="url(#l14-satin)" filter="url(#l14-wc-solid)"/>
+    <path d="M262,300 C264,380 270,450 282,530 M276,330 C282,400 290,470 300,560" stroke="#F8D3A2" stroke-width="3" fill="none" opacity="0.75"/>
+    <path d="M250,420 C248,480 246,530 244,578" stroke="#8E4420" stroke-width="1.6" fill="none" opacity="0.6"/>
+    <path d="M230,580 C256,588 280,588 304,580" stroke="#3B2A24" stroke-width="1.2" fill="none" filter="url(#l14-pen)"/>
+
+    
+    <path d="M276,210 C302,204 320,212 326,234 C334,300 336,360 348,420 C362,488 384,548 414,600 C376,610 330,606 288,598 C296,540 300,470 296,400 C292,320 286,260 276,210 Z" fill="#22304A" filter="url(#l14-wc-solid)"/>
+    <path d="M296,400 C300,470 296,540 288,598 C330,606 376,610 414,600" fill="url(#l14-halftone)" opacity="0.25"/>
+    <path d="M330,300 C338,380 356,470 392,580 M314,340 C318,420 324,500 340,590" stroke="#3B4B6A" stroke-width="2.4" fill="none" opacity="0.9"/>
+    
+    <path d="M300,560 C330,586 370,596 414,600 C380,606 330,604 292,598 Z" fill="#C0662E" opacity="0.9"/>
+    
+    <path d="M226,208 C210,240 206,300 208,370 C210,440 206,520 196,596 C214,602 236,604 250,600 C244,520 240,440 242,360 C244,300 246,250 248,214 Z" fill="#22304A" filter="url(#l14-wc-solid)"/>
+    <path d="M220,300 C222,380 220,470 212,580" stroke="#3B4B6A" stroke-width="2.2" fill="none"/>
+    
+    <g stroke="#3B2A24" stroke-width="1.4" fill="none" filter="url(#l14-pen)" stroke-dasharray="90 4 40 3 120 5">
+      <path d="M226,208 C210,240 206,300 208,370 C210,440 206,520 196,596 C214,602 236,604 250,600"/>
+      <path d="M276,210 C302,204 320,212 326,234 C334,300 336,360 348,420 C362,488 384,548 414,600 C376,610 330,606 288,598"/>
+      <path d="M248,214 C246,250 244,300 242,360 C240,440 244,520 250,600"/>
+      <path d="M276,210 C286,260 292,320 296,400 C300,470 296,540 288,598"/>
+    </g>
+    
+    <path d="M326,234 C334,300 336,360 348,420 C362,488 384,548 414,600" stroke="#C9A15A" stroke-width="2.2" fill="none" opacity="0.95"/>
+    
+    <path d="M232,206 L248,214 L246,262 L236,238 Z" fill="#2E3D5C" stroke="#3B2A24" stroke-width="1"/>
+    <path d="M272,208 L286,216 L282,262 L276,234 Z" fill="#2E3D5C" stroke="#3B2A24" stroke-width="1"/>
+    
+    <path d="M226,210 C206,226 198,280 192,336 C188,374 184,404 182,432 L202,436 C208,396 214,350 220,304 C224,270 230,240 236,222 Z" fill="#2A3856" filter="url(#l14-wc-solid)"/>
+    <path d="M226,210 C206,226 198,280 192,336 C188,374 184,404 182,432" stroke="#3B2A24" stroke-width="1.3" fill="none" filter="url(#l14-pen)"/>
+    <path d="M200,300 C204,320 206,340 204,360" stroke="#3B4B6A" stroke-width="1.6" fill="none"/>
+    <path d="M182,432 C180,444 184,456 192,458 C198,458 202,450 202,440 Z" fill="#F4E3D3" stroke="#3B2A24" stroke-width="0.9"/>
+    <path d="M318,222 C334,250 342,300 348,348 C352,384 360,414 370,438 L352,446 C342,420 334,384 328,344 C322,300 316,262 306,236 Z" fill="#2A3856" filter="url(#l14-wc-solid)"/>
+    <path d="M318,222 C334,250 342,300 348,348 C352,384 360,414 370,438" stroke="#C9A15A" stroke-width="1.6" fill="none"/>
+    <path d="M352,446 C350,456 356,464 364,462 C370,460 372,452 370,440 Z" fill="#F4E3D3" stroke="#3B2A24" stroke-width="0.9"/>
+    
+    <path d="M240,196 C252,190 274,190 286,198 C290,210 286,222 276,228 C262,232 248,230 238,222 C234,212 234,202 240,196 Z" fill="#EFE5D3" filter="url(#l14-wc-solid)"/>
+    <path d="M252,222 C250,250 252,280 258,300 L268,298 C264,272 264,248 266,226 Z" fill="#EFE5D3" filter="url(#l14-wc-solid)"/>
+    <path d="M240,196 C252,190 274,190 286,198 M238,222 C248,230 262,232 276,228 M252,222 C250,250 252,280 258,300" stroke="#3B2A24" stroke-width="1" fill="none" filter="url(#l14-pen)"/>
+    <path d="M254,302 l2,8 M260,301 l2,9 M265,299 l2,8" stroke="#3B2A24" stroke-width="0.8"/>
+    
+    <path d="M258,172 L272,172 L274,194 L256,194 Z" fill="#F4E3D3"/>
+    <path d="M272,172 L274,194" stroke="#3B2A24" stroke-width="0.9"/>
+    
+    <path d="M250,140 C250,118 266,106 280,110 C292,114 296,126 296,136 L300,146 L296,148 C297,154 296,160 294,164 C292,172 284,176 274,176 C262,176 252,166 250,154 Z" fill="#F4E3D3" filter="url(#l14-wc-solid)"/>
+    <path d="M296,136 L300,146 L296,148 C297,154 296,160 294,164 C292,172 284,176 274,176" stroke="#3B2A24" stroke-width="1.1" fill="none" filter="url(#l14-pen)"/>
+    <ellipse cx="284" cy="152" rx="7" ry="4" fill="#E9A07A" opacity="0.55"/>
+    <path d="M282,136 C286,134 290,134 292,136" stroke="#3B2A24" stroke-width="1.2" fill="none"/>
+    <path d="M284,141 C287,142 290,142 292,141" stroke="#3B2A24" stroke-width="1.4" fill="none"/>
+    <path d="M292,160 C294,161 295,162 294,164" stroke="#A4472F" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    
+    <path d="M248,150 C240,128 250,104 274,100 C290,98 300,110 298,124 C290,116 278,112 268,116 C258,122 256,138 258,152 Z" fill="#2A1E1B" filter="url(#l14-wc-solid)"/>
+    <ellipse cx="246" cy="158" rx="15" ry="13" fill="#2A1E1B" filter="url(#l14-wc-solid)"/>
+    <path d="M246,124 C226,120 204,128 184,124 M250,134 C230,136 214,146 196,144 M248,146 C236,152 226,160 212,160" stroke="#2A1E1B" stroke-width="1.5" fill="none" opacity="0.85"/>
+    <path d="M298,124 C296,112 288,102 274,100" stroke="#C9A15A" stroke-width="1.4" fill="none"/>
+    
+    <circle cx="266" cy="162" r="3.2" fill="none" stroke="#C9A15A" stroke-width="1.6"/>
+  </g>
+  
+  <text x="440" y="690" font-family="'Casa Pen','LXGW WenKai TC','Casa Sans','Noto Serif TC','Gowun Batang','Bodoni Moda','Gaegu',cursive" font-size="27" fill="#3B2A24" opacity="0.9">17:09, 강이 먼저 붉어진다</text>
+  <text x="440" y="716" font-family="'Casa Pen','LXGW WenKai TC','Casa Sans','Noto Serif TC','Gowun Batang','Bodoni Moda','Gaegu',cursive" font-size="19" fill="#3B2A24" opacity="0.8">추천안: 잉크 네이비 롱 코트 + 앰버 새틴</text>
+
+      
+      <g class="band">
+        <rect x="0" y="728" width="820" height="92" fill="#F3ECDF"/>
+        <rect x="0" y="728" width="820" height="7" fill="#C8682A" filter="url(#l14-wc-edge)"/>
+        <text x="26" y="774" font-family="'Bodoni Moda','Gowun Batang','Noto Serif TC','Casa Sans','LXGW WenKai TC','Casa Pen','Didot','Times New Roman',serif" font-size="30" font-weight="700" fill="#C8682A" opacity="0.85" letter-spacing="3">C13</text>
+        <text x="25" y="773" font-family="'Bodoni Moda','Gowun Batang','Noto Serif TC','Casa Sans','LXGW WenKai TC','Casa Pen','Didot','Times New Roman',serif" font-size="30" font-weight="700" fill="#3B2A24" letter-spacing="3">C13</text>
+        <text x="26" y="800" font-family="'Bodoni Moda','Gowun Batang','Noto Serif TC','Casa Sans','LXGW WenKai TC','Casa Pen','Didot','Times New Roman',serif" font-size="13" fill="#3B2A24" letter-spacing="2">SUNSET · SIDE B</text>
+        <text x="240" y="768" font-family="'Bodoni Moda','Gowun Batang','Noto Serif TC','Casa Sans','LXGW WenKai TC','Casa Pen','Didot','Times New Roman',serif" font-size="21" fill="#3B2A24" style="white-space:nowrap">12/21 MON · ☾ 17:09</text>
+        <text x="240" y="798" font-family="'Gowun Batang','Noto Serif TC','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','Nanum Myeongjo','Noto Serif KR','Batang',serif" font-size="19" fill="#3B2A24"><tspan font-family="'LXGW WenKai TC','Noto Serif TC','Casa Pen','Gowun Batang','Casa Sans','Bodoni Moda','Kaiti TC','DFKai-SB','BiauKai',serif" font-size="21">淡水 漁人碼頭 · 情人橋</tspan>  단수이 연인의 다리</text>
+        <text x="794" y="770" text-anchor="end" font-family="'Bodoni Moda','Gowun Batang','Noto Serif TC','Casa Sans','LXGW WenKai TC','Casa Pen','Didot','Times New Roman',serif" font-size="28" fill="#A4472F">★★</text>
+        <text x="794" y="798" text-anchor="end" font-family="'Gowun Batang','Noto Serif TC','LXGW WenKai TC','Casa Sans','Bodoni Moda','Casa Pen','Nanum Myeongjo','Noto Serif KR','Batang',serif" font-size="16" fill="#3B2A24">가장 과감 · 표지 룩</text>
+      </g>
+      <rect x="0" y="0" width="820" height="820" filter="url(#l14-press-grain)" opacity="0.9" style="mix-blend-mode:multiply"/>
+      
+      <path d="M2,2 L818,2 L818,818 L2,818 Z" fill="none" stroke="#3B2A24" stroke-width="1.2" opacity="0.35"/>
+    </g>
+  </g>
+</svg>

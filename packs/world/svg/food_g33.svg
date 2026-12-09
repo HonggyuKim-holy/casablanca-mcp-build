@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1100" role="img" aria-labelledby="g33-t g33-d" id="g33">
+<title id="g33-t">음식 그림</title>
+<desc id="g33-d">수채로 그린 한 접시.</desc>
+<style>
+  #g33 .f-lat{font-family:'Bodoni Moda','Gowun Batang','Noto Serif TC','Casa Sans','LXGW WenKai TC','Casa Pen',serif}
+  #g33 .f-body{font-family:'Casa Sans','Noto Serif TC','LXGW WenKai TC','Gowun Batang','Casa Pen','Bodoni Moda',sans-serif}
+  #g33 .f-hand{font-family:'Casa Pen','LXGW WenKai TC','Casa Sans','Noto Serif TC','Gowun Batang','Bodoni Moda',cursive}
+  #g33 .f-kai{font-family:'LXGW WenKai TC','Noto Serif TC','Casa Pen','Gowun Batang','Casa Sans','Bodoni Moda',serif}
+  #g33 .nw{white-space:nowrap}
+  @media print{#g33 .paper{fill:#FFFFFF}}
+</style>
+<rect class="paper" x="0" y="0" width="900" height="1100" fill="#F3ECDF"/>
+<text x="64" y="92" text-anchor="start" class="f-lat nw" font-size="19" letter-spacing="3" fill="#A4472F">TRACK </text><text x="64" y="120" text-anchor="start" class="f-body nw" font-size="17" fill="#3B2A24" opacity=".85"></text>
+<text x="66" y="206" text-anchor="start" class="f-kai nw" font-size="74" fill="#C8682A" opacity=".55"></text>
+<text x="64" y="204" text-anchor="start" class="f-kai nw" font-size="74" fill="#3B2A24"></text>
+<text x="64" y="266" text-anchor="start" class="f-hand nw" font-size="50" fill="#A4472F"></text>
+<text x="64" y="306" text-anchor="start" class="f-hand nw" font-size="32" fill="#5F7C82" opacity=".8"></text>
+<g transform="translate(20 352) scale(0.8958)"><defs>
+<filter color-interpolation-filters="sRGB" height="112%" id="g33-f20-gouache" width="112%" x="-6%" y="-6%">
+<feTurbulence baseFrequency="0.032" numOctaves="2" result="t" seed="7" type="fractalNoise"/>
+<feDisplacementMap in="SourceGraphic" in2="t" result="d" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+<feTurbulence baseFrequency="0.025 0.42" numOctaves="3" result="b" seed="11" type="fractalNoise"/>
+<feColorMatrix in="b" result="m" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.38 0 0 0 0.78"/>
+<feComposite in="d" in2="m" operator="in"/>
+</filter>
+<filter height="112%" id="g33-f20-soft" width="112%" x="-6%" y="-6%">
+<feTurbulence baseFrequency="0.05" numOctaves="2" result="t" seed="3" type="fractalNoise"/>
+<feDisplacementMap in="SourceGraphic" in2="t" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter height="110%" id="g33-f20-pencil" width="110%" x="-5%" y="-5%">
+<feTurbulence baseFrequency="0.9" numOctaves="2" result="t" seed="5" type="fractalNoise"/>
+<feDisplacementMap in="SourceGraphic" in2="t" result="d" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+<feTurbulence baseFrequency="0.22" numOctaves="2" result="b" seed="9" type="fractalNoise"/>
+<feColorMatrix in="b" result="m" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.4 0 0 0 -0.55"/>
+<feComposite in="d" in2="m" operator="in"/>
+</filter>
+<filter height="100%" id="g33-f20-grain" width="100%" x="0" y="0">
+<feTurbulence baseFrequency="0.85" numOctaves="2" seed="4" stitchTiles="stitch" type="fractalNoise"/>
+<feColorMatrix type="saturate" values="0"/>
+<feComponentTransfer><feFuncA slope="0.22" type="linear"/></feComponentTransfer>
+</filter>
+<filter height="100%" id="g33-f20-paper" width="100%" x="0" y="0">
+<feTurbulence baseFrequency="0.6 0.9" numOctaves="3" seed="21" stitchTiles="stitch" type="fractalNoise"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55  0 0 0 0 0.45  0 0 0 0 0.32  0 0 0 0.16 0"/>
+</filter>
+<filter height="180%" id="g33-f20-halo" width="180%" x="-40%" y="-40%"><feGaussianBlur stdDeviation="9"/></filter>
+<filter height="180%" id="g33-f20-blur3" width="180%" x="-40%" y="-40%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter height="200%" id="g33-f20-blur6" width="200%" x="-50%" y="-50%"><feGaussianBlur stdDeviation="6"/></filter>
+<filter height="160%" id="g33-f20-steamf" width="220%" x="-60%" y="-30%">
+<feTurbulence baseFrequency="0.04" numOctaves="2" result="t" seed="13" type="fractalNoise"/>
+<feDisplacementMap in="SourceGraphic" in2="t" result="d" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+<feGaussianBlur in="d" stdDeviation="2.6"/>
+</filter>
+<pattern height="7" id="g33-f20-hatch" patternTransform="rotate(38)" patternUnits="userSpaceOnUse" width="7">
+<line stroke="#2D2A2E" stroke-width="1.1" x1="0" x2="0" y1="0" y2="7"/>
+</pattern>
+<pattern height="4.5" id="g33-f20-hatchd" patternTransform="rotate(32)" patternUnits="userSpaceOnUse" width="4.5">
+<line stroke="#2D2A2E" stroke-width="1.3" x1="0" x2="0" y1="0" y2="4.5"/>
+</pattern>
+<pattern height="6" id="g33-f20-hatchx" patternTransform="rotate(-48)" patternUnits="userSpaceOnUse" width="6">
+<line stroke="#2D2A2E" stroke-width="1" x1="0" x2="0" y1="0" y2="6"/>
+</pattern>
+<radialGradient cx="50%" cy="48%" id="g33-f20-vig" r="72%">
+<stop offset="62%" stop-color="#2a1a14" stop-opacity="0"/>
+<stop offset="100%" stop-color="#2a1a14" stop-opacity="0.38"/>
+</radialGradient>
+<clipPath id="g33-f20-img"><rect height="458" width="868" x="0" y="0"/></clipPath>
+</defs><rect fill="#EFE6D6" height="680" width="960"/><rect class="g33-f20-grain" filter="url(#g33-f20-paper)" height="680" width="960"/><g transform="translate(480.0,275.0) rotate(2.0) translate(-450.0,-253.0)"><rect fill="#2a1d14" filter="url(#g33-f20-blur6)" height="506" opacity=".22" width="900" x="6" y="10"/><rect fill="#FBF7EE" height="506" width="900" x="0" y="0"/><g transform="translate(16,16)"><g clip-path="url(#g33-f20-img)"><defs><linearGradient id="g33-f20-wall0" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E7DCC8"/><stop offset="1" stop-color="#F1E8D8"/></linearGradient></defs><g filter="url(#g33-f20-gouache)"><rect fill="url(#g33-f20-wall0)" height="220" width="888" x="-10" y="-10"/></g><g filter="url(#g33-f20-gouache)"><g fill="#A65A3E"><rect height="160" width="160" x="500" y="40"/><path d="M500,40 l80,-30 l80,30z"/><rect height="120" width="140" x="680" y="80"/></g><g fill="#F1E7D6"><rect height="28" width="16" x="520" y="70"/><rect height="28" width="16" x="520" y="120"/><rect height="28" width="16" x="556" y="70"/><rect height="28" width="16" x="556" y="120"/><rect height="28" width="16" x="592" y="70"/><rect height="28" width="16" x="592" y="120"/><rect height="28" width="16" x="628" y="70"/><rect height="28" width="16" x="628" y="120"/></g></g><g filter="url(#g33-f20-gouache)"><rect fill="#DCCFB8" height="272" width="490" x="-10" y="196"/></g><g filter="url(#g33-f20-gouache)"><path d="M140,186 l220,0 l-14,16 l-192,0z" fill="#F4EFE6"/><rect fill="#F4EFE6" height="28" width="120" x="190" y="160"/><rect fill="#2E8C6E" height="22" width="26" x="236" y="140"/></g><g filter="url(#g33-f20-gouache)"><rect fill="#8E7A66" height="270" width="890" x="-10" y="210"/></g><g filter="url(#g33-f20-gouache)"><path d="M-10,290 L880,260 L880,298 L-10,328 Z" fill="#B98A5E"/><path d="M-10,336 L880,306 L880,344 L-10,374 Z" fill="#A87B52"/><path d="M-10,382 L880,352 L880,390 L-10,420 Z" fill="#B98A5E"/><path d="M-10,428 L880,398 L880,436 L-10,466 Z" fill="#A87B52"/><path d="M-10,474 L880,444 L880,482 L-10,512 Z" fill="#B98A5E"/></g><g filter="url(#g33-f20-gouache)"><path d="M160,300 L400,280 L430,450 L170,470 Z" fill="#C9A27A"/><path d="M160,300 L400,280 L404,300 L164,320 Z" fill="#B48C62"/></g><g filter="url(#g33-f20-pencil)" opacity="0.3"><path d="M330,286 L400,280 L430,450 L350,456 Z" fill="url(#g33-f20-hatch)"/></g><g filter="url(#g33-f20-gouache)"><path d="M200,315.0 c4,-56 34,-56 38,0 z" fill="#C8853A"/><path d="M240,309.0 c4,-56 34,-56 38,0 z" fill="#D9994A"/><path d="M280,303.0 c4,-56 34,-56 38,0 z" fill="#E2A85A"/><path d="M320,303.0 c4,-56 34,-56 38,0 z" fill="#C8853A"/><path d="M360,309.0 c4,-56 34,-56 38,0 z" fill="#D9994A"/></g><g filter="url(#g33-f20-pencil)" opacity="0.35"><path d="M200,300 C260,250 360,250 400,300 Z" fill="url(#g33-f20-hatchd)"/></g><path class="f20-gl" d="M240,276 q50,-22 110,-6" fill="none" opacity="0.85" stroke="#FFFBF2" stroke-linecap="round" stroke-width="3"/><ellipse cx="630.0" cy="424" fill="#1E2B26" filter="url(#g33-f20-blur6)" opacity="0.3" rx="66.0" ry="7"/><g filter="url(#g33-f20-gouache)"><path d="M540.0,250 L554.4,420 L645.6,420 L660.0,250 Z" fill="#F2EADC"/><path d="M544.8,301.0 L549.6,362.2 L650.4,362.2 L655.2,301.0 Z" fill="#C8402F"/></g><g filter="url(#g33-f20-pencil)" opacity="0.3"><path d="M614.4,250 L660.0,250 L645.6,420 L609.6,420 Z" fill="url(#g33-f20-hatch)"/></g><g filter="url(#g33-f20-gouache)"><path d="M535.2,252 C535.2,236 664.8,236 664.8,252 Z" fill="#EFE6D6"/><rect fill="#E9DFCC" height="9" rx="4" width="134.4" x="532.8" y="248"/></g><g fill="none" filter="url(#g33-f20-pencil)" opacity="0.5" stroke="#2D2A2E" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.3"><path d="M540.0,250 L554.4,420 L645.6,420 L660.0,250 Z"/><rect height="9" rx="4" width="134.4" x="532.8" y="248"/></g><path class="f20-gl" d="M556.8,262 L564.0,412" fill="none" opacity="0.65" stroke="#FFFBF2" stroke-linecap="round" stroke-width="3.5"/><g filter="url(#g33-f20-steamf)"><path class="f20-st d0" d="M589.6,236 C575.7,211.6 603.5,191.3 584.0,175.1 S597.9,154.8 586.8,145.0" fill="none" opacity=".6" stroke="#FFFBF2" stroke-linecap="round" stroke-width="7.0"/><path class="f20-st d1" d="M611.1,236 C628.0,216.2 594.2,199.7 617.8,186.5 S601.0,170.0 614.5,162.1" fill="none" opacity=".6" stroke="#FFFBF2" stroke-linecap="round" stroke-width="6.4"/></g><rect class="f20-vigr" fill="url(#g33-f20-vig)" height="458" width="868" x="0" y="0"/><rect class="g33-f20-grain" filter="url(#g33-f20-grain)" height="458" opacity=".55" style="mix-blend-mode:multiply" width="868" x="0" y="0"/></g><rect fill="none" height="458" stroke="#000" stroke-opacity=".12" width="868" x="0" y="0"/></g></g><g fill="none" filter="url(#g33-f20-pencil)" opacity="0.35" stroke="#E8876A" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M630,642 q150,-6 300,2"/></g></g>
+<text x="64" y="990" text-anchor="start" class="f-hand nw" font-size="38" fill="#3B2A24"></text>
+<text x="64" y="1034" text-anchor="start" class="f-hand nw" font-size="38" fill="#3B2A24"></text>
+<text x="64" y="1074" text-anchor="start" class="f-body nw" font-size="15" fill="#5F7C82" opacity=".8"></text>
+</svg>

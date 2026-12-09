@@ -67,7 +67,13 @@ def _short(item):
 _OTHER_LOOK = re.compile(r'(?<![A-Za-z])C\d+[a-z]?(?![A-Za-z0-9])|그대로')
 
 
-def look_lines(ent, n=4):
+def _same_item(a, b):
+    """「주황 케이블 니트」 · 「주황 케이블 피셔맨 니트」처럼 짧은 이름의 낱말이 모두 긴 이름에 들어 있으면 같은 옷."""
+    wa, wb = set(a.split()), set(b.split())
+    return len(wa) >= 2 and wa <= wb
+
+
+def look_lines(ent, n=4, same=True):
     """코디 카드 글(옷 목록 · 신발) — 다른 카드를 가리키는 줄(「C8 룩 그대로」 · 「비니 그대로」)은 빼고,
     모자라면 그 카드의 옷 계열(outfit_family)로 채운다. 신발 앞 「같은」도 뺀다(앞 장면이 없을 수 있음)."""
     w = (ent or {}).get('woman') or {}
@@ -80,7 +86,7 @@ def look_lines(ent, n=4):
         fam = re.sub(r'^[A-Z]\d+[a-z]?\s*', '', str((ent or {}).get('outfit_family') or '').replace('\xa0', ' '))
         for part in re.split(r'\s*\+\s*', fam):
             part = part.strip()
-            if part and not _OTHER_LOOK.search(part) and not any(part in x for x in items):
+            if part and not _OTHER_LOOK.search(part) and not any(part in x or (same and _same_item(part, x)) for x in items):
                 items.append(part)
     shoes = re.sub(r'^같은\s+', '', _short(w.get('shoes') or ''))
     return items[:n], shoes
@@ -136,7 +142,7 @@ def look_card(pack, b, raw_looks):
     pack.count_insert(svg)
     pack.used.append(('look_card:' + lid, True))
     w = ent.get('woman') or {}
-    its, shoes = look_lines(ent)
+    its, shoes = look_lines(ent, same=bool(lc.get('same')))
     items = ''.join('<li>%s</li>' % _tail_nw(_t(x, 60)) for x in its)
     pal = ''.join('<span class="lc-sw"><i style="--c:%s"></i>%s</span>' % (x.get('hex'), _t(x.get('name'), 24))
                   for x in (w.get('palette') or [])[:5] if re.match(r'^#[0-9A-Fa-f]{3,8}$', str(x.get('hex', ''))))
@@ -155,6 +161,22 @@ _TRACK_TEXT = re.compile(r'(<text\b[^>]*>)(TRACK [^<]*)(</text>)(<text\b[^>]*>)(
 _NOTE_TEXT = re.compile(r'(<text\b[^>]*class="f-hand[^"]*"[^>]*font-size="38"[^>]*>)([^<]*)(</text>)')
 _FOOT_TEXT = re.compile(r'(<text\b[^>]*class="f-body[^"]*"[^>]*font-size="15"[^>]*>)([^<]*)(</text>)')
 _TITLE = re.compile(r'(<title\b[^>]*>)([^<]*)(</title>)')
+_DISH_SLOT = {  # 기본판 음식 그림의 요리 이름 칸(class · 글 크기) — food_card.dish 로 채운다
+    'title': re.compile(r'(<text\b[^>]*class="f-kai[^"]*"[^>]*font-size=")74("[^>]*>)([^<]*)(</text>)'),
+    'ko': re.compile(r'(<text\b[^>]*class="f-hand[^"]*"[^>]*font-size=")50("[^>]*>)([^<]*)(</text>)'),
+    'like': re.compile(r'(<text\b[^>]*class="f-hand[^"]*"[^>]*font-size=")32("[^>]*>)([^<]*)(</text>)')}
+DISH_W = 772   # 요리 이름 줄 폭(그림 좌표 · 좌우 여백 64)
+
+
+def _fill_dish(out, dd):
+    # 요리 이름 칸(큰 이름 두 벌 · 한국어 · 「=」 줄)을 채운다 — 폭이 넘치면 글 크기를 줄인다
+    from .maps import text_w
+    for k, fam, size in (('title', 'kai', 74), ('ko', 'hand', 50), ('like', 'hand', 32)):
+        v = re.sub(r'\s+', ' ', S(dd.get(k))).strip()[:40]
+        w = text_w(v, fam, size) if v else 0
+        sz = size if w <= DISH_W else max(int(size * 0.45), int(size * DISH_W / w))
+        out = _DISH_SLOT[k].sub(lambda m: m.group(1) + str(sz) + m.group(2) + escape(v, quote=False) + m.group(4), out)
+    return out
 _DESC = re.compile(r'(<desc\b[^>]*>)([^<]*)(</desc>)')
 
 
@@ -204,6 +226,10 @@ def food_card(pack, b, raw_foods=frozenset()):
     dish = ent.get('dish') if isinstance(ent.get('dish'), dict) else {}
     rest = re.split(r'(?<=\.)\s+', S(ent.get('drawn')).strip(), maxsplit=1)
     desc = '수채로 그린 %s(%s) 한 접시.%s' % (S(dish.get('ko')), S(dish.get('zh')), (' ' + rest[1]) if len(rest) > 1 else '')
+    dd = fc.get('dish') if isinstance(fc.get('dish'), dict) else None
+    if dd:
+        out = _fill_dish(out, dd)
+        desc = '수채로 그린 한 접시 — 비슷한 요리 그림(실제 요리: %s).' % re.sub(r'\s+', ' ', S(dd.get('ko') or dd.get('title'))).strip()[:40]
     out = _DESC.sub(lambda k: k.group(1) + escape(desc, quote=False) + k.group(3), out, count=1)
     # 손글씨 메모 · 각주: 견본 글은 견본 날짜·일정에 묶여 있다 → 기획 글로 바꾸고, 안 주면 비운다
     nl = _note_lines(fc.get('note'))

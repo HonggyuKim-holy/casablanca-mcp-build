@@ -9,12 +9,13 @@ render_plan 은 HTML 을 저장하고 공개 주소(/p/<판 번호>.html)를 돌
   PUBLIC_BASE_URL   밖에서 보이는 주소(필수 · DEV=1 이면 localhost 허용)
   MCP_TOKEN         있으면 /mcp 호출에 이 키를 요구(헤더 x-api-key 또는 Authorization: Bearer)
   RENDER_DIR        판 저장 폴더(컨테이너면 영구 볼륨에 · 인스턴스는 1개로)
+  DATASET_DIR       여행 데이터 기록 폴더(기본 RENDER_DIR 의 부모/dataset) · DATASET=0 이면 기록 끔
   EDITION_TTL_DAYS  이보다 오래된 판은 지움(기본 45 · 결과 발표 12/21 이후까지 남게)
   MAX_EDITIONS      판 최대 개수(기본 3000 · 넘으면 오래된 것부터 지움)
   CAPS_CACHE_MB · FONT_CACHE_MB · PDF_MAX_MB  화면·PDF 캐시 · 서체 캐시 · 공개 PDF 총량 상한(기본 1024 · 512 · 2048)
   BROWSER_SLOTS · BROWSER_WAIT_S  동시 헤드리스 브라우저 수(기본 1) · 자리 기다리는 초(기본 90)
 """
-import json, os, re, time, uuid, threading, datetime as dt, hmac
+import json, logging, os, re, time, uuid, threading, datetime as dt, hmac
 from typing import Any
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
@@ -26,10 +27,13 @@ from casablanca_render.render import render, CSP, GLYPH_WARN, final_glyph_check
 from casablanca_render.check import check, summary
 from casablanca_render import patch as patchmod
 from casablanca_render.compose import compose as _compose
-from casablanca_render.compose import packdata as _packdata, packview as _packview
+from casablanca_render.compose import packdata as _packdata, packview as _packview, generic as _generic, react as _react
 from casablanca_render.caps import sun as capsun, geo as capgeo, fx as capfx, weather as capweather
 from casablanca_render.caps import fonts as capfonts, capture as capcap
+from casablanca_render import dataset as _ds
+from casablanca_render.compose import repeat as _repeat
 
+logging.getLogger('fontTools').setLevel(logging.ERROR)   # 서체 자르기의 표마다 INFO 줄(수천 줄)을 끔 — 찍는 시간 약 1초 단축
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PACKS = os.environ.get('PACKS_DIR', os.path.join(ROOT, 'packs'))
 PLANS = os.environ.get('PLANS_DIR', os.path.join(ROOT, 'plans'))
@@ -55,28 +59,45 @@ ROUTE_ONLINE_S = float(os.environ.get('ROUTE_ONLINE_S', '20'))  # route_table �
 BROWSER_SLOTS = max(1, int(os.environ.get('BROWSER_SLOTS', '1')))  # 동시에 띄우는 헤드리스 브라우저 수
 BROWSER_WAIT_S = float(os.environ.get('BROWSER_WAIT_S', '90'))   # 자리 기다리는 상한(넘으면 「렌더 미확인」)
 os.makedirs(OUT, exist_ok=True)
+_ds.RENDER_DIR = OUT       # 여행 데이터 기록은 이 폴더의 부모 아래 dataset/ (DATASET_DIR · DATASET=0 은 docs/dataset.md)
 EID = re.compile(r'^[a-f0-9]{12}$')
 PDF_ID = re.compile(r'^[a-f0-9]{12}(?:\.preview)?$')
 NAME = re.compile(r'^[a-z0-9_\-]+$')
+WORLD = _generic.WORLD
 
-# 비 마이 에이전트 플랫폼 호스팅 모드(BMA_MODE=1): 에이전트가 쓰는 도구 5개만 내보내고,
+# 비 마이 에이전트 플랫폼 호스팅 모드(BMA_MODE=1): 에이전트가 쓰는 도구 6개만 내보내고,
 # 도구 설명은 기능 설명만 · 서버 안내문 없음 · 도구 결과의 역할 가장/지시 문구는 걸러 낸다.
 BMA = os.environ.get('BMA_MODE') == '1'
-BMA_TOOLS = ('list_packs', 'get_pack', 'compose_plan', 'get_edition', 'render_plan')
+BMA_TOOLS = ('list_packs', 'get_pack', 'compose_plan', 'get_edition', 'render_plan', 'react_plan')
 BMA_DESC = {
-    'list_packs': '사용 가능한 도시·월 팩 목록(도시, 월, 그림 수)과 견본 기획 이름을 반환합니다.',
-    'get_pack': '팩 하나의 그림 이름 목록(종류별)과 팔레트를 반환합니다. view="brief"이면 브리프 작성용 요약(장소 키, 음식 키, 코디 키, 제철, 태그, 칸 요약)을 반환합니다.',
+    'list_packs': '사용 가능한 자료 목록을 반환합니다. kind="complete"는 특정 도시·월용 자료(도시, 월, 그림 수), kind="generic"은 모든 도시·월에 쓰는 공용 자료입니다. 견본 기획 이름도 반환합니다.',
+    'get_pack': '자료 하나의 그림 이름 목록(종류별)과 팔레트를 반환합니다. view="brief"이면 브리프 작성용 요약(장소 키, 음식 키, 코디 키, 제철, 태그, 칸 요약)을 반환합니다. 공용 자료(pack_id="world")는 city·places 칸 설명과 장소 종류·그림 종류 목록을 반환합니다.',
     'get_edition': '발행된 판을 판 번호나 판 링크로 읽습니다. section_id가 없으면 지면 목록·요약·판 이력을, 있으면 해당 지면 내용을 반환합니다. 브리프로 만든 판이면 brief도 함께 반환합니다.',
     'render_plan': '기획 JSON(plan) 또는 기준 판(base)과 변경분(ops)을 HTML 여행 기획서로 발행하고 판 번호, 링크, 점검 결과, 요약, 분량(보이는 본문 글자 수, 부록 글자 수, 그림 수)을 반환합니다.',
     'compose_plan': (
         '여행 판단 브리프(brief)를 받아 지도, 해 시각, 타임라인, 코디·끼니 카드, 제철 정보, 출발 전 노트, 차선책, 크레딧을 채운 '
         'HTML 여행 기획서를 발행하고 판 번호와 링크를 반환합니다. base(판 번호)와 ops(brief의 바뀐 칸)를 주면 그 판의 브리프를 고쳐 다시 발행합니다. '
         '장소·음식·코디는 get_pack(view="brief")의 키를 씁니다. '
+        '공용 자료(pack 생략 또는 "world")를 쓸 때는 city{name, lat, lng, tz, currency?, temp?{hi,lo}, season?[]}와 '
+        'places[{key?, name, local?, lat, lng, kind, indoor?, hours?, meal?{}}]를 함께 주고, meals[].dish에는 요리 이름을 씁니다. '
+        '이때 해 시각, 방위, 이동 시간, 지도는 좌표로 계산하며 외부 서비스를 호출하지 않습니다. '
         'brief 칸: pack, trip{start(YYYY-MM-DD), who, rel?, visits?, days?, party?, stay?, flights?{out,back}, budget?[하한,상한], steps?, tags?, headline?, title?, wish?, star?}, '
         'rules[[조건,기준,방법]], risks[[위험,판단 시각,대안]], decide?[[시각·날,신호,결정]], ask?, assume?, '
         'days[{title, mood, big?, screen[장면,판단,예약,옷,비], move?, stops[[시각,장소키,메모,머묾분?,걷는분?]], '
-        'meals[{t,p,dish?,must[],no?,why?,alt?}], look{card,p,t,title,mom?}, alt[[신호,대안]], cost[하한,상한]}]. '
-        '비어 있는 값은 「확인 필요」로 표시됩니다. 반환값: 판 번호, 링크, 점검 결과, 요약, 분량, composed(브리프 글자 수, 날 수, 그림 계획, 지면 경로).'),
+        'meals[{t,p,dish?,must[],no?,why?,alt?}], look{card,p,t,title,mom?,each?[일행 각자 코디 한 줄 「엄마: …」 · 둘 이상이면 채움]}, alt[[신호,대안]], cost[하한,상한]}]. '
+        '비어 있는 값은 「확인 필요」로 표시됩니다. '
+        'request?(여행자 요청 원문, 2000자까지, 더 나은 일정을 위해 저장됨 · 판에는 실리지 않음 · brief.ask와 다름). '
+        '반환값: 판 번호, 링크, 점검 결과, 요약, 분량, composed(브리프 글자 수, 날 수, 그림 계획, 지면 경로).'),
+    'react_plan': (
+        '발행된 판(edition: 판 번호나 판 링크)에 여행자의 상태 변화를 반영한 새 판을 발행합니다. '
+        'signal 칸: kind(tired 지침, dislike 입에 안 맞음, view_blocked 경치가 안 보임, delay 늦어짐, weather 날씨, steps 하루 걸음 상한), '
+        'day?(1부터), at?(HH:MM, 이 시각 뒤 일정만 반영), what?(낱말: 음식, 장소, 날씨), minutes?(늦어진 분), level?(1~3), cap?(걸음 상한), '
+        'quote?(여행자가 한 말 80자 이하), now?(현지 시각 ISO). signals는 signal 목록(3개 이하)입니다. '
+        'request?(여행자 요청 원문, 2000자까지, 더 나은 일정을 위해 저장됨 · 판에는 실리지 않음 · brief.ask와 다름). '
+        '서버가 정해진 규칙으로 일정, 끼니, 차선책을 조정하고 새 판 위쪽에 바뀐 내용을 표시합니다. '
+        '반환값: applied, edition, parent, url, checks_pass, checks_failed(항목 이름), changes(5줄 이하), understood, reply(채팅 답 문안 300자 이하), visible_chars, figures. '
+        '규칙에 없는 요청이면 판을 발행하지 않고 applied=false, why, brief 요약을 반환합니다. 이 경우 compose_plan의 base와 ops로 같은 판을 고칠 수 있습니다. '
+        'delay(늦어짐)는 지금 판을 발행하지 않고 applied=false를 반환합니다. 늦어진 날은 compose_plan의 base와 ops로 다시 짭니다.'),
 }
 
 
@@ -129,36 +150,35 @@ mcp = MCPServer(
 )
 
 
+SELF_RECORDED = ('compose_plan', 'react_plan')   # 실패도 제 사건(compose · react)에 error 로 남긴다 — error 사건을 또 남기지 않음(두 번 세지 않게)
+
+
 def tool_errors(fn):
     """도구 안 오류를 에이전트가 읽을 수 있는 문장으로(mcp 2.x 는 ToolError 만 문구를 넘김)."""
     import functools
     @functools.wraps(fn)
     def w(*a, **k):
         t0 = time.time()
-        args = ','.join('%s=%s' % (kk, (str(v)[:40] if kk in ('section_id', 'name', 'base', 'edition', 'pack_id') else len(str(v))))
-                        for kk, v in k.items())
+        args = ','.join('%s=%s' % (kk, _log_arg(kk, v)) for kk, v in k.items())
         ok = 'ok'
         try:
             r = fn(*a, **k)
             return _clean(r) if BMA else r
         except (ToolError, ValueError) as e:
-            ok = 'err「%s」' % str(e)[:120]
+            if fn.__name__ not in SELF_RECORDED:   # 무엇을 불렀나(칸 이름 · 짧은 값) · 왜 틀렸나(거른 문장) — 261209 get_pack 오류 원인 못 찾음
+                _ds.record('error', tool=fn.__name__, error=type(e).__name__, detail=_safe_mask(e, list(k.values()) + list(a))[:600],
+                           args={kk: (v if isinstance(v, (int, float, bool)) or (isinstance(v, str) and len(v) <= 40) else type(v).__name__)
+                                 for kk, v in list(zip(fn.__code__.co_varnames[:fn.__code__.co_argcount], a)) + list(k.items())})
             msg = str(e)
-            if BMA:  # 오류 문구에 손님 입력을 되돌려 싣지 않는다
-                import difflib
-                for v in list(k.values()) + list(a):
-                    if isinstance(v, str) and len(v) >= 6:
-                        msg = msg.replace(repr(v), '(입력값)').replace(v, '(입력값)')
-                        for _ in range(8):  # 잘려서 실린 조각까지 지운다
-                            m = difflib.SequenceMatcher(None, msg, v, autojunk=False).find_longest_match(0, len(msg), 0, len(v))
-                            if m.size < 6:
-                                break
-                            msg = msg[:m.a] + '(입력값)' + msg[m.a + m.size:]
-                msg = _clean_text(msg)
+            if BMA:  # 오류 문구에 손님 입력을 되돌려 싣지 않는다(brief · ops · signal 안쪽 글까지)
+                msg = _clean_text(_mask_inputs(msg, list(k.values()) + list(a)))
+            ok = 'err「%s」' % (msg if BMA else _mask_quotes(msg, list(k.values()) + list(a)))[:120]   # 추적 로그에도 가린 문구만
             if isinstance(e, ToolError) and not BMA:
                 raise
             raise ToolError(msg[:500]) from None
         except Exception as e:  # 내부 경로·추적은 숨김
+            if fn.__name__ not in SELF_RECORDED:
+                _ds.record('error', tool=fn.__name__, error=type(e).__name__)
             ok = 'err(%s)' % type(e).__name__
             raise ToolError('처리 중 오류(%s)' % type(e).__name__) from None
         finally:  # 운영 추적: 도구 이름 · 인자 요약(값이 아니라 길이) · 걸린 시간 — 비밀·손님 글은 남기지 않음
@@ -169,14 +189,103 @@ def tool_errors(fn):
     return w
 
 
+def _log_arg(name, v):
+    """추적 로그의 인자 요약: 판 번호 · 견본 이름 · 키만 값 그대로, 나머지는 길이(손님 글은 남기지 않는다)."""
+    if name in ('edition', 'base'):
+        m = re.search(r'([a-f0-9]{12})(?:\.html)?/?\s*$', str(v or '').strip())
+        if m:
+            return m.group(1)
+        return str(v) if isinstance(v, str) and re.fullmatch(r'example:[a-z0-9_\-]{1,40}', v) else len(str(v))
+    if name in ('section_id', 'name', 'pack_id'):
+        return str(v)[:40]
+    return len(str(v))
+
+
+def _strings(v, top=True, out=None, depth=0):
+    """인자에서 가릴 글을 모은다 — 맨 위 문자열은 전부, 안쪽(dict · list)은 키 꼴(영문 소문자·숫자·_-)이 아닌 글만."""
+    out = [] if out is None else out
+    if depth > 12 or len(out) >= 400:
+        return out
+    if isinstance(v, str):
+        if len(v) >= 6 and (top or not NAME.match(v)):
+            out.append(v)
+    elif isinstance(v, dict):
+        for x in v.values():
+            _strings(x, False, out, depth + 1)
+    elif isinstance(v, (list, tuple)):
+        for x in v:
+            _strings(x, False, out, depth + 1)
+    return out
+
+
+def _safe_mask(e, values):
+    """데이터 기록용 오류 문장 — 가리다 실패해도 원래 오류를 덮지 않게(기록만 비움)."""
+    try:
+        return _mask_inputs(str(e), values)
+    except Exception:
+        return ''
+
+
+def _mask_inputs(msg, values):
+    import difflib
+    seen, n = set(), 0
+    for v in sorted((s for x in values for s in _strings(x)), key=len, reverse=True):
+        if v in seen:
+            continue
+        seen.add(v)
+        msg = msg.replace(repr(v), '(입력값)').replace(v, '(입력값)')
+        if n < 40:  # 잘려서 실린 조각까지 지운다(긴 글부터 40개 · 글마다 앞 400자)
+            n += 1
+            part = v[:400]
+            for _ in range(8):
+                m = difflib.SequenceMatcher(None, msg, part, autojunk=False).find_longest_match(0, len(msg), 0, len(part))
+                if m.size < 6:
+                    break
+                msg = msg[:m.a] + '(입력값)' + msg[m.a + m.size:]
+    return msg
+
+
+def _mask_quotes(msg, values):
+    """추적 로그용: 손님 말(quote · what · label)이 오류 문구에 실렸으면 지운다."""
+    def walk(v, depth=0):
+        if depth > 6:
+            return
+        if isinstance(v, dict):
+            for kk, x in v.items():
+                if kk in ('quote', 'what') and isinstance(x, str) and len(x) >= 2:
+                    yield x
+                else:
+                    yield from walk(x, depth + 1)
+        elif isinstance(v, (list, tuple)):
+            for x in v:
+                yield from walk(x, depth + 1)
+    for q in sorted(set(q for v in values for q in walk(v)), key=len, reverse=True):
+        msg = msg.replace(q, '(손님 말)')
+    return msg
+
+
 def _packs():
     return sorted(d for d in os.listdir(PACKS) if NAME.match(d) and os.path.isfile(os.path.join(PACKS, d, 'pack.json')))
 
 
 def _pack_meta(pid):
     if not isinstance(pid, str) or pid not in _packs():
-        raise ValueError('없는 팩: %s (있는 팩: %s)' % (str(pid)[:40], ', '.join(_packs())))
+        raise ValueError('없는 팩: %s (있는 팩: %s) · 완성 자료가 없는 도시·달은 기본판 — get_pack("%s", view="brief") 를 보고 '
+                         'compose_plan 브리프에 city · places 칸을 준다' % (str(pid)[:40], ', '.join(_packs()), WORLD))
     return json.load(open(os.path.join(PACKS, pid, 'pack.json'), encoding='utf-8'))
+
+
+def _is_generic(pid):
+    # 기본판 공용 재료(도시 없는 팩) — pack.json kind="generic"
+    try:
+        return json.load(open(os.path.join(PACKS, pid, 'pack.json'), encoding='utf-8')).get('kind') == 'generic'
+    except (OSError, ValueError):
+        return False
+
+
+def _city_packs():
+    # 완성 자료(도시·달 팩)만 — 「팩이 하나면 그 팩」 기본값은 이 목록으로 정한다
+    return [p for p in _packs() if not _is_generic(p)]
 
 
 def _examples():
@@ -300,29 +409,49 @@ def _sweep_caches(force=False):
     _prune(OUT, PDF_MAX_MB * mb, match=lambda f: f.endswith('.pdf'))    # 공개 PDF(전체판 약 110MB)
 
 
-@mcp.tool(description=_desc('list_packs', '쓸 수 있는 도시·달 팩 목록(도시 · 달 · 그림 수)과 견본 기획 이름.'))
+LIST_DESC = ('쓸 수 있는 자료 목록. kind="complete" = 그 도시·그 달을 위해 그린 완성 자료(도시 · 달 · 그림 수) — 손님 도시·달과 맞으면 이것을 쓴다. '
+             'kind="generic" = 기본판(어느 도시·어느 달이든 · 공용 그림) — 맞는 완성 자료가 없을 때 쓴다(도시 · 장소는 브리프 city · places 칸으로). '
+             '견본 기획 이름도 함께.')
+
+
+@mcp.tool(description=_desc('list_packs', LIST_DESC))
 @tool_errors
 def list_packs() -> dict:
     packs = []
     for p in _packs():
         m = _pack_meta(p)
-        packs.append({'id': p, 'city': m.get('city'), 'month': m.get('month'), 'art_count': len(m.get('svg', {}))})
-    return {'packs': packs, 'examples': _examples()}
+        if m.get('kind') == 'generic':
+            packs.append({'id': p, 'kind': 'generic', 'city': '어느 도시든', 'month': '어느 달이든', 'art_count': len(m.get('svg', {})),
+                          'how': '완성 자료가 없는 도시·달 — get_pack("%s", view="brief") 로 칸을 보고 compose_plan 브리프에 city · places 를 준다' % p})
+        else:
+            packs.append({'id': p, 'kind': 'complete', 'city': m.get('city'), 'month': m.get('month'), 'art_count': len(m.get('svg', {}))})
+    out = {'packs': packs, 'examples': _examples()}
+    if any(x['kind'] == 'generic' for x in packs):
+        out['rule'] = '손님 도시·출발 달이 complete 자료와 같으면 그 자료, 아니면 generic(기본판).'
+    return out
 
 
 @mcp.tool(description=_desc('get_pack', '팩 하나의 그림 이름(종류별)과 팔레트. 기획 JSON에서 그림은 이 이름으로만 부른다: 장면 look, 끼니 food, 지도 map, 글 안에서는 {{svg:이름}}. '
-                      'view="brief": compose_plan 브리프 쓰기용 압축 목록(장소 키 · 음식 키 · 쓸 수 있는 코디 키 · 제철 · 태그 · 칸 요약) — 「표시」에 「쓰지 말 것」인 장소는 넣지 않는다.'))
+                      'view="brief": compose_plan 브리프 쓰기용 압축 목록(장소 키 · 음식 키 · 쓸 수 있는 코디 키 · 제철 · 태그 · 칸 요약) — 「표시」에 「쓰지 말 것」인 장소는 넣지 않는다. '
+                      'pack_id="world"(기본판 · 완성 자료가 없는 도시·달): 브리프에 더 줄 city · places 칸 설명과 장소 종류 · 그림 종류 목록.'))
 @tool_errors
 def get_pack(pack_id: str, view: str = 'art') -> dict:
     m = _pack_meta(pack_id)
+    gen = m.get('kind') == 'generic'
     if view == 'brief':
-        return _packview.brief_view(_packdata.load(os.path.join(PACKS, pack_id)))
+        pdata = _packdata.load(os.path.join(PACKS, pack_id))
+        return _generic.brief_view(pdata) if gen else dict(_packview.brief_view(pdata), kind='complete')
     if view not in ('art', None, ''):
         raise ValueError('view 는 "art" 또는 "brief"')
     groups = {}
     for nm, info in m.get('svg', {}).items():
         groups.setdefault(nm.split('_')[0], []).append({'name': nm, 'label': info.get('label', '')})
-    return {'id': m['id'], 'city': m.get('city'), 'month': m.get('month'), 'palette': m.get('palette'), 'art': groups}
+    out = {'id': m['id'], 'kind': 'generic' if gen else 'complete', 'city': m.get('city'), 'month': m.get('month'),
+           'palette': m.get('palette'), 'art': groups}
+    if gen:
+        out.update({'city': '어느 도시든', 'month': '어느 달이든',
+                    'note': '기본판 공용 그림 — 표지는 계절 색, 코디 · 음식 그림은 서버가 기온 · 빛 · 요리 종류로 고른다. 브리프 칸은 view="brief".'})
+    return out
 
 
 @mcp.tool(description='견본 기획 JSON(규격 견본 · 기본 taipei_v6 = 모로코 기획서 분량: 보이는 본문 약 30,000자 · 그림 14장 · 지면 11개 · 근거는 접는 부록). section_id 를 주면 그 지면만(예: d1) · 쉼표로 여러 지면을 한 번에(예: "back,d1,notes,alt") — 전체는 약 125KB. 예전 긴 판은 name="taipei_v5". 규격 설명은 SCHEMA.md.')
@@ -382,6 +511,9 @@ def get_edition(edition: str, section_id: str | None = None) -> dict:
         out['revise'] = ('이 판은 브리프로 만든 판 — 지면을 받지 말고 이 brief 에서 바꿀 칸만 '
                          'compose_plan(base="%s", ops=[{"op":"set","path":"/days/1/meals/2","value":{…}}]) 로 고친다. '
                          '경로의 숫자는 0부터(둘째 날 = days/1). 끼니 칸: t · p(장소 키) · dish(음식 키) · must · no · why · alt.' % eid)
+        if cb['brief'].get('pack') == WORLD:
+            out['revise'] += (' 기본판: 끼니의 요리는 dish_name(요리 이름) · dish_local(현지 표기)을 바꾼다(dish 그림 키는 서버가 다시 고름). '
+                              '새 장소는 {op:insert, path:/places/-, value:{key,name,lat,lng,kind}} 로 더한 뒤 그 key 를 쓴다. 코디 그림은 서버가 다시 고른다.')
     return out
 
 
@@ -401,9 +533,381 @@ def check_plan(plan: dict | None = None, base: str | None = None, ops: list | No
 @tool_errors
 def render_plan(plan: dict | None = None, base: str | None = None, ops: list | None = None, label: str | None = None,
                 subset_fonts: bool = True) -> dict:
+    t0 = time.perf_counter()
     doc = _resolve(plan, base, ops)
     parent = None if not isinstance(base, str) else (base if base.startswith('example:') else _edition_id(base))
-    return _publish(doc, parent, label, subset_fonts)
+    if plan is None and isinstance(doc, dict) and isinstance(doc.get('revision'), dict) and EID.fullmatch(str(parent or '')):
+        # 고쳐 찍은 판을 지면째 다시 고칠 때: 부모의 「바뀐 것」 줄을 그대로 두지 않는다(이력만 잇는다)
+        doc = dict(doc, revision=_revision(doc, parent, [], '지면을 직접 고침'))
+    if plan is None and ops and isinstance(doc, dict) and isinstance(doc.get('compose'), dict) and EID.fullmatch(str(parent or '')):
+        # 브리프로 만든 판의 지면을 직접 고침 — 브리프에는 이 수정이 없으므로 표시해 둔다(react_plan 이 말없이 되돌리지 않게)
+        doc = dict(doc, compose=dict(doc['compose'], edited=True))
+    out = _publish(doc, parent, label, subset_fonts)
+    _ds.record('revise', tool='render_plan', edition=out.get('edition'), parent=out.get('parent'),
+               direct=plan is not None, ops_paths=_ops_paths(ops), checks_failed=_failed_names(out),
+               ms=round((time.perf_counter() - t0) * 1000))
+    return out
+
+
+def _ops_paths(ops):
+    """ops 의 경로만(값은 남기지 않는다)."""
+    if not isinstance(ops, list):
+        return []
+    return [str(o.get('path'))[:120] for o in ops[:100] if isinstance(o, dict) and o.get('path') is not None]
+
+
+def _failed_names(out):
+    return [str(r.get('item'))[:40] for r in (out.get('checks_failed') or []) if isinstance(r, dict)][:12]
+
+
+# ---------------------------------------------------------------- 고쳐 찍은 판 표시(plan.revision) · react_plan
+REACT_KIND = {'tired': '쉬어 가기', 'dislike': '입에 안 맞은 것 빼기', 'view_blocked': '안 보이는 곳 바꾸기', 'delay': '늦어진 만큼 밀기',
+              'weather': '날씨에 맞추기', 'steps': '걸음 줄이기'}
+REPLY_MAX = 300
+REPLY_TAIL = '고치려면 이 링크를 붙여 말해 주세요.'
+DELAY_REPLY = '늦어진 일정은 이 판에 넣지 않았어요.'
+
+
+def _revision(parent_plan, parent, items, what):
+    """plan['revision'] — parent_plan(부모 판 plan)의 판 차례 · 이력을 잇는다. what 은 이력 한 줄(손님 말 금지)."""
+    prv = parent_plan.get('revision') if isinstance(parent_plan, dict) and isinstance(parent_plan.get('revision'), dict) else {}
+    pn = prv.get('n')
+    n = pn + 1 if isinstance(pn, int) and not isinstance(pn, bool) and 1 <= pn < 9999 else 2
+    log = [str(x)[:80] for x in (prv.get('log') or []) if isinstance(x, str)] if isinstance(prv.get('log'), list) else []
+    if not log:
+        log = ['%d번째 판 · 첫 판' % (n - 1)] if n == 2 else []
+    log = (log + ['%d번째 판 · %s' % (n, str(what)[:60])])[-8:]
+    return {'parent': parent if isinstance(parent, str) and EID.fullmatch(parent) else None, 'n': n,
+            'items': list(items)[:5], 'log': log}
+
+
+def _rv_items(changes):
+    out = []
+    for c in changes[:5]:
+        q = c.get('quote')
+        q = _react.clean_quote(q) if isinstance(q, str) and q else None
+        if q and _clean_text(q) != q:      # 걸러야 할 글이 든 손님 말은 띠에 싣지 않는다(「[제거됨]」 같은 처리 흔적을 지면에 남기지 않음)
+            q = None
+        it = {'id': c.get('id'), 'text': c.get('text'), 'why': c.get('why'), 'href': ('#' + c['anchor']) if c.get('anchor') else None,
+              'quote': q}
+        if c.get('more'):        # 「그 밖에 N건」으로 접은 조각 — 띠에 「함께 바뀐 것」으로 펼쳐 싣는다
+            it['more'] = [str(x) for x in c['more'] if isinstance(x, str) and x.strip()][:12]
+        out.append(it)
+    return out
+
+
+def _nm(x):
+    return _plain((x or {}).get('name') or (x or {}).get('p') or '', 60) if isinstance(x, dict) else ''
+
+
+def _plain(v, n=40):
+    """브리프 값 → 띠에 싣는 평문(태그 · 그림 자리표 · 엔티티를 지움)."""
+    t = re.sub(r'<(script|style)\b.*?(</\1\s*>|$)', ' ', str(v or ''), flags=re.S | re.I)
+    t = re.sub(r'<[^>]*>', ' ', t)
+    t = re.sub(r'\{\{.*?\}\}', ' ', t, flags=re.S)
+    t = re.sub(r'&(?:[a-zA-Z]{2,8}|#\d{1,6}|#x[0-9a-fA-F]{1,6});', ' ', t)
+    t = re.sub(r'[<>{}]', ' ', t)
+    return re.sub(r'\s+', ' ', t).strip()[:n]
+
+
+def _day_misc(d):
+    """날의 안내 칸 비교용 — 서버가 붙이는 표시(look.auto)는 뺀다."""
+    out = {k: d.get(k) for k in ('mood', 'big', 'screen', 'alt', 'move', 'cost')}
+    lk = d.get('look')
+    out['look'] = {k: v for k, v in lk.items() if k != 'auto'} if isinstance(lk, dict) else lk
+    return out
+
+
+def brief_diff(old, new):
+    """찍힌 두 브리프(정규화된 꼴)의 차이 → changes 꼴 [{id, day, text, why, quote:None, anchor}] 최대 5.
+    compose_plan(base, ops) 로 고친 판의 「바뀐 것」 띠용 — 날 · 장소 · 끼니 · 시각만 본다(간단한 비교)."""
+    rows = []
+    od, nd = (old or {}).get('days') or [], (new or {}).get('days') or []
+    if len(od) != len(nd):
+        rows.append((None, '여행 날 수 %d일 → %d일' % (len(od), len(nd))))
+    for i, (a, b) in enumerate(zip(od, nd)):
+        if not isinstance(a, dict) or not isinstance(b, dict):
+            continue
+        day, got = i + 1, []
+        if (a.get('title') or '') != (b.get('title') or '') and b.get('title'):
+            got.append('%d일 제목 → %s' % (day, _plain(b['title']) or '고침'))
+        sa = [s for s in a.get('stops') or [] if isinstance(s, dict)]
+        sb = [s for s in b.get('stops') or [] if isinstance(s, dict)]
+        ka, kb = [_nm(s) for s in sa], [_nm(s) for s in sb]
+        gone = [x for x in ka if x and x not in kb]
+        came = [s for s in sb if _nm(s) and _nm(s) not in ka]
+        if gone and came and len(gone) == len(came):
+            got += ['%d일 %s → %s %s' % (day, g, c.get('t') or '', _nm(c)) for g, c in zip(gone, came)]
+        else:
+            got += ['%d일 %s → 뺌' % (day, g) for g in gone]
+            got += ['%d일 %s %s 더함' % (day, c.get('t') or '', _nm(c)) for c in came]
+        ta = {}
+        for s in sa:
+            ta.setdefault(_nm(s), []).append(s.get('t'))
+        tb = {}
+        for s in sb:
+            tb.setdefault(_nm(s), []).append(s.get('t'))
+        for k in ka:
+            if k in tb and ta[k] != tb[k] and len(ta[k]) == len(tb[k]) == 1 and ta[k][0] and tb[k][0]:
+                got.append('%d일 %s %s → %s' % (day, k, ta[k][0], tb[k][0]))
+        ma = [m for m in a.get('meals') or [] if isinstance(m, dict)]
+        mb = [m for m in b.get('meals') or [] if isinstance(m, dict)]
+        if len(ma) != len(mb):
+            got.append('%d일 끼니 %d번 → %d번' % (day, len(ma), len(mb)))
+        else:
+            for x, y in zip(ma, mb):
+                t = _plain(y.get('t') or x.get('t') or '', 8)
+                if _nm(x) != _nm(y):
+                    got.append('%d일 %s 끼니 %s → %s' % (day, t, _nm(x), _nm(y)))
+                elif (x.get('dish_name') or '') != (y.get('dish_name') or '') and y.get('dish_name'):
+                    got.append('%d일 %s %s 요리 → %s' % (day, t, _nm(y), _plain(y['dish_name']) or '고침'))   # 뺀 요리 이름은 새 판에 다시 싣지 않는다
+                elif x.get('dish') != y.get('dish') and not y.get('dish_auto'):
+                    got.append('%d일 %s %s → 요리를 바꿈' % (day, t, _nm(y)))
+                elif (x.get('t') or '') != (y.get('t') or '') and x.get('t') and y.get('t'):
+                    got.append('%d일 %s 끼니 %s → %s' % (day, _nm(y), x['t'], y['t']))
+                elif any(x.get(k) != y.get(k) for k in ('must', 'no', 'why', 'alt')):
+                    got.append('%d일 %s %s → 주문을 고침' % (day, t, _nm(y)))
+        if not got and _day_misc(a) != _day_misc(b):
+            got.append('%d일 → 안내 글을 고침' % day)
+        rows += [(day, re.sub(r'\s+', ' ', g).strip()) for g in got]
+    if not rows and any((old or {}).get(k) != (new or {}).get(k) for k in ('trip', 'rules', 'risks', 'decide', 'ask', 'assume', 'city', 'places')):
+        rows.append((None, '여행 조건 → 고친 내용으로 다시 조립'))
+    return [{'id': 'c%d' % (k + 1), 'day': d, 'text': t[:140], 'why': '고쳐 달라고 하신 대로', 'quote': None,
+             'anchor': ('d%d' % d) if d else None} for k, (d, t) in enumerate(rows[:5])]
+
+
+def _fit(s, n):
+    """n 자 안으로 — 넘치면 낱말 경계(빈칸)에서 자르고 「…」. 빈칸이 너무 앞에만 있으면 그 자리에서 자름."""
+    s = re.sub(r'\s+', ' ', str(s or '')).strip()
+    if len(s) <= n:
+        return s
+    head = s[:max(1, n - 1)]
+    sp = head.rfind(' ')
+    if sp >= n // 2:
+        head = head[:sp]
+    return head.rstrip(' ·,—–-') + '…'
+
+
+def _title_fit(title, n=44):
+    """답 맨 위 제목 — 넘치면 「 — 」 앞의 머리말만 쓰고, 그래도 길면 낱말 경계에서."""
+    t = re.sub(r'\s+([,.!?)\]])', r'\1', re.sub(r'\s+', ' ', title)).strip()
+    if len(t) > n and ' — ' in t:
+        t = t.split(' — ')[0].strip()
+    return _fit(t, n)
+
+
+def _trim(text, room):
+    """한 줄을 room 자 안으로 — ' · ' 경계에서만 자른다(낱말 중간 · 말줄임표 없음). 첫 토막도 안 들어가면 None."""
+    text = re.sub(r'\s+', ' ', str(text or '')).strip()
+    if len(text) <= room:
+        return text
+    parts = text.split(' · ')
+    out = parts[0]
+    if len(out) > room:
+        return None
+    for p in parts[1:]:
+        if len(out) + 3 + len(p) > room:
+            break
+        out += ' · ' + p
+    return out
+
+
+def _reply(title, url, n, changes, extra=''):
+    """채팅에 그대로 붙이는 답(≤300자): 📘 제목 / 👉 링크 / 바뀐 것 ≤3줄 / 고치는 법.
+    넘치면 글자 수로 자르지 않는다 — 이유를 한 번만 적고 · ' · ' 경계에서 줄이고 · 줄 수를 3→2→1 로 줄여 「그 밖에 N건」으로 넘긴다."""
+    TAIL = (extra + '\n' if extra else '') + REPLY_TAIL
+    title = re.sub(r'<[^>]+>', '', str(title or '여행 기획서'))
+    title = _title_fit(title)      # 태그를 지운 자리의 「시애틀 ,」 빈칸 · 낱말 중간에서 안 자름
+    head = '📘 %s\n👉 %s\n🔁 바뀐 것 · %d번째 판\n' % (title, url, n)
+
+    def build(k, why, room=None):
+        rows = changes[:k]
+        whys = [c.get('why') or '' for c in rows]
+        shared = why and len(rows) > 1 and len(set(whys)) == 1 and whys[0]
+        lines = []
+        for c in rows:
+            t = re.sub(r'\s+', ' ', str(c.get('text') or '')).strip()
+            if why and not shared and c.get('why'):
+                t = '%s · %s' % (t, c['why'])
+            if room is not None:
+                t = _trim(t, room)
+                if not t:
+                    return None
+            lines.append('· ' + t)
+        if shared:
+            lines.append('이유: ' + whys[0])
+        more = len(changes) - len(rows)
+        tail = ('그 밖에 %d건은 판 맨 위에 있습니다.\n' % more if more > 0 else '') + TAIL
+        return head + ''.join(x + '\n' for x in lines) + tail
+
+    for why in (True, False):              # 이유를 지키는 쪽이 먼저 — 줄 수를 줄이고 나머지는 「그 밖에 N건」으로
+        for k in (3, 2, 1):
+            if k > len(changes) and k > 1:
+                continue
+            r = build(k, why)
+            if r and len(r) <= REPLY_MAX:
+                return r
+    for k in (3, 2, 1):                    # 그래도 넘치면 ' · ' 경계에서 줄인다
+        if k > len(changes) and k > 1:
+            continue
+        fixed = len(head) + len(TAIL) + 40
+        r = build(k, False, max(8, (REPLY_MAX - fixed) // k - 3))
+        if r and len(r) <= REPLY_MAX:
+            return r
+    return _fit_lines(head + '· %s\n' % _fit(changes[0].get('text') if changes else '', 60) + TAIL)
+
+
+def _line(c, n=200):
+    """changes 한 줄 「무엇 → 무엇 · 왜」 — 길면 이유를 먼저 빼고, 그래도 길면 ' · ' 경계에서 줄이고 「그 밖에 N건」을 붙인다(낱말 중간에서 자르지 않음)."""
+    t = re.sub(r'\s+', ' ', str(c.get('text') or '')).strip()
+    w = '%s · %s' % (t, c['why']) if c.get('why') else t
+    return w if len(w) <= n else _react.clip(t, n)
+
+
+def _fit_lines(s):
+    return s if len(s) <= REPLY_MAX else s[:REPLY_MAX - 1] + '…'
+
+
+def _brief_outline(b, eid):
+    """applied=false 때 돌려주는 브리프 요약 — compose_plan(base, ops) 의 경로를 바로 쓸 수 있게(약 1천 자)."""
+    trip = b.get('trip') if isinstance(b.get('trip'), dict) else {}
+    days = []
+    for i, d in enumerate(b.get('days') or []):
+        if not isinstance(d, dict) or i >= 6:
+            continue
+        days.append({'path': '/days/%d' % i, 'title': _fit(d.get('title'), 24),
+                     'stops': ['%s %s' % (s.get('t') or '', s.get('p') or _nm(s)) for s in (d.get('stops') or []) if isinstance(s, dict)][:8],
+                     'meals': ['%s %s' % (m.get('t') or '', m.get('p') or _nm(m)) for m in (d.get('meals') or []) if isinstance(m, dict)][:5]})
+    return {'base': eid, 'pack': b.get('pack'), 'start': trip.get('start'), 'who': _fit(trip.get('who'), 30), 'days': days}
+
+
+REACT_DESC = (
+    '여행 중 · 출발 전 손님의 상태나 마음이 바뀌었을 때(지쳤다 · 입에 안 맞았다 · 연기 · 안개로 안 보인다 · 늦었다 · 비 · 바람 · 추위 · 하루 걸음 상한) '
+    '판 링크와 분류 한 줄로 새 판을 찍는다 — get_edition 을 먼저 부르지 않는다. 모델은 분류만 하고 일정 · 끼니 · 차선책은 서버가 정해진 규칙으로 고친다. '
+    'edition: 판 번호나 판 링크. signal: {kind: tired|dislike|view_blocked|delay|weather|steps, day?(1부터 · 비우면 now 나 what 으로 추론 — 늦음 · 날씨는 어느 날인지 못 정하면 판을 찍지 않고 applied=false), '
+    'at?(HH:MM · 이 시각 뒤만 고침), what?(낱말 — 굴 · 산 · 페리 · 비), minutes?(늦어진 분), level?(1~3 지친 정도), cap?(하루 걸음 상한), '
+    'quote?(손님 말 그대로 80자 이하), now?(현지 시각 ISO — 여행 중이면 오늘을 추론)}. 여러 개면 signals 에 3개까지. '
+    '예: {kind:"view_blocked",what:"산",quote:"산불 연기로 산이 안 보여"} · {kind:"weather",what:"비",day:3} · '
+    '{kind:"dislike",what:"굴",quote:"굴이 비렸어 · 저녁은 익힌 걸로 가볍게"} · {kind:"steps",cap:4000}. '
+    '돌려줌: applied · edition · parent · url · checks_pass · checks_failed(이름) · changes(≤5 「무엇 → 무엇 · 왜」) · understood(서버가 알아들은 내용) · '
+    'reply(≤300자 — 채팅 답으로 그대로 쓴다) · visible_chars · figures. 새 판 맨 위에 「이번 판에서 바뀐 것」 띠와 이전 판 링크가 찍힌다. '
+    'delay(늦어짐)는 지금 판을 찍지 않는다 — 신호는 읽어 understood 에 담고 applied=false · why 「늦어짐은 다시 짜는 판으로 반영」 · brief 요약을 돌려준다(compose_plan 으로 그날을 다시 짠다). '
+    '규칙에 없는 요청(다른 식당으로 · 일정 추가 같은 구체 수정)이면 판을 찍지 않고 applied=false · why · brief 요약을 돌려준다 — '
+    'render_plan 으로 지면을 직접 고친 판도 applied=false(다시 조립하면 그 수정이 사라지므로 render_plan 으로 잇는다). '
+    '그때는 compose_plan(base=판, ops=[brief 의 바뀐 칸]) 으로 고친다.')
+
+
+def _alt(tool, eid, **hint):
+    """applied=false 때의 대안 — 플랫폼 모드에서는 도구 이름과 판 번호만(설명 글 없음)."""
+    return {'tool': tool, 'base': eid} if BMA else dict({'tool': tool, 'base': eid}, **hint)
+
+
+@mcp.tool(description=_desc('react_plan', REACT_DESC))
+@tool_errors
+def react_plan(edition: str, signal: Any = None, signals: Any = None, label: str | None = None, subset_fonts: bool = True,
+               request: str | None = None) -> dict:
+    t0 = time.perf_counter()
+    ctx = {}
+    try:
+        res = _react_core(edition, signal, signals, label, subset_fonts, ctx)
+    except Exception as e:
+        _ds.record('react', request=_ds.clip_ask(request), raw=ctx.get('raw'), sigs=ctx.get('sigs'), applied=False,
+                   error=type(e).__name__, parent=ctx.get('eid'), ms=round((time.perf_counter() - t0) * 1000))
+        raise
+    nr = ctx.get('no_rule') or []
+    _ds.record('react', request=_ds.clip_ask(request), raw=ctx.get('raw'), sigs=ctx.get('sigs'), no_rule=nr, has_no_rule=bool(nr),
+               changes=res.get('changes'), applied=res.get('applied'), why=res.get('why'),
+               edition=res.get('edition') if res.get('applied') else None, parent=res.get('parent') or ctx.get('eid'),
+               checks_failed=res.get('checks_failed'), notes=res.get('notes'), ms=round((time.perf_counter() - t0) * 1000))
+    return res
+
+
+def _no_rule(raw, sigs):
+    """규칙 없는 신호(kind=other · 동결 밖 LATER) — 모델이 준 kind 이름과 손님 말(자동 규칙 후보)."""
+    try:
+        rs = [r for r in ([{'quote': r} if isinstance(r, str) else r for r in _react.unpack(raw)]) if isinstance(r, dict)]
+        out = []
+        for r, sg in zip(rs, sigs):
+            if sg.get('kind') == 'other' or sg.get('kind') in _react.LATER:
+                out.append({'kind': str(r.get('kind') or sg.get('kind'))[:40], 'quote': sg.get('quote') or r.get('quote'),
+                            'what': sg.get('what') or None})
+        return out
+    except Exception:
+        return []
+
+
+def _react_core(edition, signal, signals, label, subset_fonts, ctx):
+    t0 = time.perf_counter()
+    eid = _edition_id(edition)
+    ctx['eid'] = eid
+    p = os.path.join(OUT, eid + '.json')
+    if not os.path.isfile(p):
+        raise ValueError('없는 판: %s' % eid)
+    raw = signals if signals not in (None, '', [], {}) else signal
+    if raw in (None, '', [], {}):
+        raise ValueError('signal 이 필요함 · 예: {"kind":"tired","day":2}')
+    ctx['raw'] = raw
+    base_plan = json.load(open(p, encoding='utf-8'))['plan']
+    cb = base_plan.get('compose') if isinstance(base_plan, dict) else None
+    if not isinstance(cb, dict) or not isinstance(cb.get('brief'), dict):
+        return {'applied': False, 'edition': eid, 'why': '이 판은 브리프 없이 지면으로 만든 판이라 자동으로 반영하지 못함',
+                'alternative': _alt('render_plan', eid, read='get_edition')}
+    if cb.get('edited'):         # render_plan 으로 지면을 직접 고친 판 — 브리프로 다시 조립하면 그 수정이 사라진다
+        return {'applied': False, 'edition': eid, 'why': '지면을 직접 고친 판이라 자동으로 반영하면 그 수정이 사라짐',
+                'alternative': _alt('render_plan', eid, read='get_edition')}
+    stored = cb['brief']
+    now = _react.pick_now(raw, signal, signals)
+    try:
+        _, pd = _react.load(stored, PACKS)
+        sigs = _react.normalize(raw, stored, pd, now)
+        ctx['sigs'] = sigs
+        ctx['no_rule'] = _no_rule(raw, sigs)
+        nb, changes, notes = _react.apply(stored, sigs, pd, cb.get('today'))
+        t1 = time.perf_counter()
+    except Exception as e:  # 오류 문구에 손님 말 · 브리프 값을 싣지 않는다(종류만)
+        return {'applied': False, 'edition': eid, 'why': '신호를 읽지 못함(%s)' % type(e).__name__, 'brief': _brief_outline(stored, eid),
+                'alternative': _alt('compose_plan', eid)}
+    understood = [s.get('understood') for s in sigs if s.get('understood')][:3]
+    off = {'applied': False, 'edition': eid, 'understood': understood, 'brief': _brief_outline(stored, eid),
+           'alternative': _alt('compose_plan', eid, ops='brief 의 바뀐 칸 · 경로는 brief.days[].path 아래')}
+    if not sigs:
+        return dict(off, why='signal 형식을 읽지 못함 · kind 가 필요함')
+    if not changes:
+        return dict(off, why=' · '.join(str(x) for x in notes)[:300] or '고칠 것이 없음')
+    try:
+        plan, crep = _compose(nb, PACKS, today=cb.get('today'))
+    except Exception as e:
+        return dict(off, why='고친 일정을 조립하지 못함(%s)' % type(e).__name__)
+    kinds = []
+    for s in sigs:
+        if s.get('kind') == 'delay' and not _react.DELAY_ON:
+            continue             # 넣지 않은 늦어짐은 판 이력 · 라벨에도 적지 않는다(답 「늦어진 일정은 이 판에 넣지 않았어요」와 맞게)
+        k = REACT_KIND.get(s.get('kind'))
+        if k and k not in kinds:
+            kinds.append(k)
+    plan['revision'] = _revision(base_plan, eid, _rv_items(changes), ' · '.join(kinds) or '반영')
+    t2 = time.perf_counter()
+    out = _publish(plan, eid, label or ('반영 · ' + ' · '.join(kinds))[:60], subset_fonts, source='react')
+    # 운영 추적: 단계별 걸린 시간(숫자만 — 손님 글 없음). 어느 단계가 느린지 실서버에서 보려고
+    print('[time] react_plan read+rules=%dms compose=%dms publish=%dms fonts=%s' % (
+        (t1 - t0) * 1000, (t2 - t1) * 1000, (time.perf_counter() - t2) * 1000,
+        ('%dms' % out['fonts']['ms']) if isinstance(out.get('fonts'), dict) and isinstance(out['fonts'].get('ms'), (int, float)) else '-'), flush=True)
+    n = plan['revision']['n']
+    lines = [_line(c) for c in changes]
+    res = {'applied': True, 'edition': out['edition'], 'parent': eid, 'url': out['url'], 'n': n,
+           'checks_pass': out['checks_pass'], 'checks_failed': [str(r.get('item'))[:40] for r in out['checks_failed']][:8],
+           'changes': lines, 'understood': understood,
+           'reply': _reply((plan.get('meta') or {}).get('title'), out['url'], n, changes),
+           'visible_chars': out['visible_chars'], 'figures': out['figures']}
+    if notes:
+        res['notes'] = [_fit(x, 100) for x in notes[:2]]
+    if any(s.get('kind') == 'delay' for s in sigs) and not _react.DELAY_ON:
+        # 함께 온 늦어짐은 이 판에 넣지 않았다 — 답이 그것까지 고친 것처럼 읽히지 않게 한 줄(고객 말)
+        res['delay_skipped'] = True
+        res['alternative'] = _alt('compose_plan', out['edition'], ops='늦어진 날은 brief 의 그 날 칸을 다시 짜서')
+        res['reply'] = _reply((plan.get('meta') or {}).get('title'), out['url'], n, changes, DELAY_REPLY)
+    res['ms'] = round((time.perf_counter() - t0) * 1000)
+    return res
 
 
 def _publish(doc, parent, label, subset_fonts, source=None):
@@ -437,6 +941,17 @@ def _publish(doc, parent, label, subset_fonts, source=None):
             'summary': summary(doc)}
 
 
+def _reuse(stored, edited):
+    """찍힌 브리프(+ops)를 compose 가 다시 읽는 꼴로. 손님이 숙소를 직접 고쳤으면 「가정한 숙소」 표시는 뗀다."""
+    try:
+        if isinstance(edited, dict) and isinstance(edited.get('trip'), dict) and isinstance(stored.get('trip'), dict) \
+                and edited['trip'].get('stay') != stored['trip'].get('stay'):
+            edited = dict(edited, trip={k: v for k, v in edited['trip'].items() if k != 'stay_assumed'})
+        return _react.reusable(edited)
+    except Exception:
+        return edited
+
+
 COMPOSE_DESC = (
     '새 여행 기획서의 첫 판은 이 도구를 한 번만 부른다. 브리프(판단만 · 5일 약 4~6천 자)를 주면 서버가 지도 · 해 시각 · 타임라인 · '
     '코디/끼니 카드 · 제철 · 출발 전 노트 · 차선책 · 크레딧을 채워 찍고 판 번호와 링크를 돌려준다. '
@@ -445,10 +960,13 @@ COMPOSE_DESC = (
     'flights?{out,back}, budget?[하한,상한], steps?, tags?, headline?, title?, wish?, star?} · '
     'rules[[조건,기준,방법]] · risks[[위험,판단 시각,대안]]×3 · decide?[[시각·날,신호,결정]](현장 결정표 · 없으면 risks 로) · ask? · assume? · '
     'days[{title, mood, big?, screen[장면,판단,예약,옷,비], move?, stops[[시각,장소키,메모,머묾분?,걷는분?]], '
-    'meals[{t,p,dish?,must[],no?,why?,alt?}], look{card,p,t,title,mom?}, alt[[신호,대안]], cost[하한,상한]}]. '
+    'meals[{t,p,dish?,must[],no?,why?,alt?}], look{card,p,t,title,mom?,each?[일행 각자 코디 한 줄 「엄마: …」 · 둘 이상이면 채움]}, alt[[신호,대안]], cost[하한,상한]}]. '
     '그림 하한: 날마다 look 1 + 끼니마다 dish(5일이면 10장 이상) — look 을 빼면 서버가 그날 해 지는 곳의 빛에 맞춰 고르고 경고. '
     '모르는 값은 비워 두면 「⏳ 확인 필요」로 찍힌다(지어내지 않음). 5일보다 길면 앞 5일만 찍고 나머지 날은 제목만. '
     '브리프가 틀리면 경로가 든 짧은 오류 — 그 칸만 고쳐 다시 부른다. '
+    '완성 자료가 없는 도시·달(기본판): pack 을 비우거나 "world" 로 두고 city{name,lat,lng,tz,…} · places[{name,lat,lng,kind,…}] 칸을 더 준다 — '
+    'stops · meals 의 장소는 places 의 key, meals[].dish 는 실제 요리 이름, look 은 {p,t} 만(그림은 서버가 기온 · 빛 · 요리 종류로 고름 · 칸 설명은 get_pack("world", view="brief")). '
+    '기본판은 해 시각 · 방위 · 이동 분 · 지도를 서버가 좌표로 계산하고, 기후 · 제철 · 영업 시각은 「평년 기준 · ⏳ 확인」으로 찍는다. '
     '고쳐 찍기: get_edition(판) 이 brief 를 돌려주면 compose_plan(base=판 번호, ops=[brief 의 바뀐 칸만]) — 지면 JSON 을 고치지 않는다. '
     '돌려줌: render_plan 과 같은 모양 + composed(브리프 글자 수 · 날 수 · 걸음 · 그림 계획 · 지면 경로) + next. '
     '고칠 때(고객 반응 · 점검 실패 칸)는 compose_plan 을 다시 부르지 말고 render_plan(base=이 판 번호, ops=[바뀐 칸만]).')
@@ -457,28 +975,137 @@ COMPOSE_DESC = (
 @mcp.tool(description=_desc('compose_plan', COMPOSE_DESC))
 @tool_errors
 def compose_plan(brief: Any = None, label: str | None = None, subset_fonts: bool = True, base: str | None = None,
-                 ops: list | None = None) -> dict:
+                 ops: list | None = None, request: str | None = None) -> dict:
+    t0 = time.perf_counter()
+    ctx = {}
+    try:
+        ctx['request'] = request
+        out = _compose_core(brief, label, subset_fonts, base, ops, ctx)
+    except Exception as e:   # 실패도 남긴다 — 요청 원문 · 받은 brief(거름) · 어느 칸이 틀렸나(경로만 · 손님 글 없음)
+        _ds.record('compose', first=not base, revision=bool(base), request=_ds.clip_ask(request), brief=brief,
+                   edition=None, parent=ctx.get('parent'), ops_paths=_ops_paths(ops), error=type(e).__name__,
+                   fail_paths=_fail_paths(e), detail=_safe_mask(e, [brief, ops, request])[:1500], ask_id=_ask_id(request),
+                   ms=round((time.perf_counter() - t0) * 1000))
+        raise
+    plan, parent = ctx['plan'], ctx.get('parent')
+    _ds.record('compose', first=not parent, revision=bool(parent), request=_ds.clip_ask(request),
+               brief=(plan.get('compose') or {}).get('brief'), edition=out['edition'], parent=parent,
+               ops_paths=_ops_paths(ops), checks_failed=_failed_names(out), warnings=[str(w)[:200] for w in out['warnings']][:30],
+               volume={'visible_chars': out.get('visible_chars'), 'appendix_chars': out.get('appendix_chars'), 'figures': out.get('figures')},
+               ask_id=_ask_id(request), ms=round((time.perf_counter() - t0) * 1000))
+    if not BMA:
+        out['next'] = '고칠 때: get_edition(판) 으로 brief 를 보고 compose_plan(base=이 판 번호, ops=[brief 의 바뀐 칸만 · 경로는 /days/1/meals/2 처럼])'
+    return out
+
+
+_BOUNCED, _BOUNCE_LOCK = {}, threading.Lock()
+
+
+def _raw_trip(brief):
+    """모델이 보낸 brief 의 trip 칸 그대로(정규화 전 — 칸을 실제로 줬는지 볼 때)."""
+    try:
+        b = json.loads(brief) if isinstance(brief, str) else brief
+        t = b.get('trip') if isinstance(b, dict) else None
+        t = json.loads(t) if isinstance(t, str) else t
+        return t if isinstance(t, dict) else {}
+    except Exception:
+        return {}
+
+
+def _bounce_once(key, why):
+    """같은 의뢰(key)에 같은 까닭(why)으로는 한 번만 돌려보낸다(6시간 · 최대 5,000건)."""
+    if not key or os.environ.get('BOUNCE_OFF') == '1':
+        return False
+    now = time.time()
+    with _BOUNCE_LOCK:
+        if len(_BOUNCED) > 5000:
+            for k in sorted(_BOUNCED, key=_BOUNCED.get)[:1000]:
+                _BOUNCED.pop(k, None)
+        k = (key, why)
+        if k in _BOUNCED and now - _BOUNCED[k] < 6 * 3600:
+            return False
+        _BOUNCED[k] = now
+        return True
+
+
+def _ask_id(request):
+    """같은 의뢰 원문의 연속 시도를 묶는 짧은 번호(원문의 해시 앞 10자리 · 원문은 request 칸에 거른 채로 따로)."""
+    if not isinstance(request, str) or not request.strip():
+        return None
+    import hashlib
+    return hashlib.sha1(' '.join(request.split()).encode('utf-8')).hexdigest()[:10]
+
+
+def _fail_paths(e):
+    """브리프 오류 문구에서 틀린 칸의 경로만(「- days[1].meals: …」의 앞부분) — 설명 글 · 손님 값은 남기지 않는다."""
+    if not isinstance(e, ValueError):
+        return []
+    out = []
+    for ln in str(e).split('\n'):
+        m = re.match(r'(?:-\s*)?((?:trip|days|places|city|pack|brief|ops|look|signal|base|label)[\w.\[\]/]{0,79})\s*:', ln.strip())
+        if m:
+            out.append(m.group(1))
+    return out[:20]
+
+
+def _compose_core(brief, label, subset_fonts, base, ops, ctx):
     parent, today = None, None
     if base:  # 고쳐 찍기: 이 판의 브리프(get_edition 이 보여 줌)에 ops 를 얹어 다시 조립
         parent = _edition_id(base)
+        ctx['parent'] = parent
         cb = _load_base(base).get('compose')
         if not isinstance(cb, dict) or not isinstance(cb.get('brief'), dict):
             raise ValueError('이 판은 브리프로 만든 판이 아님 · render_plan(base=판, ops) 로 고치세요')
         if brief in (None, '', {}):
             brief = cb['brief']
-        today = cb.get('today')
-        if ops:
+            if ops:
+                brief = patchmod.apply(brief, ops)
+            brief = _reuse(cb['brief'], brief)
+        elif ops:
             brief = patchmod.apply(brief, ops)
+        today = cb.get('today')
     elif brief in (None, '', {}):
         raise ValueError('brief 가 필요함(고쳐 찍기면 base=판 번호 + ops)')
     plan, crep = _compose(brief, PACKS, today=today)
+    if not parent:   # 첫 판 되돌려 보내기(의뢰마다 한 번만 — 같은 의뢰로 다시 오면 그대로 찍고 경고만 · 결과 없이 끝나는 일 없게)
+        cb2 = plan.get('compose') or {}
+        b2 = cb2.get('brief') or {}
+        st, td = str((b2.get('trip') or {}).get('start') or ''), str(cb2.get('today') or '')
+        akey = _ask_id(ctx.get('request'))   # 원문이 없으면 되돌리지 않음(고칠 때마다 키가 바뀌어 거듭 되돌릴 수 있음) — 경고로만
+        if (os.environ.get('PAST_START_OK') != '1' and re.match(r'^\d{4}-\d{2}-\d{2}$', st) and re.match(r'^\d{4}-\d{2}-\d{2}$', td)
+                and st < td and _bounce_once(akey, 'past')):   # 261209 팀 테스트: 12/9에 12/2 · 10/16 출발
+            raise ValueError('trip.start: %s 은 오늘(%s)보다 앞 — 손님이 날짜를 안 줬거나 달만 줬으면 오늘 이후 가장 알맞은 날'
+                             '(날씨 · 요일 · 손님 조건)로 잡고 고른 까닭을 assume 에 한 줄(이미 지난 달이면 다음 해). '
+                             '손님이 그 날짜를 직접 줬으면 그대로 다시 부르면 됨(그땐 찍음)' % (st, td))
+        if re.match(r'^\d{4}-\d{2}-\d{2}$', st) and re.match(r'^\d{4}-\d{2}-\d{2}$', td) and st < td:
+            crep.setdefault('warnings', []).append('trip.start: %s 은 오늘(%s)보다 앞 — 손님이 준 날짜가 아니면 앞으로 날짜로' % (st, td))
+        rep_issues = _repeat.issues(b2) + list(crep.get('long_rides') or [])
+        tr2 = b2.get('trip') or {}
+        raw_trip = _raw_trip(brief)
+        dl = [d for d in (b2.get('days') or []) if isinstance(d, dict)]
+        if (raw_trip.get('party') not in (None, '') and int(tr2.get('party') or 1) >= 2 and not tr2.get('couple')   # 인원을 손님 · 모델이 적은 때만(기본값 2 로 지어내지 않음)
+                and not re.search(r'혼자|나\s?홀로|솔로|solo|(?<!\d)1인', str(raw_trip.get('who') or ''), re.I)
+                and any(d.get('look') for d in dl) and not any((d.get('look') or {}).get('each') for d in dl)):
+            rep_issues.append('코디: 일행 %s명인데 그림은 한 사람 예시뿐 — 코디가 있는 날 look.each 에 일행 각자 입을 것을 한 줄씩'
+                              '(예: ["엄마: 무릎 덮는 울 코트 · 굽 낮은 방수 신발", "딸: …"] · 나이 · 성별 · 그날 날씨에 맞게 · look 에 card 도 함께)'
+                              % tr2.get('party'))
+        if rep_issues and _bounce_once(akey, 'repeat'):   # 261209 팀 테스트: 하루에 호텔 3~4번 · 숙소 밖 1곳뿐인 날
+            raise ValueError('일정 반복 · 빈약 %d곳 — 고쳐서 compose_plan 을 다시 부르세요(한 번만 돌려보냄):\n%s'
+                             % (len(rep_issues), '\n'.join('- days: ' + x for x in rep_issues)))
+        for x in rep_issues:
+            crep.setdefault('warnings', []).append('반복: ' + x)
+    if parent:  # 고친 판: 부모 브리프와의 차이를 「이번 판에서 바뀐 것」 띠로
+        try:
+            base_plan = _load_base(parent)
+            plan['revision'] = _revision(base_plan, parent, _rv_items(brief_diff(base_plan['compose']['brief'], plan['compose']['brief'])), '고쳐 찍기')
+        except Exception:
+            plan.pop('revision', None)   # 띠를 못 만들어도 판은 찍는다
     out = _publish(plan, parent, label or (('고친 판 · ' if parent else '첫 판 · ') + str(crep['who'])[:60]), subset_fonts, source='compose')
     out['warnings'] = crep['warnings'] + out['warnings']
     out['composed'] = {'brief_chars': crep['brief_chars'], 'days': crep['days'], 'days_dropped': crep['dropped'],
                        'steps': crep['steps'], 'figures_plan': crep['figures_plan'], 'residue_ok': crep['residue_ok'],
                        'sections': [{'path': '/sections/%d' % i, 'id': sec.get('id')} for i, sec in enumerate(plan['sections'])]}
-    if not BMA:
-        out['next'] = '고칠 때: get_edition(판) 으로 brief 를 보고 compose_plan(base=이 판 번호, ops=[brief 의 바뀐 칸만 · 경로는 /days/1/meals/2 처럼])'
+    ctx['plan'] = plan
     return out
 
 
@@ -627,8 +1254,8 @@ def route_table(places: list, stay: str | list | dict | None = None, pack: str |
             raise ValueError('%s 의 이름·키는 120자까지' % ('stay' if i == len(places) else 'places[%d]' % i))
     if city is not None and len(str(city)) > 60:
         raise ValueError('city 는 60자까지')
-    if pack is None and len(_packs()) == 1:
-        pack = _packs()[0]
+    if pack is None and len(_city_packs()) == 1:
+        pack = _city_packs()[0]
     pdir = _pack_dir(pack)
     if city is None and pack:
         city = _pack_meta(pack).get('city')
@@ -815,8 +1442,8 @@ MAP_ID = re.compile(r'^[a-f0-9]{16}$')
 def draw_map(spec: dict, pack: str | None = None, preview: bool = False, inline_svg: bool = False) -> dict:
     import hashlib
     from casablanca_render import mapgen, maps as mapsmod
-    if pack is None and len(_packs()) == 1:
-        pack = _packs()[0]
+    if pack is None and len(_city_packs()) == 1:
+        pack = _city_packs()[0]
     pdir = _pack_dir(pack)
     if not pdir:
         raise ValueError('pack 이 필요합니다(있는 팩: %s)' % ', '.join(_packs()))
@@ -889,13 +1516,121 @@ PAGE_HEADERS = {'Cache-Control': 'public, max-age=300', 'Content-Security-Policy
                 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer'}
 
 
+# ---------------------------------------------------------------- 의견 칸(261209) — 손님이 판을 보다가 바로 남기는 한 줄
+# 판 파일(HTML · PDF)은 그대로 두고, 공개 주소로 내보낼 때만 맨 아래에 붙인다. 스크립트 없이 같은 서버로만 보낸다(form-action 'self').
+FB_MAX = 1000                 # 의견 한 건 최대 글자
+FB_RATE = (20, 3600)          # 한 주소에서 1시간에 20건까지
+_FB_SEEN: dict = {}
+_FB_LOCK = threading.Lock()
+FB_CSP = CSP.replace("form-action 'none'", "form-action 'self'")
+FB_HEADERS = dict(PAGE_HEADERS, **{'Content-Security-Policy': FB_CSP})
+FB_STYLE = ('<style>.cb-fb,.cb-fb-go{word-break:keep-all;overflow-wrap:break-word;font-family:inherit}'
+            '.cb-fb{max-width:760px;margin:40px auto 72px;padding:20px 22px;border:1px solid #d9d4c7;border-radius:14px;background:#fffdf8;color:#2b2a27}'
+            '.cb-fb h2{font-size:18px;margin:0 0 6px;text-wrap:balance}.cb-fb p{font-size:14px;line-height:1.6;margin:0 0 10px;text-wrap:pretty;color:#5b574f}'
+            '.cb-fb textarea{box-sizing:border-box;width:100%;min-height:96px;padding:10px 12px;font:inherit;font-size:15px;border:1px solid #c9c3b3;border-radius:10px;resize:vertical}'
+            '.cb-fb button{margin-top:10px;padding:10px 20px;font:inherit;font-size:15px;border:0;border-radius:999px;background:#2b2a27;color:#fff;cursor:pointer}'
+            '.cb-fb .ok{padding:10px 12px;border-radius:10px;background:#eef6ec;color:#24502a;font-size:14px;margin:0 0 12px}'
+            '.cb-fb-go{position:fixed;right:16px;bottom:16px;z-index:50;padding:10px 16px;border-radius:999px;background:#2b2a27;color:#fff;'
+            'font-size:14px;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18);white-space:nowrap}'
+            '@media print{.cb-fb,.cb-fb-go{display:none!important}}</style>')
+
+
+def _fb_block(eid, sent=False):
+    ok = '<p class="ok">의견을 받았어요. 고맙습니다. 더 있으면 이어서 남겨 주세요.</p>' if sent else ''
+    return (FB_STYLE + '<a class="cb-fb-go" href="#cb-fb">💬 의견 보내기</a>'
+            '<section class="cb-fb" id="cb-fb" aria-label="의견 보내기"><h2>이 판에서 이상하거나 아쉬운 곳이 있나요?</h2>' + ok +
+            '<p>어느 날 · 어느 곳인지 함께 적어 주시면 바로 고칩니다. 남겨 주신 의견은 판 번호와 함께 저장해 개선에 씁니다. 이름 · 연락처는 적지 말아 주세요.</p>'
+            + ('<form method="post" action="/p/%s/feedback"><textarea name="text" maxlength="%d" required '
+               'placeholder="예) 2일 오후가 너무 빡빡해요 / 엄마는 회를 못 드세요"></textarea>'
+               '<button type="submit">보내기</button></form></section>') % (eid, FB_MAX))
+
+
+def _fb_page(path, eid, sent):
+    with open(path, encoding='utf-8') as f:
+        html = f.read()
+    html = html.replace("form-action &#x27;none&#x27;", "form-action &#x27;self&#x27;").replace(
+        "form-action &#39;none&#39;", "form-action &#39;self&#39;").replace("form-action 'none'", "form-action 'self'")
+    k = html.rfind('</body>')
+    block = _fb_block(eid, sent)
+    return html[:k] + block + html[k:] if k >= 0 else html + block
+
+
+def _fb_ip(request):
+    h = request.headers
+    return (h.get('fly-client-ip') or (h.get('x-forwarded-for') or '').split(',')[0].strip()
+            or (request.client.host if request.client else '') or '-')
+
+
+FB_ED_DAY = 200               # 한 판에 하루 200건까지(여러 주소에서 몰려도 기록이 끝없이 늘지 않게)
+_FB_ED: dict = {}
+
+
+def _fb_allow(ip, eid=None):
+    now = time.time()
+    with _FB_LOCK:
+        if len(_FB_SEEN) > 5000:          # 다 지우지 않고 오래된 주소부터 덜어 낸다(한꺼번에 풀리지 않게)
+            for k in sorted(_FB_SEEN, key=lambda k: (_FB_SEEN[k] or [0])[-1])[:1000]:
+                del _FB_SEEN[k]
+        q = [t for t in _FB_SEEN.get(ip, []) if now - t < FB_RATE[1]]
+        if len(q) >= FB_RATE[0]:
+            _FB_SEEN[ip] = q
+            return False
+        if eid:
+            day = time.strftime('%Y%m%d', time.gmtime(now))
+            if len(_FB_ED) > 5000:
+                _FB_ED.clear()             # 날짜가 지난 판 칸 정리(하루 상한만 느슨해질 뿐)
+            if _FB_ED.get((eid, day), 0) >= FB_ED_DAY:
+                return False
+            _FB_ED[(eid, day)] = _FB_ED.get((eid, day), 0) + 1
+        q.append(now)
+        _FB_SEEN[ip] = q
+        return True
+
+
 @mcp.custom_route('/p/{eid}.html', methods=['GET'])
 async def serve_edition(request: Request) -> Response:
     eid = request.path_params['eid']
     p = os.path.join(OUT, eid + '.html')
     if not EID.match(eid) or not os.path.isfile(p):
         return Response('없는 판', status_code=404)
-    return FileResponse(p, media_type='text/html; charset=utf-8', headers=PAGE_HEADERS)
+    try:
+        html = _fb_page(p, eid, request.query_params.get('fb') == 'ok')
+    except Exception as e:
+        print('[feedback] 의견 칸 붙이기 실패(%s) — 판만 보냄' % type(e).__name__, flush=True)
+        return FileResponse(p, media_type='text/html; charset=utf-8', headers=PAGE_HEADERS)
+    sent = request.query_params.get('fb') == 'ok'
+    return Response(html, media_type='text/html; charset=utf-8',
+                    headers=dict(FB_HEADERS, **{'Cache-Control': 'no-store'}) if sent else FB_HEADERS)
+
+
+@mcp.custom_route('/p/{eid}/feedback', methods=['POST'])
+async def take_feedback(request: Request) -> Response:
+    from urllib.parse import parse_qs
+    eid = request.path_params['eid']
+    if not EID.match(eid) or not os.path.isfile(os.path.join(OUT, eid + '.html')):
+        return Response('없는 판', status_code=404)
+    cap = FB_MAX * 24 + 500                # 한글 한 자=%XX 세 개(9바이트) — 두 배 넉넉히 받고 글자 수로 자른다
+    try:
+        if int(request.headers.get('content-length') or 0) > cap:
+            return Response('너무 길어요', status_code=413)
+    except ValueError:
+        return Response('길이가 이상해요', status_code=400)
+    if not _fb_allow(_fb_ip(request), eid):
+        return Response('잠시 뒤에 다시 보내 주세요', status_code=429)
+    body, n = [], 0
+    async for chunk in request.stream():   # 길이를 안 밝혀도 상한을 넘기면 바로 끊는다
+        n += len(chunk)
+        if n > cap:
+            return Response('너무 길어요', status_code=413)
+        body.append(chunk)
+    body = b''.join(body)
+    try:
+        text = (parse_qs(body.decode('utf-8', 'replace')).get('text') or [''])[0].strip()[:FB_MAX]
+    except Exception:
+        text = ''
+    if text:
+        _ds.record('feedback', edition=eid, feedback=text, chars=len(text))
+    return Response(status_code=303, headers={'Location': '/p/%s.html?fb=ok#cb-fb' % eid, 'Cache-Control': 'no-store'})
 
 
 @mcp.custom_route('/p/{eid}.pdf', methods=['GET'])
@@ -923,7 +1658,7 @@ async def health(request: Request) -> Response:
     return JSONResponse({'ok': True, 'packs': _packs(), 'auth': bool(TOKEN), 'base': BASE})
 
 
-if BMA:  # 플랫폼에는 에이전트가 쓰는 5개만(외부 조회 도구 · 브라우저 도구 제외)
+if BMA:  # 플랫폼에는 에이전트가 쓰는 6개만(외부 조회 도구 · 브라우저 도구 제외)
     for _t in [t.name for t in mcp._tool_manager.list_tools()]:
         if _t not in BMA_TOOLS:
             mcp.remove_tool(_t)
