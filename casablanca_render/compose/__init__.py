@@ -356,11 +356,12 @@ def _fix_nights(brief, N, warn):
         v = tr.get(k)
         if not isinstance(v, str):
             continue
-        m = re.search(r'(\d+)\s*박\s*(\d+)\s*일', v)
-        if m and N >= 2 and int(m.group(2)) != N:
-            tr[k] = v[:m.start()] + '%d박%d일' % (N - 1, N) + v[m.end():]
-            warn('제목 날 수: trip.%s 「%s」를 날 수(%d일)에 맞춰 「%d박%d일」로 고침 — 날을 늘리거나 줄이면 /trip/%s 도 함께'
-                 % (k, m.group(0), N, N - 1, N, k))
+        # 「3박4일」뿐 아니라 「나흘 · 닷새」 같은 고유어 날 수도(261212 독립 검증 v1: 하루 더 붙인 5일 판 제목이 「나흘」)
+        v2 = _brief._fix_day_words(v, N)
+        if v2 is not None:
+            tr[k] = v2
+            warn('제목 날 수: trip.%s 「%s」를 날 수(%d일)에 맞춰 「%s」로 고침 — 날을 늘리거나 줄이면 /trip/%s 도 함께'
+                 % (k, v, N, v2, k))
 
 
 def _inherit_each(brief):
@@ -370,6 +371,8 @@ def _inherit_each(brief):
     if int(brief['trip'].get('party') or 1) < 2:
         return
     have = [i for i, d in enumerate(days) if (d.get('look') or {}).get('each')]
+    # 밤 · 격식 장면(루프탑 · 공연 · 18시 넘은 코디) 날의 톤 줄은 물려주지 않음 — 방콕 출국일 아침 국수에 「블랙 · 와인 원피스」(261212 독립 검증 v2)
+    have = [i for i in have if not _dressy(days[i]['look'])]
     if not have:
         return
     for i, d in enumerate(days):
@@ -385,16 +388,27 @@ def _inherit_each(brief):
             d['look'] = dict(lk or {}, card='auto', each=keep)
 
 
+def _dressy(lk):
+    t = str(lk.get('t') or '')
+    late = bool(re.match(r'^(1[89]|2\d)[:시]', t))
+    txt = ' '.join([str(lk.get('title') or ''), str(lk.get('p') or '')] + [str(x) for x in (lk.get('each') or [])[:1]])
+    return late or bool(re.search(_generic.FORMAL_RX + r'|파티|원피스|드레스|굽|힐|밤|야경|night', txt, re.I))
+
+
+_COVER_SAID = r'가림|가리|머릿수건|히잡|스카프|어깨|무릎|긴\s*(?:바지|치마|소매|옷|팔)|긴팔|노출|맨발|신발\s*벗'
+
+
 def _text_look(cx, i, d):
     """그림이 없는 날 — 남성만 일행이면 글 코디가 비지 않게 기후 자료로 공용 한 줄(261210 독립 검증: 그림도 글도 없이 사라짐)."""
     if d.get('look_text') or not _generic.male_only(cx.brief['trip']):
         return
     tp = cx.pd.cfg.get('temp') or {}
     hi, lo = tp.get('hi'), tp.get('lo')
+    who = '' if int(cx.brief['trip'].get('party') or 2) <= 1 else '모두 '   # 쌍점 없이(사람마다 나눈 옷 줄로 읽히지 않게)
     if isinstance(hi, (int, float)) and isinstance(lo, (int, float)):
-        d['look_text'] = ['모두: 낮 %d° · 밤 %d° 평년 기준 겹쳐 입기 · 오래 걸어도 편한 신발' % (round(hi), round(lo))]
+        d['look_text'] = ['%s겹쳐 입기 — 낮 %d° · 밤 %d° 평년 기준 · 오래 걸어도 편한 신발' % (who, round(hi), round(lo))]
     else:   # 평년 기온이 없어도 비우지 않는다(261211 2차 독립 검증)
-        d['look_text'] = ['모두: 겹쳐 입기 · 오래 걸어도 편한 신발 · 출발 전 날씨 예보로 두께 맞추기 ⏳']
+        d['look_text'] = ['%s겹쳐 입기 · 오래 걸어도 편한 신발 · 출발 전 날씨 예보로 두께 맞추기 ⏳' % who]
     cx.warn('%d일 코디: 남성만 일행이라 그림 대신 글 — look.each 에 일행 전원 한 세트(같은 톤) 차림을 1–3줄로 적으면 그대로 실림' % (i + 1))
 
 
@@ -446,14 +460,18 @@ def compose(raw, packs_dir, today=None, lenient=False):
                 and not (pd.looks.get(d['look']['card']) or {}).get('man')):   # 남성만 일행에 여성 예시 그림 — 글 코디로(261210 B6)
             if d['look'].get('each'):
                 d['look_text'] = list(d['look']['each'])
+                d['look_text_title'] = d['look'].get('title') or ''
             d['look'] = None
             _text_look(cx, i, d)
             continue
         if gen and (not d.get('look') or d['look']['card'] == 'auto'):
             given = d.get('look')
             d['look'] = _generic.auto_look(cx, i, d, used_looks, given=given)
+            if not d['look'] and given:
+                d['look_given'] = given   # 맞는 그림이 없던 날의 장면(장소 · 시각) — 고쳐 찍기로 다시 읽어도 같은 장면에서 고르게(되읽기에서 다른 곳 그림이 생기던 것)
             if not d['look'] and (given or {}).get('each'):
                 d['look_text'] = list(given['each'])
+                d['look_text_title'] = given.get('title') or ''
             if not d['look']:
                 _text_look(cx, i, d)
             if d['look']:
@@ -464,20 +482,33 @@ def compose(raw, packs_dir, today=None, lenient=False):
 
             given = d.get('look')
             d['look'] = _auto_look(cx, i, d, used_looks, given=given)
+            if not d['look'] and given:
+                d['look_given'] = given
             if not d['look'] and (given or {}).get('each'):
                 d['look_text'] = list(given['each'])   # 맞는 그림이 없어도 일행 한 세트 글은 살림(글 코디 카드)
+                d['look_text_title'] = given.get('title') or ''
             if d['look']:
                 used_looks.add(d['look']['card'])
+    for i, d in enumerate(brief['days']):   # 사원 · 성당 · 모스크에 가는 날 each 에 옷 가림 말이 없음(261212 독립 검증: 이스탄불 쉴레이마니예)
+        each = list((d.get('look') or {}).get('each') or d.get('look_text') or [])
+        if not each or re.search(_COVER_SAID, ' '.join(each)):
+            continue
+        for s in d['stops']:
+            p = pd.places.get(s.get('p')) or {}
+            if p.get('kind') in _generic.COVER_KINDS or (p.get('cat') != 'food' and re.search(_generic.COVER_RX, str(p.get('name') or ''))):
+                cx.warn('%d일 코디: %s에 가는데 look.each 에 옷 가림 말이 없음 — 3줄째에 「어깨 · 무릎 가림」처럼 적으면 실림' % (i + 1, cut_(p.get('name') or '', 14)))
+                break
     for i, d in enumerate(brief['days']):   # 코디가 빠진 날을 조용히 두지 않는다(261211 독립 검증 타이베이 1 · 4 · 5일)
         if not d.get('look') and not d.get('look_text'):
             cx.warn('%d일: 코디 카드 없음(이 날 맞는 빛의 코디를 못 찾음) — 넣으려면 그 날 look{card, p, t%s}을 주세요'
                     % (i + 1, ', each' if int(brief['trip'].get('party') or 1) >= 2 else ''))
     for i, d in enumerate(brief['days']):   # 일행 한 세트가 사람마다 다른 옷 줄(261211 독립 검증 방콕 「친구1: … / 친구2: …」)
-        if _day.each_by_person((d.get('look') or {}).get('each')):
+        if _day.each_by_person((d.get('look') or {}).get('each') or d.get('look_text')):   # 그림 없는 글 코디 날도(261212 v2)
             cx.warn('코디 사람별: %d일 look.each 가 사람마다 다른 옷 줄(「이름:」 · 3줄 넘음) — 일행 전원 같은 톤 한 세트 1–3줄로 '
                     '(예: 「모두 크림 · 네이비 톤 · 얇은 겉옷」) · 판 제목은 「일행 차림」으로 둠' % (i + 1))
-    if int(brief['trip'].get('party') or 1) >= 2 and any((d.get('look') or {}).get('each') for d in brief['days']):
-        bare = [str(i + 1) for i, d in enumerate(brief['days']) if d.get('look') and not d['look'].get('each')]
+    if int(brief['trip'].get('party') or 1) >= 2 and any((d.get('look') or {}).get('each') or d.get('look_text') for d in brief['days']):
+        bare = [str(i + 1) for i, d in enumerate(brief['days'])   # 그림이 없어 글 코디로 간 날(look_given)도 each 가 없으면
+                if (d.get('look') or d.get('look_given')) and not (d.get('look') or {}).get('each') and not d.get('look_text')]
         if bare:   # 일행 한 세트를 어떤 날은 적고 어떤 날은 빠뜨림 — 그날 카드는 한 사람 예시뿐(261211 독립 검증 이스탄불 3 · 5일)
             cx.warn('코디: %s일째는 look.each(일행 전원 한 세트)가 없어 그 날 카드는 한 사람 예시뿐 — 그 날 look 에도 each 1–3줄' % ' · '.join(bare))
     if gen:
@@ -497,9 +528,13 @@ def compose(raw, packs_dir, today=None, lenient=False):
             for j, l in enumerate(lg):
                 hubs = [((its[x].get('place') or {}).get('cat') == 'hub') for x in (j, j + 1)]
                 edge = (i == 0 and j == 0) or (i == N - 1 and j == len(lg) - 1)
-                if (l and not l.get('same') and (l.get('minutes') or 0) >= LONG_RIDE and l.get('mode') not in ('ferry', 'train')
-                        and not all(hubs) and not (edge and any(hubs))      # 터미널 ↔ 터미널 고속버스 · 집 쪽 출발 · 귀가 구간은 여행지를 바꿀 일이 아님(261212 속초)
-                        and not any(AIRPORT.search(str(its[x]['name'] or '') + ' ' + str(its[x]['key'] or '')) for x in (j, j + 1))):   # 공항 오가기는 피할 수 없음
+                long_ = (l and not l.get('same') and (l.get('minutes') or 0) >= LONG_RIDE and l.get('mode') not in ('ferry', 'train')
+                         and not any(AIRPORT.search(str(its[x]['name'] or '') + ' ' + str(its[x]['key'] or '')) for x in (j, j + 1)))   # 공항 오가기는 피할 수 없음
+                if long_ and edge and not all(hubs):
+                    # 집 → 첫 곳 · 마지막 곳 → 집은 피할 수 없는 길 — 여행지를 바꾸라고 되돌리지 않고 손님 경고 한 줄(261212 독립 검증 v2 평창 서울 집 → 진부)
+                    cx.warn('%d일: %s → %s %s ≈%d분 — 오가는 길이 길어 중간 휴게소에서 한 번 쉬어 가기'
+                            % (i + 1, its[j]['name'] or '?', its[j + 1]['name'] or '?', mode_word(l['mode']), l['minutes']))
+                elif long_ and not all(hubs) and not (edge and any(hubs)):      # 터미널 ↔ 터미널 고속버스 · 집 쪽 출발 · 귀가 구간은 여행지를 바꿀 일이 아님(261212 속초)
                     cx.long_rides.append('%d일: %s → %s %s %d분 — 몸이 불편한 동행에겐 길음 · 가까운 곳으로 바꾸거나 중간에 쉬는 곳을 넣을 것'
                                          % (i + 1, its[j]['name'] or '?', its[j + 1]['name'] or '?', mode_word(l['mode']), l['minutes']))
     if pd.cfg.get('domestic') and cx.items and cx.items[0] and cx.items[-1]:

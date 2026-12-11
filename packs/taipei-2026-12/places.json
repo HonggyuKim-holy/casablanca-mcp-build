@@ -400,7 +400,7 @@
   },
   {
    "key": "cafe_un_deux_trois",
-   "name": "Café Un Deux Trois(만다린 조식)",
+   "name": "카페 앙되트루아(만다린 조식)",
    "zh": null,
    "role": "v5",
    "parent": "mandarin",
@@ -550,7 +550,7 @@
   },
   {
    "key": "mo_bar",
-   "name": "M.O. Bar",
+   "name": "엠오 바(만다린)",
    "zh": null,
    "role": "v5",
    "parent": "mandarin",
@@ -618,7 +618,7 @@
   },
   {
    "key": "bencotto",
-   "name": "Bencotto(만다린 이탈리아)",
+   "name": "벤코토(만다린 이탈리아)",
    "zh": null,
    "role": "backup",
    "parent": "mandarin",
@@ -691,7 +691,7 @@
   },
   {
    "key": "villa32",
-   "name": "Villa 32",
+   "name": "빌라 32",
    "zh": "三二行館",
    "role": "v5",
    "parent": null,
@@ -783,7 +783,7 @@
   },
   {
    "key": "villa32_restaurant",
-   "name": "The Restaurant(Villa 32)",
+   "name": "더 레스토랑(빌라 32)",
    "zh": null,
    "role": "v5",
    "parent": "villa32",

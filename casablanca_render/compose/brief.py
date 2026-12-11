@@ -17,10 +17,67 @@ MAX_DAYS_BUILT = 7
 # days 를 5일 이상 주고 trip.days 가 더 크면 여행 날 수는 trip.days(예전 5일 상한에 맞춰 「6일째는 요약」으로 5일만 준 브리프 — 261211 뉴욕 재현)
 TRUST_TRIP_DAYS_FROM = 5
 MAX_DAYS_TAKEN = 9      # 읽는 날 수(그림 기획서 7일 + 넘친 날 제목 2일)
+_NATIVE_DAYS = {1: '하루', 2: '이틀', 3: '사흘', 4: '나흘', 5: '닷새', 6: '엿새', 7: '이레', 8: '여드레', 9: '아흐레', 10: '열흘'}
+_NATIVE_RX = re.compile(r'(?<![가-힣])(하루|이틀|사흘|나흘|닷새|엿새|이레|여드레|아흐레|열흘)(?![가-힣])')
+_NIGHTS_RX = re.compile(r'(\d{1,2})\s*박\s*(\d{1,2})\s*일')
+
+
+def _fix_day_words(s, days):
+    """제목 · 머리글의 날 수(「나흘」 · 「3박4일」)가 여행 날 수와 다르면 고친 글 · 같으면 None(261212 독립 검증 v1: 하루 더 붙인 5일 판 제목이 「나흘」)."""
+    if not s or not days:
+        return None
+    out = s
+    m = _NIGHTS_RX.search(out)
+    if m and (int(m.group(1)) != days - 1 or int(m.group(2)) != days) and days >= 2:
+        out = out[:m.start()] + '%d박%s%d일' % (days - 1, ' ' if ' ' in m.group(0) else '', days) + out[m.end():]
+    m = _NATIVE_RX.search(out)
+    if m and days in _NATIVE_DAYS and m.group(1) != _NATIVE_DAYS[days] and not (m.group(1) == '하루' and days > 1 and re.search(r'하루\s*(?:더|씩|만|쯤|종일|코스)', out)):
+        out = out[:m.start()] + _NATIVE_DAYS[days] + out[m.end():]
+    return out if out != s else None
+
+
+_LEAVE_RX = re.compile(r'출국|귀국|귀가|집으로')
+
+
+def _departure_mid(days, cx, pd):
+    """마지막 날이 아닌 날이 출국 · 귀가로 끝남 — 그 뒤에 날이 더 있으면 잘못(「하루 더」를 끝에 붙인 판 · 261212 독립 검증 v1 하노이)."""
+    real = [i for i, d in enumerate(days) if d]
+    for i in real[:-1]:
+        st = days[i].get('stops') or []
+        if not st:
+            continue
+        last = max(st, key=lambda s: tmin(s.get('t')) or 0)
+        p = pd.places.get(last.get('p')) or {}
+        nm_ = str(p.get('name') or last.get('name') or '')
+        hub = p.get('cat') == 'hub' or (p.get('cat') != 'stay' and re.search(r'(?:공항|airport|역)\s*(?:\(.*\))?\s*$', nm_, re.I))
+        if hub and _LEAVE_RX.search(str(last.get('n') or '')):
+            cx.err('days[%d]' % i, '%d일이 %s(%s)로 끝나는데 뒤에 %d일이 더 있음 — 돌아가는 구간(그 줄부터 끝까지)을 마지막 날로 옮겨 다시 부를 것'
+                   ' · 하루를 더하면 새 날은 끝에서 둘째 자리(/days/%d)에'
+                   % (i + 1, (p.get('name') or last.get('name') or '?')[:14], _s(last.get('n'), 10), len(real) - 1 - real.index(i), len(real) - 1))
+            return
+
+
+def _star_day(text, days, pd):
+    """star 글(「오르세 시계창」) → 그 장면이 있는 날 번호(1부터) · 못 찾으면 None. 날 큰 장면 · 제목 · 코디 제목 · 들르는 곳 이름에서 낱말을 맞춤."""
+    toks = [w for w in re.findall(r'[가-힣A-Za-z0-9]{2,}', str(text)) if w not in ('여행', '장면', '노을', '아침', '저녁')]
+    if not toks:
+        return None
+    best, score = None, 0
+    for i, d in enumerate(days):
+        if not d:
+            continue
+        hay = ' '.join([str(d.get('big') or ''), str(d.get('title') or ''), str((d.get('look') or {}).get('title') or '')]
+                       + [str(s.get('name') or (pd.places.get(s.get('p')) or {}).get('name') or '') for s in d.get('stops') or []])
+        sc = sum(2 if w in str(d.get('big') or '') else 1 for w in toks if w in hay)
+        if sc > score:
+            best, score = i + 1, sc
+    return best
+
+
 ERR_LINES = 6
 ERR_CHARS = 480
 KNOWN_TAGS = ('knee', 'no_oily', 'no_sweet', 'no_spicy', 'no_alcohol', 'no_crowd', 'photo', 'kids')
-MODES = ('taxi', 'car', 'walk', 'mrt', 'bus', 'ferry', 'drive', 'train', 'tram', 'tour')
+MODES = ('taxi', 'car', 'walk', 'mrt', 'bus', 'ferry', 'drive', 'train', 'tram', 'tour', 'flight', 'bike')
 MODE_ALIAS = {'택시': 'taxi', 'cab': 'taxi', '대절': 'car', '대절 차': 'car', '차': 'car', 'driver': 'car', 'charter': 'car',
               '걷기': 'walk', '도보': 'walk', '걸어서': 'walk', 'foot': 'walk', 'metro': 'mrt', 'subway': 'mrt', '지하철': 'mrt',
               'mrt': 'mrt', '버스': 'bus',
@@ -30,6 +87,9 @@ MODE_ALIAS = {'택시': 'taxi', 'cab': 'taxi', '대절': 'car', '대절 차': 'c
               '기차': 'train', '열차': 'train', '철도': 'train', '전철': 'train', 'rail': 'train', 'jr': 'train', 'ktx': 'train',
               '신칸센': 'train', '트램': 'tram', '전차': 'tram', '노면전차': 'tram', 'streetcar': 'tram', '케이블카': 'tram',
               'cablecar': 'tram', 'cable car': 'tram', 'uber': 'taxi', '우버': 'taxi', '그랩': 'taxi', 'grab': 'taxi',
+              '비행기': 'flight', '비행': 'flight', '항공': 'flight', '항공편': 'flight', '국내선': 'flight', 'plane': 'flight',
+              'air': 'flight', 'airplane': 'flight', 'fly': 'flight', 'flights': 'flight',
+              '자전거': 'bike', 'bicycle': 'bike', 'cycle': 'bike', 'cycling': 'bike', 'biking': 'bike',
               '투어': 'tour', '투어 차량': 'tour', '투어차량': 'tour', '투어 버스': 'tour', 'tour bus': 'tour', 'guided tour': 'tour'}
 COUPLE_WORDS = ('연인', '부부', '커플', '남편', '아내', '신혼')
 SCREEN_KEYS = ('장면', '판단', '예약', '옷', '비')
@@ -37,7 +97,7 @@ SCREEN_KEYS = ('장면', '판단', '예약', '옷', '비')
 TOP_KEYS = {'pack', 'trip', 'rules', 'risks', 'decide', 'ask', 'assume', 'days', 'schema', 'city', 'places', 'dropped'}
 TRIP_KEYS = {'start', 'days', 'who', 'rel', 'party', 'couple', 'visits', 'stay', 'flights', 'budget', 'steps', 'tags',
              'headline', 'title', 'wish', 'star', 'city', 'nights', 'end', 'avoid', 'theme'}
-DAY_KEYS = {'title', 'mood', 'big', 'screen', 'move', 'stops', 'meals', 'look', 'alt', 'cost', 'opt', 'date', 'n', 'day', 'sun_ll', 'sun_p', 'notag', 'look_text'}
+DAY_KEYS = {'title', 'mood', 'big', 'screen', 'move', 'stops', 'meals', 'look', 'alt', 'cost', 'opt', 'date', 'n', 'day', 'sun_ll', 'sun_p', 'notag', 'look_text', 'look_text_title', 'look_given'}
 STOP_ALIAS = {'time': 't', 't': 't', 'place': 'p', 'key': 'p', 'p': 'p', 'note': 'n', 'memo': 'n', 'n': 'n',
               'stay': 'stay', 'walk': 'w', 'w': 'w', 'mode': 'm', 'm': 'm'}
 MEAL_ALIAS = {'time': 't', 't': 't', 'place': 'p', 'p': 'p', 'key': 'p', 'dish': 'dish', 'food': 'dish', 'must': 'must',
@@ -293,6 +353,19 @@ def _tokens(s):
     return [t for t in (re.sub(r'(?:은|는|이|가|을|를|도|과|와)$', '', w) for w in re.split(r'[\s·,/+()·—\-]+', s or '')) if len(t) >= 2]
 
 
+# 들름 메모의 이동 분(「택시 30분」) — 서버가 따로 셈해 이동 줄에 적으므로 메모에선 뺌(261212 독립 검증: 「≈40분」 바로 다음 줄
+# 「쑹산 공항 — 택시 30분 · 출국」). 배차 간격(「버스 15분 간격」)은 남김.
+_MOVE_MIN_RX = re.compile(r'(?<![가-힣A-Za-z])(?:택시|버스|지하철|전철|기차|열차|KTX|SRT|차|차로|대절\s*차|렌터카|운전|도보|걸어서|배|페리|트램)'
+                          r'\s*(?:로|으로)?\s*(?:약\s*|≈\s*)?\d{1,3}\s*(?:[~–-]\s*\d{1,3}\s*)?분(?:\s*거리)?(?!\s*(?:간격|마다|배차))')
+
+
+def _drop_move_min(n):
+    if not n or not _MOVE_MIN_RX.search(n):
+        return n
+    out = _MOVE_MIN_RX.sub('', n)
+    return re.sub(r'\s*·\s*(?:·\s*)+', ' · ', re.sub(r'\s{2,}', ' ', out)).strip(' ·,')
+
+
 def _stop(raw, path, cx, pd):
     raw = _maybe_json(raw)
     if isinstance(raw, dict):
@@ -324,7 +397,7 @@ def _stop(raw, path, cx, pd):
         cx.warn('%s: 수단 「%s」 모름 — 그날 기본 수단으로' % (path, str(m)[:10]))
         m = None
     w = parse_int(d.get('w'))
-    ride = m in ('taxi', 'car', 'drive', 'bus', 'mrt', 'train', 'tram', 'ferry', 'tour')
+    ride = m in ('taxi', 'car', 'drive', 'bus', 'mrt', 'train', 'tram', 'ferry', 'tour', 'flight', 'bike')
     st_ = parse_int(d.get('stay'))
     # 탈것 + 60 이상을 거리(m)로 보는 것은 w 가 그 곳 머묾보다 클 때만(261211 독립 검증 4차: 발랏 머묾 90 · 걷기 60 · taxi 를 「1분」으로)
     # · 머묾이 없으면 예전처럼 · 200 넘으면 늘 거리
@@ -332,7 +405,7 @@ def _stop(raw, path, cx, pd):
         w2 = max(1, round(w / 70))
         cx.warn('%s: 걷기 %d 는 분이 아니라 거리(m)로 보고 %d분으로 바꿈 · w 칸은 걷는 「분」' % (path, w, w2))
         w = w2
-    return {'t': t.split('–')[0], 'p': k, 'name': name, 'n': closed_words(_s(d.get('n'), 60)),   # 「휴무 일」 → 「일요일 휴무」(261211 이스탄불)
+    return {'t': t.split('–')[0], 'p': k, 'name': name, 'n': closed_words(_drop_move_min(_s(d.get('n'), 60))),   # 「휴무 일」 → 「일요일 휴무」(261211 이스탄불)
             'stay': parse_int(d.get('stay')), 'w': w, 'm': m}
 
 
@@ -541,7 +614,10 @@ def _day(raw, i, cx, pd):
 
     if not stops and not meals and not _list(raw.get('stops')) and not meals_raw:
         cx.err(path, 'stops 와 meals 가 모두 비었음 · 기대 들르는 곳 1개 이상')
-    look = _look(raw.get('look'), path + '.look', cx, pd) if raw.get('look') not in (None, '', {}) else None
+    rl = raw.get('look')
+    if rl in (None, '', {}) and isinstance(raw.get('look_given'), dict):   # 맞는 그림이 없던 날 — 처음 준 장면 그대로 다시 고름
+        rl = raw['look_given']
+    look = _look(rl, path + '.look', cx, pd) if rl not in (None, '', {}) else None
     screen = _screen(raw.get('screen'))
     if raw.get('screen') in (None, '', [], {}):
         cx.warn('%s: 「오늘 한 화면」(screen)이 없음 — 「—」로 채움' % path)
@@ -562,6 +638,8 @@ def _day(raw, i, cx, pd):
     lt = raw.get('look_text')   # 그림 없는 글 코디(남성만 일행) — 고쳐 찍기 · 여행 중 반영으로 다시 조립해도 남게(261210 독립 검증)
     if isinstance(lt, list) and lt and all(isinstance(x, str) for x in lt):
         out['look_text'] = [_s(x, 80) for x in lt][:6]
+        if _s(raw.get('look_text_title'), 40):
+            out['look_text_title'] = _s(raw.get('look_text_title'), 40)
     ll = raw.get('sun_ll')        # 여행 중 반영(react)이 해 시각을 잰 자리를 고정한 날만 — 장소를 바꿔도 일몰 시각이 1분씩 흔들리지 않게
     if isinstance(ll, (list, tuple)) and len(ll) == 2 and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in ll)             and -90 <= ll[0] <= 90 and -180 <= ll[1] <= 180:
         out['sun_ll'] = [float(ll[0]), float(ll[1])]
@@ -963,7 +1041,14 @@ def normalize(raw, pd_loader, packs_available, lenient=False):
             cx.warn('trip.party: %s 인데 동행 글은 %d명 — 동행 글을 따름' % (trip.get('party'), told))
         party = told
     star = parse_int(trip.get('star')) if trip.get('star') not in (None, '') else None
+    sv = trip.get('star')
+    if star is None and isinstance(sv, str) and sv.strip():
+        # 지시문은 「star(이 여행의 한 장면)」 글 — 그 장면이 있는 날을 찾음(261212 독립 검증 v1: 글이면 버려지고 ★★ 날 · 표지가 엉뚱한 날로)
+        star = _star_day(sv, days, pd)
+        if star is None:
+            cx.warn('trip.star: 「%s」 장면이 있는 날을 못 찾음 — ★★ 날은 서버가 고름(날 번호로 줘도 됨)' % _s(sv, 20))
     nb = len([d for d in days if d])
+    _departure_mid(days, cx, pd)
     if star is not None and not (1 <= star <= max(nb, 1)):
         cx.warn('trip.star: %s 는 날 범위 밖 — 무시' % star)
         star = None

@@ -9,7 +9,7 @@ from .brief import MAX_DAYS_BUILT
 
 from . import itinerary
 
-from .day import booking_ko, place_sources, josa_ro, season_fits, by_air, ride_short, by_car, hub_ride_text, sun_mark, city_day, edge_hubs
+from .day import booking_ko, place_sources, josa_ro, season_fits, by_air, ride_short, by_car, hub_ride_text, sun_mark, city_day, edge_hubs, day_words
 
 
 
@@ -98,7 +98,7 @@ def front(cx):
     sol = cx.solstice_day()
     if sol:
         k = sol
-        foot = '마지막 날 새벽' if k == N else '첫날 새벽' if k == 1 else '%d일째 새벽' % k
+        foot = '그날 새벽' if N == 1 else '마지막 날 새벽' if k == N else '첫날 새벽' if k == 1 else '%d일째 새벽' % k
         badge = {'head': '冬至', 'lines': [md(cx.dates[k - 1]), pd.cfg['solstice']['time']], 'foot': foot}
     else:
         badge = {'head': pd.cfg.get('badge_sunset', '日落'), 'lines': [md(cx.dates[star - 1]), ssun['sunset']], 'foot': '★★ 날의 일몰'}
@@ -287,7 +287,7 @@ def back(cx):
     if not assume:
         if not trip['flights'] and not (dom and (by_car(cx) or city_day(cx))):
             assume.append(_ride_assumed(cx)[1])
-        if trip['stay_assumed']:
+        if trip['stay_assumed'] and cx.total > 1:   # 당일은 숙박 없음이 가정이 아님(261212 독립 검증: 「숙소 미정 → 숙박 없음으로 가정」)
             sl = strip_tags(_stay_line(cx))
             assume.append('숙소 미정 → %s%s 가정' % (sl, josa_ro(sl)))
         if not trip['visits']:
@@ -446,7 +446,7 @@ def notes(cx):
         st, when = due(7)
         rows.append((st, '<b>%s</b> %s' % (_ride_word(cx), hub), when, '항공사 앱에서 이 시각에 맞는 편 예매 ⏳' if _by_air(cx) else '코레일 · 버스 앱에서 이 시각에 맞는 표 예매 ⏳'))
     elif not trip['flights'] and not by_car(cx) and not city_day(cx):   # 자차 · 시내 당일은 미리 정할 표가 없다
-        rows.append(('🔥', '<b>%s</b> — 아직 미정' % _ride_word(cx), '오늘 바로', '%s 정해지면 첫날·마지막 날을 다시 맞춥니다' % ('편명·시각이' if _by_air(cx) else '열차 · 버스 시각이')))
+        rows.append(('🔥', '<b>%s</b> — 아직 미정' % _ride_word(cx), '오늘 바로', '%s 정해지면 %s 다시 맞춥니다' % ('편명·시각이' if _by_air(cx) else '열차 · 버스 시각이', '오가는 시각을' if cx.total == 1 else '첫날·마지막 날을')))
     elif trip['flights']:
         rows.append(('⚠', '<b>%s</b> %s' % (ride_short(cx), esc(' · '.join(x for x in (trip['flights']['out'], trip['flights']['back']) if x))), '좌석 확인', '항공사 앱에서 시간표 재확인 ⏳' if by_air(cx) else '코레일 · 버스 앱에서 시간표 재확인 ⏳'))
     stays = []
@@ -570,19 +570,21 @@ def _ride_assumed(cx, asm=''):
     else:   # 해외: 첫 공항 · 역은 늘 도착 · 끝 공항 · 역은 도착 뒤 출국(국내의 「집 쪽 역」 판단을 쓰지 않음)
         a, z = edge_hubs(cx)
         hub = None
+        d1, dz = day_words(cx)
         if a or z:
-            one = ('첫날 %s %s 도착' % (hm(a['t']), esc(a['name']))) if a else '첫날 도착 시각 ⏳'
+            one = ('%s%s %s 도착' % (d1, hm(a['t']), esc(a['name']))) if a else '%s도착 시각 ⏳' % d1
             zt = (('≈' + hm(z['late_t'])) if z.get('late_t') is not None else hm(z['t'])) if z else ''
-            two = ('끝날 %s %s 도착 뒤 출발' % (zt, esc(z['name']))) if z else '끝날 출발 시각 ⏳'
+            two = ('%s%s %s 도착 뒤 출발' % (dz, zt, esc(z['name']))) if z else '%s출발 시각 ⏳' % dz
             hub = '%s · %s(예정 · %s ⏳)' % (one, two, '편명' if _by_air(cx) else '표')
+    d1 = day_words(cx)[0]
     if cx.pd.cfg.get('domestic'):
-        line = hub or ('미정 — 첫날 %s 첫 일정에 맞춰 도착으로 가정 %s · %s' % (esc(t0) or '⏳', asm, '편명 ⏳' if _by_air(cx) else '기차 · 버스 시각 ⏳'))
+        line = hub or ('미정 — %s%s 첫 일정에 맞춰 도착으로 가정 %s · %s' % (d1, esc(t0) or '⏳', asm, '편명 ⏳' if _by_air(cx) else '기차 · 버스 시각 ⏳'))
     else:
         tail = ' · 편명 ⏳' if _by_air(cx) else (' · 출발 시각 ⏳' if by_car(cx) else ' · 기차 · 버스 시각 ⏳')
         line = ('미정 — %s %s' % (hub, asm)) if hub else \
             ('미정 — 첫날 %s 첫 일정에 맞춰 도착 · 마지막 날(%s) 출발 시각 ⏳ %s%s' % (esc(t0) or '⏳', md(cx.end_date), asm, tail))
     said = ('%s 편 미정 → 일정대로 %s' % (_ride_word(cx), strip_tags(hub))) if hub \
-        else '%s 미정 → 첫날 %s 첫 일정에 맞춰 도착으로 가정' % (_ride_word(cx), t0 or '⏳')
+        else '%s 미정 → %s%s 첫 일정에 맞춰 도착으로 가정' % (_ride_word(cx), d1, t0 or '⏳')
     return line, said
 
 

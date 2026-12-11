@@ -73,7 +73,7 @@ WORLD = _generic.WORLD
 BMA = os.environ.get('BMA_MODE') == '1'
 BMA_TOOLS = ('list_packs', 'get_pack', 'compose_plan', 'get_edition', 'render_plan', 'react_plan')
 BMA_DESC = {
-    'list_packs': '사용 가능한 자료 목록을 반환합니다. kind="complete"는 특정 도시·월용 자료(도시, 월, 그림 수), kind="generic"은 모든 도시·월에 쓰는 공용 자료입니다. 견본 기획 이름도 반환합니다.',
+    'list_packs': '사용 가능한 자료 목록을 반환합니다. kind="complete"는 특정 도시·월용 자료(도시, 월, 그림 수), kind="generic"은 모든 도시·월에 쓰는 공용 자료입니다.',
     'get_pack': '자료 하나의 그림 이름 목록(종류별)과 팔레트를 반환합니다. view="brief"이면 브리프 작성용 요약(장소 키, 음식 키, 코디 키, 제철, 태그, 칸 요약)을 반환합니다. 공용 자료(pack_id="world")는 city·places 칸 설명과 장소 종류·그림 종류 목록을 반환합니다.',
     'get_edition': '발행된 판을 판 번호나 판 링크로 읽습니다. section_id가 없으면 지면 목록·요약·판 이력을, 있으면 해당 지면 내용을 반환합니다. 브리프로 만든 판이면 brief도 함께 반환합니다.',
     'render_plan': '기획 JSON(plan) 또는 기준 판(base)과 변경분(ops)을 HTML 여행 기획서로 발행하고 판 번호, 링크, 점검 결과, 요약, 분량(보이는 본문 글자 수, 부록 글자 수, 그림 수)을 반환합니다.',
@@ -86,14 +86,15 @@ BMA_DESC = {
         '이때 해 시각, 방위, 이동 시간, 지도는 좌표로 계산하며 외부 서비스를 호출하지 않습니다. '
         'brief 칸: pack, trip{start(YYYY-MM-DD), who, rel?, visits?, days?, party?, stay?, flights?{out,back}, budget?[하한,상한], steps?, tags?, headline?, title?, wish?, star?}, '
         'rules[[조건,기준,방법]], risks[[위험,판단 시각,대안]], decide?[[시각·날,신호,결정]], ask?, assume?, '
-        'days[{title, mood, big?, screen[장면,판단,예약,옷,비], move?, stops[[시각,장소키,메모,머묾분?,걷는분?]], '
-        'meals[{t,p,dish?,must[],no?,why?,alt?}], look{card,p,t,title,mom?,each?[둘 이상이면 일행 전원 한 세트(같은 톤) 차림 1–3줄 · 한 사람씩 나누지 않음]}, alt[[신호,대안]], cost[하한,상한]}]. '
+        'days[{title, mood, big?, screen[장면,판단,예약,옷,비], move?, stops[[시각,장소키,메모,머묾분?,걷는분?,수단?]], '
+        'meals[{t,p,dish?,local?,must[],no?,why?,alt?}], look{card?(완성 자료의 코디 키 · 공용 자료면 쓰지 않음),p,t,title?,each[일행 전원 한 세트(같은 톤) 차림 1–3줄 · 한 사람씩 나누지 않음]}, alt[[신호,대안]], cost[하한,상한]}]. '
         '비어 있는 값은 「확인 필요」로 표시됩니다. '
         'request?(여행자 요청 원문, 2000자까지, 더 나은 일정을 위해 저장됨 · 판에는 실리지 않음 · brief.ask와 다름). '
         '반환값: 판 번호, 링크, 점검 결과, 요약, 분량, composed(브리프 글자 수, 날 수, 그림 계획, 지면 경로).'),
     'react_plan': (
         '발행된 판(edition: 판 번호나 판 링크)에 여행자의 상태 변화를 반영한 새 판을 발행합니다. '
-        'signal 칸: kind(tired 지침, dislike 입에 안 맞음, view_blocked 경치가 안 보임, delay 늦어짐, weather 날씨, steps 하루 걸음 상한), '
+        'signal 칸: kind(tired 지침, dislike 입에 안 맞음, view_blocked 경치가 안 보임, delay 늦어짐, weather 날씨, steps 하루 걸음 상한, '
+        'crave 먹고 싶음, closed 문 닫음, unwell 아픔, other 그 밖 — 뒤의 넷은 알아듣기만 하고 applied=false), '
         'day?(1부터), at?(HH:MM, 이 시각 뒤 일정만 반영), what?(낱말: 음식, 장소, 날씨), minutes?(늦어진 분), level?(1~3), cap?(걸음 상한), '
         'quote?(여행자가 한 말 80자 이하), now?(현지 시각 ISO). signals는 signal 목록(3개 이하)입니다. '
         'request?(여행자 요청 원문, 2000자까지, 더 나은 일정을 위해 저장됨 · 판에는 실리지 않음 · brief.ask와 다름). '
@@ -126,6 +127,26 @@ def _clean_text(t):
     for rx, rep in _INJ:
         t = rx.sub(rep, t)
     return t
+
+
+# 지시문이 손님 화면 금지어로 둔 내부 이름 — 플랫폼(BMA)의 자료 도구 결과에서 바꿔 말함(261212 독립 검증 v2: list_packs rule 「generic(기본판)」 ·
+# brief_help 「기본판 브리프 = …」 「이 팩의 달」 · examples 견본 이름)
+_BMA_WORDS = [(re.compile(r'\(기본판\)'), ''), (re.compile(r'기본판\s*브리프'), '공용 자료 브리프'), (re.compile(r'기본판'), '공용 자료'),
+              (re.compile(r'(?<![가-힣])팩(?=$|[\s,.·)」의이은을에만도])'), '자료'), (re.compile(r'견본'), '예시')]
+
+
+def _bma_words(v, depth=0):
+    if depth > 60:
+        return v
+    if isinstance(v, str):
+        for rx, rep in _BMA_WORDS:
+            v = rx.sub(rep, v)
+        return v
+    if isinstance(v, dict):
+        return {k: _bma_words(x, depth + 1) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [_bma_words(x, depth + 1) for x in v]
+    return v
 
 
 def _clean(v, depth=0):
@@ -238,7 +259,39 @@ def _safe_mask(e, values):
         return ''
 
 
+def _place_names(v, out=None, depth=0):
+    """인자 안의 장소 이름 · 현지 표기(name · local · en · short) — 되돌림 문구에서 가리지 않을 글."""
+    out = set() if out is None else out
+    if depth > 12:
+        return out
+    if isinstance(v, dict):
+        for kk, x in v.items():
+            if kk in _PLACE_KEYS and isinstance(x, str) and len(x.strip()) >= 2:
+                out.add(x.strip())
+            else:
+                _place_names(x, out, depth + 1)
+    elif isinstance(v, (list, tuple)):
+        for x in v:
+            _place_names(x, out, depth + 1)
+    return out
+
+
 def _mask_inputs(msg, values):
+    """오류 문구에서 손님 입력을 가림 — 장소 이름은 남김(메모 · big · title 글과 겹친 장소 이름 조각까지 지워
+    「4일: (입력값)→ 치야 소프라스」처럼 고칠 칸이 흐려지던 것 · 261212 독립 검증 v2)."""
+    keep = {}
+    for i, nm in enumerate(sorted({p for x in values for p in _place_names(x)}, key=len, reverse=True)[:200]):
+        tok = '\x00%d\x00' % i
+        if nm in msg:
+            msg = msg.replace(nm, tok)
+            keep[tok] = nm
+    msg = _mask_inputs_raw(msg, values)
+    for tok, nm in keep.items():
+        msg = msg.replace(tok, nm)
+    return msg.replace('\x00', '')
+
+
+def _mask_inputs_raw(msg, values):
     import difflib
     seen, n = set(), 0
     for v in sorted((s for x in values for s in _strings(x)), key=len, reverse=True):
@@ -437,10 +490,10 @@ def list_packs() -> dict:
                           'how': '완성 자료가 없는 도시·달 — get_pack("%s", view="brief") 로 칸을 보고 compose_plan 브리프에 city · places 를 준다' % p})
         else:
             packs.append({'id': p, 'kind': 'complete', 'city': m.get('city'), 'month': m.get('month'), 'art_count': len(m.get('svg', {}))})
-    out = {'packs': packs, 'examples': _examples()}
+    out = {'packs': packs} if BMA else {'packs': packs, 'examples': _examples()}   # 플랫폼엔 견본 이름을 싣지 않음
     if any(x['kind'] == 'generic' for x in packs):
         out['rule'] = '손님 도시·출발 달이 complete 자료와 같으면 그 자료, 아니면 generic(기본판).'
-    return out
+    return _bma_words(out) if BMA else out
 
 
 @mcp.tool(description=_desc('get_pack', '팩 하나의 그림 이름(종류별)과 팔레트. 기획 JSON에서 그림은 이 이름으로만 부른다: 장면 look, 끼니 food, 지도 map, 글 안에서는 {{svg:이름}}. '
@@ -452,7 +505,8 @@ def get_pack(pack_id: str, view: str = 'art') -> dict:
     gen = m.get('kind') == 'generic'
     if view == 'brief':
         pdata = _packdata.load(os.path.join(PACKS, pack_id))
-        return _generic.brief_view(pdata) if gen else dict(_packview.brief_view(pdata), kind='complete')
+        bv = _generic.brief_view(pdata) if gen else dict(_packview.brief_view(pdata), kind='complete')
+        return _bma_words(bv) if BMA else bv
     if view not in ('art', None, ''):
         raise ValueError('view 는 "art" 또는 "brief"')
     groups = {}
@@ -463,7 +517,7 @@ def get_pack(pack_id: str, view: str = 'art') -> dict:
     if gen:
         out.update({'city': '어느 도시든', 'month': '어느 달이든',
                     'note': '기본판 공용 그림 — 표지는 계절 색, 코디 · 음식 그림은 서버가 기온 · 빛 · 요리 종류로 고른다. 브리프 칸은 view="brief".'})
-    return out
+    return _bma_words(out) if BMA else out
 
 
 @mcp.tool(description='견본 기획 JSON(규격 견본 · 기본 taipei_v6 = 모로코 기획서 분량: 보이는 본문 약 30,000자 · 그림 14장 · 지면 11개 · 근거는 접는 부록). section_id 를 주면 그 지면만(예: d1) · 쉼표로 여러 지면을 한 번에(예: "back,d1,notes,alt") — 전체는 약 125KB. 예전 긴 판은 name="taipei_v5". 규격 설명은 SCHEMA.md.')
@@ -519,14 +573,15 @@ def get_edition(edition: str, section_id: str | None = None) -> dict:
            'history': chain}
     cb = plan.get('compose')
     if isinstance(cb, dict) and isinstance(cb.get('brief'), dict):  # 브리프로 만든 판: 지면 대신 브리프를 고친다
-        out['brief'] = cb['brief']
+        # 채팅에 옮겨 적는 글 — 「~」 두 개면 취소선(261212 독립 검증: rules 「날마다 숙소 1~2시간」) · 링크(://)는 그대로
+        out['brief'] = _no_tilde_text(cb['brief'])
         out['revise'] = ('이 판은 브리프로 만든 판 — 지면을 받지 말고 이 brief 에서 바꿀 칸만 '
                          'compose_plan(base="%s", ops=[{"op":"set","path":"/days/1/meals/2","value":{…}}]) 로 고친다. '
                          '경로의 숫자는 0부터(둘째 날 = days/1). 끼니 칸: t · p(장소 키) · dish(음식 키) · must · no · why · alt.' % eid)
         if cb['brief'].get('pack') == WORLD:
-            out['revise'] += (' 기본판: 끼니의 요리는 dish_name(요리 이름) · dish_local(현지 표기)을 바꾼다(dish 그림 키는 서버가 다시 고름). '
+            out['revise'] += (' 완성 자료 없이 만든 판: 끼니의 요리는 dish(요리 이름) · local(현지 표기)을 바꾼다(그림은 서버가 다시 고름). '
                               '새 장소는 {op:insert, path:/places/-, value:{key,name,lat,lng,kind}} 로 더한 뒤 그 key 를 쓴다. 코디 그림은 서버가 다시 고른다.')
-    return out
+    return _chat_safe(out)
 
 
 @mcp.tool(description='찍기 전 점검: 렌더 가능 여부 + 내용 계약 가운데 셀 수 있는 항목(장면=코디 카드, 날마다 지도·타임라인·해 시각·차선책·비용, 끼니 카드, 제철·크레딧, 그림 이름, 문서 안 링크·id 중복, 분량 — 보이는 본문 38,000자 이하 · 접힌 부록 20,000자 이하 · 그림 10~15장).')
@@ -791,6 +846,20 @@ def _fit_lines(s):
     return s if len(s) <= REPLY_MAX else s[:REPLY_MAX - 1] + '…'
 
 
+def _sched(b):
+    """브리프의 일정 뼈대(날마다 들르는 곳 · 끼니 · 코디) — 반영 전후가 같은지 견줄 때."""
+    out = []
+    for d in (b or {}).get('days') or []:
+        if not isinstance(d, dict):
+            out.append(None)
+            continue
+        st = [[x.get('t'), x.get('p') or x.get('name'), x.get('stay'), x.get('m')] if isinstance(x, dict) else x for x in d.get('stops') or []]
+        ml = [[x.get('t'), x.get('p') or x.get('name'), x.get('dish_name'), x.get('must')] if isinstance(x, dict) else x for x in d.get('meals') or []]
+        lk = d.get('look') if isinstance(d.get('look'), dict) else {}
+        out.append([st, ml, [lk.get(k) for k in ('card', 'p', 't', 'each', 'wx', 'night', 'wind')], d.get('move')])
+    return json.dumps(out, ensure_ascii=False, sort_keys=True, default=str)
+
+
 def _brief_outline(b, eid):
     """applied=false 때 돌려주는 브리프 요약 — compose_plan(base, ops) 의 경로를 바로 쓸 수 있게(약 1천 자)."""
     trip = b.get('trip') if isinstance(b.get('trip'), dict) else {}
@@ -897,6 +966,16 @@ def _react_core(edition, signal, signals, label, subset_fonts, ctx):
         return dict(off, why='signal 형식을 읽지 못함 · kind 가 필요함')
     if not changes:
         return dict(off, why=' · '.join(str(x) for x in notes)[:300] or '고칠 것이 없음')
+    if _sched(nb) == _sched(stored):
+        # 일정(들르는 곳 · 끼니 · 코디)이 하나도 안 바뀜 — 새 판을 찍지 않고 답으로(261212 독립 검증 v1 아산 「비 와요」:
+        # applied:true 인데 바뀐 것이 「→ 그대로」 · 우산뿐 · 지시문 「일정은 그대로」 = applied:false)
+        lines = [_line(c) for c in changes]
+        if any(re.search(r'갈 곳이 정해지지 않아|찾지 못', x) for x in lines):
+            # 비 대안을 풀지 못해 안 바뀐 것 — 「바꿀 곳이 없음(이미 실내 위주)」과 다른 말로(261212 독립 검증 v2 아산 · 인제 · 트빌리시:
+            # 바깥 장면뿐인 날을 모델이 「이미 실내 위주」라고 지어낼 길)
+            return dict(off, why=('대안 장소를 찾지 못함 — 바깥 일정은 아직 그대로 · 실내 장소 이름을 넣은 brief 로 compose_plan 을 다시 부르세요 — '
+                                  + ' · '.join(lines))[:300])
+        return dict(off, why=('일정은 그대로 — ' + ' · '.join(lines))[:300])
     try:
         plan, crep = _compose(nb, PACKS, today=cb.get('today'))
     except Exception as e:
@@ -995,6 +1074,17 @@ def _no_tilde(v):
     return v
 
 
+def _no_tilde_text(v):
+    """_no_tilde 와 같되 링크 글(://)은 그대로."""
+    if isinstance(v, str):
+        return v if '://' in v else _no_tilde(v)
+    if isinstance(v, list):
+        return [_no_tilde_text(x) for x in v]
+    if isinstance(v, dict):
+        return {k: _no_tilde_text(x) for k, x in v.items()}
+    return v
+
+
 def _chat_safe(out):
     """도구 결과의 채팅용 글 칸에서 「~」 → 「–」(칸 순서 · 다른 칸은 그대로)."""
     if not isinstance(out, dict):
@@ -1005,13 +1095,24 @@ def _chat_safe(out):
 # 손님에게 보여도 되는 경고 — 영문 내부 키(look_w09 · mg-d1 · ambig) · 모델에게 하는 지시(「~하세요 · 넣으면」) · 반복 · 코디 · 지도 · 그림
 # 점검 글은 거르고 휴무 · 시간 모자람 · 확인 필요 같은 한국어 한 줄만(261211 독립 검증 4차: 「⚠ 남은 경고」로 내부 말이 새어 나갈 수 있음)
 _NOT_GUEST = re.compile(r'[A-Za-z_]{2,}|\[|\{|세요|주세요|하세요|넣으|넣어|넣을|고쳐|고치|부르|되돌|반복|코디|지도|그림|브리프|칸|키|좌표|'
-                        r'머묾 \d+분 뒤|빔 —|경고|가정한|서버|팩|서체|글자 \d+자|표지|\)로 잡음')   # 서체 · 1분 조정 줄은 손님과 무관(261212)
+                        r'머묾 \d+분 뒤|빔 —|경고|가정한|서버|팩|서체|글자 \d+자|표지|\)로 잡음|'
+                        r'노을 시각|결\(|앞 끼니와|노을 장면')   # 기획서가 스스로 틀렸다고 읽히는 점검 문장(261212 독립 검증 v1)   # 서체 · 1분 조정 줄은 손님과 무관(261212)
+
+
+# 손님 경고 끝에 붙은 「고치는 법」 꼬리(「— 다른 결로 바꾸면 덜 물립니다」 · 「· 장면을 … 옮기거나 … 빼기」)는 떼고 사실만 남김
+# (261212 독립 검증: guest_warnings 에 고치는 사람에게 하는 말이 그대로)
+_FIX_TAIL = re.compile(r'\s*[—·]\s*[^—·]*(?:바꾸면|옮기거나|빼기|넣으면|고치면|줄이면|당기거나|늦추거나)[^—·]*$')
+
+
+_SHORT_RX = re.compile(r'시간이 모자람\((?:[^()]|\([^()]*\))*?(\d{1,2}:\d{2}) 도착 · 일정은 (\d{1,2}:\d{2})\)')
 
 
 def guest_warnings(ws):
     out = []
     for w in ws or []:
-        w = str(w).strip()
+        w = _FIX_TAIL.sub('', str(w).strip()).strip()
+        # 손님 말로 — 「머묾 210분 그대로면 · 끼니 30분은 줄이지 않음」 같은 내부 셈은 빼고 도착 · 일정 시각만(261212 독립 검증 v2)
+        w = _SHORT_RX.sub(lambda m: '시간이 빠듯함(≈%s 도착 · 일정은 %s)' % (m.group(1), m.group(2)), w)
         if w and len(w) <= 120 and not _NOT_GUEST.search(w) and w not in out:
             out.append(w)
     return out[:8]
@@ -1300,6 +1401,17 @@ def _compose_core(brief, label, subset_fonts, base, ops, ctx):
                                   % (d_, nm_, _eun(nm_), when_))
             if str(w).startswith('노을 시각: '):
                 rep_issues.append(str(w)[len('노을 시각: '):])   # 노을 장면이 일몰보다 한참 이름(261211 독립 검증 4차)
+            m = re.match(r'^(\d+)일 (.+?)→(.+?) 시간이 모자람\((.*)\)$', str(w))
+            if m:   # 판에 「⚠ 이동 시간으로는 ≈HH:MM 도착」으로 찍힐 만큼 모자란 구간 — 첫 판에 한 번 되돌림(261212 독립 검증 v1 거제 귀가 · 호이안 미선)
+                mm = re.search(r'≈(\d+)분.*?(\d{1,2}):(\d{2}) 도착 · 일정은 (\d{1,2}):(\d{2})', m.group(4))
+                if mm:
+                    mins = int(mm.group(1))
+                    late = (int(mm.group(2)) * 60 + int(mm.group(3))) - (int(mm.group(4)) * 60 + int(mm.group(5)))
+                    if late > max(10, 0.15 * mins):
+                        rep_issues.append('%s일: %s → %s 시간이 모자람(%s) — 앞 곳 머묾을 줄이거나 뒤 시각을 늦출 것'
+                                          % (m.group(1), m.group(2), m.group(3), m.group(4)))
+            if str(w).startswith('배 칸 없음: '):
+                rep_issues.append(str(w)[len('배 칸 없음: '):])
             if str(w).startswith('코디 사람별: '):
                 rep_issues.append(str(w)[len('코디 사람별: '):])
             if str(w).startswith('코디: ') and 'look.each(일행 전원 한 세트)가 없어' in str(w):
@@ -1315,7 +1427,7 @@ def _compose_core(brief, label, subset_fonts, base, ops, ctx):
             told = None
         if ((raw_trip.get('party') not in (None, '') or told) and int(tr2.get('party') or 1) >= 2 and not tr2.get('couple')   # 인원을 손님 · 모델이 적은 때만(기본값 2 로 지어내지 않음)
                 and not re.search(r'혼자|나\s?홀로|솔로|solo|(?<!\d)1인', str(raw_trip.get('who') or ''), re.I)
-                and any(d.get('look') for d in dl) and not any((d.get('look') or {}).get('each') for d in dl)):
+                and any(d.get('look') for d in dl) and not any((d.get('look') or {}).get('each') or d.get('look_text') for d in dl)):   # 그림 없는 날의 글 코디(each)도 셈
             rep_issues.append('코디: 일행 %s명인데 그림은 한 사람 예시뿐 — 코디가 있는 날마다 look.each 에 일행 전원 한 세트 1–3줄'
                               '(예: "모두 카멜 · 크림 톤 울 코트" · 같은 톤 · 한 사람씩 나누지 않음 · 그 지역 사람들이 그 기온에 입는 수준)'
                               % tr2.get('party'))

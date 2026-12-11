@@ -41,7 +41,7 @@ def check(plan, pack_svgs=None, html=None, render_error=None, pack_dir=None):
     meals = [b for d in days for b in _blocks(d, 'meal')]
     no_look = [S(s.get('id')) for s in scenes if not (s.get('look') or s.get('look_card'))]
     # 남성만 일행은 그림 대신 글 코디 카드(「우리 일행 코디」 · 261210 B6)라 장면 지면이 없다 — 그 글 카드도 코디 카드로 센다(261211 안동 · 후쿠오카 부자 판 「장면 0」)
-    text_looks = sum(1 for d in days for b in _blocks(d, 'html') if '우리 일행 코디' in S(b.get('html')))
+    text_looks = sum(1 for d in days for b in _blocks(d, 'html') if re.search(r'<b>(?:우리 일행|오늘) 코디</b>', S(b.get('html'))))
     add('A8 장면 수 = 코디 카드 수', not no_look and (len(scenes) > 0 or text_looks > 0),
         '장면 %d · 코디 그림 있는 장면 %d%s%s' % (len(scenes), len(scenes) - len(no_look), (' · 글 코디 %d' % text_looks) if text_looks else '',
                                          (' · 그림 없음: ' + ', '.join(no_look)) if no_look else ''))
@@ -98,7 +98,7 @@ def check(plan, pack_svgs=None, html=None, render_error=None, pack_dir=None):
         add('그림 이름이 팩에 있음', 'class="missing-art"' not in html, '없는 그림 자리 %d곳' % html.count('class="missing-art"') if 'missing-art"' in html else '')
         # 분량(12/5 대표 기준 — 모로코 기획서 수준): 보이는 본문 · 접힌 부록 · 그림 장수. 견본 v5 는 여기서 실패한다(v6 가 기준 견본)
         from . import volume
-        for item, ok, detail in volume.problems(volume.measure(html), len(days)):
+        for item, ok, detail in volume.problems(volume.measure(html), len(days), volume.text_cards(plan)):
             add(item, ok, detail)
     return out
 

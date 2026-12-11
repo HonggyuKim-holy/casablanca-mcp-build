@@ -82,24 +82,37 @@ def cut(s, n):
     return head.rstrip(' ·,—-') + '…'
 
 
+_NBSP = '\u00a0'
+_WHO_RX = re.compile(r'((?:아내|남편|엄마|아빠|어머니|아버지|어머님|아버님|아이|딸|아들|할머니|할아버지|이모|고모|삼촌|친구|동생|언니|누나|형|오빠)[은는]) (\S+)')
+
+
 def wrap_lines(s, width, max_lines):
-    """어절 경계로 width 자씩 줄을 나눈다(손글씨 메모)."""
-    words = re.sub(r'\s+', ' ', s or '').strip().split(' ')
+    """어절 경계로 width 자씩 줄을 나눈다(손글씨 메모). 「민지 님은 방어구이」 · 「아내는 짜장면」은 한 덩어리로 묶고,
+    넘칠 땐 「 · 」 경계에서 먼저 바꾼다 — 「민지 / 님은」 · 「님은 / 짜장면」으로 끊기던 것(261212 독립 검증 v2 · 줄바꿈 규칙)."""
+    t = re.sub(r'\s+', ' ', s or '').strip()
+    t = re.sub(r'(\S+) (님[은는이:]?) (\S+)', lambda m: _NBSP.join(m.groups()), t)
+    t = _WHO_RX.sub(lambda m: _NBSP.join(m.groups()), t)
+    words = t.split(' ')
     out, cur = [], ''
     for w in words:
         if not w:
             continue
         if cur and len(cur) + 1 + len(w) > width:
-            out.append(cur)
-            cur = w
+            p = cur.rfind(' · ')
+            if p > 0 and len(cur) - p - 3 + 1 + len(w) <= width:   # 「 · 」 뒤 조각은 다음 줄로 함께
+                out.append(cur[:p])
+                cur = cur[p + 3:] + ' ' + w
+            else:
+                out.append(cur)
+                cur = w
         else:
             cur = (cur + ' ' + w) if cur else w
         if len(out) >= max_lines:
             break
     if cur and len(out) < max_lines:
         out.append(cur)
-    out = [x if len(x) <= width + 2 else cut(x, width) for x in out[:max_lines]]
-    return out
+    out = [x.strip(' ·').replace(_NBSP, ' ') for x in out[:max_lines]]
+    return [x if len(x) <= width + 2 else cut(x, width) for x in out if x]
 
 
 def num(n):
@@ -178,16 +191,76 @@ def closed_ko(v):
     return ' · '.join(out)
 
 
+# 쉬는 날이 없다는 말(「없음(매일)」 · 「연중무휴」 · 「휴무 없음」) — 「없음(매일) 휴무」처럼 쉰다로 읽히지 않게(261212 독립 검증 v1 타이베이)
+_NONE_RX = re.compile(r'^(?:없음|무휴|연중무휴|연중|매일|영업|운영|개방|엶|365일|none|no|closing|open|daily|everyday|every|day)+$', re.I)
+# 「주말에만 엶」 · 「평일에만 엶」(휴무 칸에 여는 날을 적은 것) · 요일 범위 「월–금요일」 · 「평일」(261212 독립 검증 v1: 짜뚜짝 금요일 경고 없음)
+_ONLY_WEEKEND_RX = re.compile(r'주말\s*(?:에)?\s*만|주말\s*(?:에\s*)?(?:만\s*)?(?:영업|운영|엶|개장)|weekends?\s*only|only\s*(?:on\s*)?weekends?', re.I)
+_ONLY_WEEKDAY_RX = re.compile(r'평일\s*(?:에)?\s*만|weekdays?\s*only|only\s*(?:on\s*)?weekdays?', re.I)
+_RANGE_RX = re.compile(r'([월화수목금토일])(?:요일)?\s*[–\-~〜～]\s*([월화수목금토일])(?:요일)?')
+_WEEKDAYS = ' · '.join(d + '요일' for d in '월화수목금')
+
+
+# 한 집이 아닌 곳(식당가 · 거리 · 골목 · 시장 · 타운) — 「⏳ 휴무일 확인」은 뜻이 없음(요일을 적었을 때만 표시 · 261212 독립 검증 v2 부산 끼니 7줄 모두 ⏳)
+MANY_SHOPS_RX = re.compile(r'식당가|먹자|거리|골목|시장|타운|단지|촌(?=$|\s|\()|street|market|alley|town', re.I)
+# 늘 열린 바깥(섬 · 광장 · 공원 · 강 · 해변 · 자연) — 「휴무 ⏳ 확인」을 달지 않음
+OPEN_KINDS = {'street', 'park', 'view', 'river', 'beach', 'sea', 'lake', 'nature', 'mountain', 'sun', 'sunset', 'garden', 'bridge'}
+
+
+def closed_none(c):
+    """휴무 칸이 「쉬는 날 없음」인가."""
+    s = re.sub(r'[\s·()（）\[\],.:/⏳\-]+|정기|휴무일?|휴관일?|확인', '', str(c or '')).lower()
+    return bool(s) and bool(_NONE_RX.match(s))
+
+
+def _expand_days(s, raw=''):
+    """요일 범위 · 평일 · 「주말에만 엶」을 쉬는 요일 목록으로 푼다(대조용)."""
+    both = '%s %s' % (s, raw)
+    if _ONLY_WEEKEND_RX.search(both):
+        return _WEEKDAYS
+    if _ONLY_WEEKDAY_RX.search(both):
+        return '토요일 · 일요일'
+
+    def rng(m):
+        a, b = _DOW_KO.index(m.group(1)), _DOW_KO.index(m.group(2))
+        b = b + 7 if b < a else b
+        return ' · '.join(_DOW_KO[i % 7] + '요일' for i in range(a, b + 1))
+    s = _RANGE_RX.sub(rng, s)
+    return re.sub(r'평일', _WEEKDAYS, s)
+
+
+def closed_label(c):
+    """휴무 칸 → 판 · 채팅에 보일 글(「휴무 」 뒤에 붙임). 쉬는 날 없음 → 「없음」 · 이어진 요일 셋 넘으면 「월–금요일」(20자에서 잘려 목 · 금이 사라지던 것)."""
+    c = re.sub(r'\s+', ' ', str(c or '')).strip()
+    hold = ' ⏳' if '⏳' in c else ''
+    if closed_none(c):
+        return '없음' + hold
+    if _ONLY_WEEKEND_RX.search(c) or _ONLY_WEEKDAY_RX.search(c):
+        return c
+
+    def run(m):
+        ds = re.findall(r'([월화수목금토일])요일', m.group(0))
+        ix = [_DOW_KO.index(d) for d in ds]
+        if len(ix) >= 3 and all(ix[i + 1] == ix[i] + 1 for i in range(len(ix) - 1)):
+            return '%s–%s요일' % (ds[0], ds[-1])
+        return m.group(0)
+    return re.sub(r'[월화수목금토일]요일(?:\s*·\s*[월화수목금토일]요일)+', run, c)
+
+
 def closed_days(c):
     """휴무 글 → 쉬는 요일 글자 집합(「월요일 · 화요일 ⏳」 → {월, 화}). 「매주」 · 여러 요일 · 「월 · 화」 줄임도(261211 독립 검증: 첫 요일만 보던 것)."""
     s = closed_ko(c) if c else ''
-    return set(re.findall(r'([월화수목금토일])요일', s))
+    if closed_none(c):
+        return set()
+    return set(re.findall(r'([월화수목금토일])요일', _expand_days(s, str(c or ''))))
 
 
 _ORD_KO = {'첫': 1, '둘': 2, '두': 2, '셋': 3, '세': 3, '넷': 4, '네': 4, '다섯': 5}
 _ORD_RX = re.compile(r'(첫|둘|두|셋|세|넷|네|다섯)\s*(?:번\s*)?째|(?<![0-9])([1-5])(?![0-9])|(first|second|third|fourth|fifth)', re.I)
 _ORD_EN = {'first': 1, 'second': 2, 'third': 3, 'fourth': 4, 'fifth': 5}
 _LAST_RX = re.compile(r'마지막|last', re.I)
+# 그 요일의 한때만 쉼(「금요일 오전」 · 「금요일 예배 시간」) — 그날 가도 열 수 있어 휴무로 단정하지 않음(None · ⚠ ⏳ 확인)
+# (261212 독립 검증: 「⏳ 금요일 오전 확인」이 「휴무 ⏳ 확인」만 남고 바로 그 금요일에 신호가 없음)
+PARTIAL_CLOSED_RX = re.compile(r'오전|오후|예배|기도|점심|저녁|\d{1,2}\s*시|morning|afternoon|prayer', re.I)
 _NTH_MARK = re.compile(r'째|번째|마지막|격주|\bweek|\b(?:first|second|third|fourth|fifth|last)\b|[1-5]\s*(?:st|nd|rd|th)\b|[1-5]\s*주', re.I)
 
 
@@ -196,8 +269,9 @@ def closed_on(c, date):
     「둘째 · 넷째 월요일」 · 「매월 첫째 월」 · 「마지막 화요일」은 그 주차만 본다(261211 독립 검증: 셋째 월요일에 「휴무일」 거짓 경고).
     「격주」처럼 주차를 알 수 없으면 None."""
     s = closed_ko(c) if c else ''
-    if not s or date is None:
+    if not s or date is None or closed_none(c):
         return False
+    s = _expand_days(s, str(c))
     raw = '%s %s' % (s, c)
     # 날짜로 적은 휴무(「1월 1일」) · 공휴일 · 「주말」(261212 독립 검증: 새해 첫날 춘천 박물관 「1월 1일 휴무」에 경고 없음)
     for mo, dd in re.findall(r'(\d{1,2})\s*월\s*(\d{1,2})\s*일', raw):
@@ -205,7 +279,7 @@ def closed_on(c, date):
             return True
     if '공휴일' in raw and (date.month, date.day) in KR_FIXED_HOLIDAYS:
         return True
-    if '주말' in raw and date.weekday() >= 5:
+    if '주말' in raw and date.weekday() >= 5 and not _ONLY_WEEKEND_RX.search(raw):
         return True
     wd = dow(date)
     ms = list(re.finditer(r'([월화수목금토일])요일', s))
@@ -219,7 +293,7 @@ def closed_on(c, date):
         post = post if re.match(r'\s*[(（]', post) else ''
         seg = pre + ' ' + post
         if not _NTH_MARK.search(seg):
-            return True                       # 매주
+            return None if PARTIAL_CLOSED_RX.search(raw) else True   # 매주(한때만 쉬면 단정하지 않음)
         if '격주' in seg:
             return None
         ns = set()

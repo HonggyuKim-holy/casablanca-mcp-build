@@ -8,13 +8,22 @@ from .text import tmin, hm, cut, person_menus
 
 GEO_MODE = {'walk': 'walk', 'taxi': 'taxi', 'car': 'taxi', 'mrt': 'metro', 'bus': 'bus', 'drive': 'taxi', 'tram': 'bus', 'tour': 'taxi'}
 MAP_MODE = {'walk': 'walk', 'taxi': 'car', 'car': 'car', 'mrt': 'train', 'bus': 'train',
-            'ferry': 'train', 'drive': 'car', 'train': 'train', 'tram': 'train', 'tour': 'car'}
+            'ferry': 'train', 'drive': 'car', 'train': 'train', 'tram': 'train', 'tour': 'car', 'flight': 'train', 'bike': 'walk'}
 # 팩 compose.json 에 없는 수단의 한국어 이름 · 요금 칸(팩 값이 먼저)
 MODE_KO = {'taxi': '택시', 'car': '대절 차', 'walk': '걸어서', 'mrt': '지하철', 'bus': '버스',
-           'ferry': '페리', 'drive': '운전', 'train': '기차', 'tram': '트램', 'tour': '투어 차량'}
-FARES = {'ferry': '요금 ⏳', 'drive': '주차 · 기름 ⏳', 'train': '요금 ⏳', 'tram': '요금 ⏳', 'tour': '투어 요금 ⏳'}
+           'ferry': '페리', 'drive': '운전', 'train': '기차', 'tram': '트램', 'tour': '투어 차량', 'flight': '비행기', 'bike': '자전거'}
+FARES = {'ferry': '요금 ⏳', 'drive': '주차 · 기름 ⏳', 'train': '요금 ⏳', 'tram': '요금 ⏳', 'tour': '투어 요금 ⏳', 'flight': '항공권 ⏳',
+         'bike': '대여 ⏳'}
+# 비행기(국내선 · 공항 ↔ 공항) — 직선 ÷ 700km/h + 이착륙 · 지상 이동 30분(가정값 · 추정) · 손님이 준 출발 · 도착 시각이 있으면 그 시각을 믿음
+# (261212 독립 검증 v1: 김포 → 제주가 「운전 → 제주국제공항 · 이동 ⏳ 확인 필요」 — 바다를 차로 건넘)
+FLIGHT = (700.0, 1.0, 30)
+FLIGHT_MIN_KM = 100.0   # 수단을 안 적은 공항 → 공항 구간이 이보다 멀면(또는 먼 공항 좌표) 비행기로 봄
+# 자전거 — 직선 × 1.2 ÷ 13km/h + 빌리고 세우는 2분(가정값 · 추정 · 261212 독립 검증 v1 호이안 「시골길 자전거」가 「걸어서」)
+BIKE = (13.0, 1.2, 2)
+BIKE_MAX = 40
 # 도시 속도표에 없는 수단 — 직선 km × 굴곡 ÷ 평균 시속 + 타고 내리는 분(가정값 · 추정)
 OWN_SPEED = {'ferry': (28.0, 1.15, 20), 'train': (70.0, 1.25, 15)}
+
 WALK_MAX = 35          # 그날 기본 수단이 walk 여도, 한 구간이 이보다 길게 나오면 걷는 길로 보지 않는다
 # 수단을 따로 안 적은 짧은 구간은 그날 기본 수단 대신 걸어서(261211 해외 첫 판 — 200m가 「지하철 ≈11분」 · 건물 안이 택시)
 SHORT_WALK_KM = 0.8    # 택시 · 대절 · 지하철 · 버스 · 트램 · 투어 날 — 직선 약 800m 안
@@ -40,6 +49,10 @@ TRAM_MAX_KM = 5.0
 # → 거리가 늘면 분이 줄지 않음 · 30km 에서 이어짐 · 30km 를 조금 넘는 구간(약 68km 까지)은 30km 값에 머묾
 DRIVE_FAR_KM = 30.0
 DRIVE_FAR = (90.0, 1.15, 10)
+# 해외 30km 넘는 차 구간 — 고속도로인지 모르는 지방 2차로가 많아 국내 고속도로 셈(90km/h · 1.15)으로 재면 크게 짧음
+# (261212 독립 검증: 트빌리시 공항 → 시그나기 80km 「≈72분」 · 실제 약 1시간 35분 ⏳). 직선 × 1.25 ÷ 75km/h + 10분(가정값 · 추정) ·
+# 30km 값(시내 셈)보다 짧게 잡지 않아 30km 경계에서 분이 거꾸로 줄지 않음
+DRIVE_FAR_ABROAD = (75.0, 1.25, 10)
 # 시외 · 고속버스(직선 30km 넘는 bus 구간) — 시내버스 속도로 재면 2배 넘게 부풂(261211 독립 검증 4차: 동서울 → 인제 112km 「≈275분」 ·
 # 실제 약 1시간 50분~2시간). 고속도로 · 국도: 직선 × 1.2 ÷ 80km/h + 터미널 타고 내리는 15분(가정값 · 추정)
 BUS_FAR = (80.0, 1.2, 15)
@@ -82,7 +95,13 @@ RAIL_TRUST_MAX = 2.0
 BOARD_FAR_KM = 60       # 숙소 「출발」 간격을 추정의 2배까지 믿는 차 구간(하노이 → 짱안 같은 먼 길)
 BOARD_NEAR_MAX = 1.3    # 그보다 가까운 차 · 택시는 1.3배까지
 RAIL_ROUND_MAX = 1.3
+ISLE_INNER_MIN = 5      # 섬 안 장소 → 섬 선착장
+FLIGHT_TRUST_MAX = 1.3  # 비행기 시간표는 추정의 1.3배까지만(제주 → 김포 「≈130분」 — 261212 독립 검증 v2)
+# 「렌터카 반납 · 탑승」처럼 타기 전 할 일(반납 · 수속 · 체크아웃)이 함께 적힌 칸은 그 시각이 곧 출발이 아님 — 머묾을 뺀다
+PREP_RX = re.compile(r'반납|수속|체크\s?아웃|check-?out|짐\s?(?:찾|부치|맡)|return', re.I)
 BOARD_RX = re.compile(r'출발|탑승|타기|타고|승차|board|depart', re.I)
+# 이름 붙은 장거리 열차(레일젯 · 유로시티 · ICE · TGV …) — 「레일젯 탑승」 정시 줄은 시간표로 믿음(261212 독립 검증 v1 프라하 → 빈)
+NAMED_RAIL_RX = re.compile(r'레일젯|railjet|유로시티|eurocity|\bEC\b|\bIC\b|\bICE\b|TGV|떼제베|유로스타|eurostar|\bAVE\b|프레차|frecci|인터시티|intercity', re.I)
 # 쾌속 · 신쾌속 · 특급 · 급행(해외) — 고속철은 아니지만 일반 열차보다 빠름: 직선 × 1.15 ÷ 110km/h + 10분(가정값 · 추정)
 # (261211 독립 검증: 오사카역 → 교토역 43km 「≈57–60분」 · 실제 JR 신쾌속 약 30분)
 TRAIN_RAPID = (110.0, 1.15, 10)
@@ -98,12 +117,24 @@ HUB_MIN = 10
 # 못 닿는 시각을 판에 ⚠ 로 적는 기준 — 추정 오차 안(10분 또는 이동 분의 15%)은 경고만
 LATE_SHOW_MIN = 10
 LATE_SHOW_PART = 0.15
+
+
+def _late_shown(late, minutes):
+    """판에 ⚠ 를 찍는 늦음인가 — 경고 · 되돌림도 같은 문턱(2–5분 늦음을 손님 경고로 내던 것 · 261212 독립 검증 v2 싱가포르)."""
+    return late > max(LATE_SHOW_MIN, LATE_SHOW_PART * minutes)
 # 국내 지방 · 섬(큰 도시 밖) 차 구간 — 시내 속도(약 22km/h)로 재면 2배로 부풂(261211 독립 검증: 공도 → 칠장사 21.5km 49분 · 진부역 → 월정사 11km 32분)
 # → 굴곡 1.25 · 앞 2km(경로)는 25km/h · 그 뒤 65km/h · 타고 내리는 3분(가정값 · 추정)
 RURAL_ROAD = (65.0, 1.25, 2.0, 25.0, 3)
 # 고속도로 없는 섬(제주 · 울릉) — 30km 넘어도 지방 도로 공식(RURAL_ROAD) 그대로(261211 독립 검증: 비자림 → 중문 46km 「≈45분」)
 # 육지 지방의 30km 넘는 고속도로 굴곡은 1.15 그대로 — 길에 따라 1.1(안성 → 덕유산 · 실제 약 100분)부터 1.37(서울 → 강릉 · 영동선)까지
 # 달라 한 값으로 올리면 맞던 구간이 틀어짐(시험판 통영 실측과 맞춘 값)
+# 국내 지방 · 바닷가 끝(곶 · 항 · 해변 · 섬)을 낀 15km 넘는 차 구간 — 길이 만 · 반도를 돌거나 다리를 건너 직선보다 훨씬 김
+# (261212 독립 검증: 포항역 → 호미곶 직선 21km 「≈29분」 · 영일만을 돌아 약 40분 ⏳ / 학동 → 부산역 직선 53km 「≈51분」 · 거가대교 약 80분 ⏳)
+# → 굴곡 1.6 · 지방 도로 속도(RURAL_ROAD) · 30km 넘어도 고속도로 셈을 쓰지 않음(가정값 · 추정). 바다 낱말 없는 내륙 구간은 그대로.
+COAST_KM = 15.0
+COAST_DETOUR = 1.6
+COAST_RX = re.compile(r'곶|(?<![가-힣])섬(?![가-힣])|[가-힣]섬(?=$|\s|\(|·)|포구|해변|해수욕장|등대|해안|몽돌|[가-힣]항(?=$|\s|\(|·)')
+COAST_KINDS = {'sea', 'beach', 'harbor', 'port', 'island', 'coast', 'lighthouse'}
 METRO_RX = re.compile(r'서울|부산|대구|인천|광주|대전|울산|seoul|busan|daegu|incheon|gwangju|daejeon|ulsan', re.I)
 CAR_MODES = ('taxi', 'car', 'drive', 'tour')
 # 무릎 일행이어도 평지 300m 안은 걸어서 — 계단 · 언덕 낱말이 있을 때만 탈것(261211 독립 검증: 술탄아흐메트 190m 「택시 ≈4분」)
@@ -156,10 +187,31 @@ def _ridge(pd, la, lb):
     return 'east' if 35.8 <= w[0] <= 38.7 else None
 
 
-def _estimate(km, mode, city, rail=None, rural=False, st2st=False, air=False, ridge=None):
+def _coast(a, b, rural):
+    """국내 지방(섬 아님) 차 구간의 한쪽 끝이 바닷가(곶 · 항 · 해변 · 섬)인가."""
+    if rural is not True:
+        return False
+    for it in (a, b):
+        p = it.get('place') or {}
+        if (p.get('kind_in') or p.get('kind')) in COAST_KINDS or COAST_RX.search(str(it.get('name') or p.get('name') or '')):
+            return True
+    return False
+
+
+def _estimate(km, mode, city, rail=None, rural=False, st2st=False, air=False, ridge=None, coast=False, abroad=False):
     """→ 이동 분(0 = 같은 자리). rail: 기차 구간의 종류(fast 고속철 · rapid 쾌속 · 특급 · slow 일반 열차 · None 모름).
     rural: 국내 지방 · 섬의 차 구간(True · 'island' 고속도로 없는 섬). st2st: 두 끝이 모두 역인 고속철 구간(고정분을 거리에 따라).
     air: 한쪽 끝이 공항(지하철 · 버스는 공항철도 · 리무진 속도). ridge: 차 구간이 산줄기를 넘음(_ridge)."""
+    if mode == 'flight':
+        if km < 0.03:
+            return 0
+        kmh, detour, fixed = FLIGHT
+        return max(1, int(round(km * detour / kmh * 60 + fixed)))
+    if mode == 'bike':
+        if km < 0.03:
+            return 0
+        kmh, detour, fixed = BIKE
+        return max(1, int(round(km * detour / kmh * 60 + fixed)))
     if mode in CAR_MODES and ridge == 'halla':
         return _estimate(km * ISLAND_RIDGE, mode, city, rail, rural, st2st, air)
     if mode == 'train' and rail == 'fast' and st2st and km >= 0.03:
@@ -184,10 +236,15 @@ def _estimate(km, mode, city, rail=None, rural=False, st2st=False, air=False, ri
     if mode == 'bus' and km > DRIVE_FAR_KM and not air:   # 시외 · 고속버스
         kmh, detour, fixed = BUS_FAR
         return max(1, int(round(km * detour / kmh * 60 + fixed)))
+    if coast and mode in CAR_MODES and km > COAST_KM:   # 바닷가 끝 · 만을 돌거나 다리를 건너는 길(지방 도로 속도 · 굴곡 1.6)
+        kmh, _, town, town_kmh, fixed = RURAL_ROAD
+        r = km * COAST_DETOUR
+        m = max(1, int(round(min(r, town) / town_kmh * 60 + max(0.0, r - town) / kmh * 60 + fixed)))
+        return max(m, _estimate(km, mode, city, rail, rural, st2st, air, ridge) or 0)
     if mode in CAR_MODES and km > DRIVE_FAR_KM and rural == 'island':   # 고속도로 없는 섬 — 지방 도로 공식 그대로
         return _car(km, mode, city, rural)
     if mode in CAR_MODES and km > DRIVE_FAR_KM:   # 30km 넘는 차 구간은 운전 · 택시 모두 고속도로 속도(261211 독립 검증: 택시 60km 109분)
-        kmh, detour, fixed = DRIVE_RIDGE if ridge == 'east' else DRIVE_FAR
+        kmh, detour, fixed = DRIVE_RIDGE if ridge == 'east' else DRIVE_FAR_ABROAD if abroad else DRIVE_FAR
         floor = _car(DRIVE_FAR_KM, mode, city, rural) or 1
         return max(floor, int(round(km * detour / kmh * 60 + fixed)))
     if mode in CAR_MODES:
@@ -232,6 +289,12 @@ def island(pd):
     if not (pd.cfg.get('domestic') and len(c) == 2):
         return False
     return (c[0] < 34.0 and 126.0 <= c[1] <= 127.1) or (37.3 <= c[0] <= 37.6 and 130.7 <= c[1] <= 131.0)
+
+
+def _ll_far(it):
+    """좌표 — 도시에서 먼 공항(출발 공항)은 지도에서 뺐지만 비행 거리 셈에는 씀(far_ll)."""
+    p = it.get('place') or {}
+    return p.get('ll') or p.get('far_ll')
 
 
 def _airport(it):
@@ -479,6 +542,18 @@ def legs(items, day, pd, warn, n, trip=None):
     return _legs(items, day, pd, warn, n, allow, dom)
 
 
+def _keep_stay(a, day, dep):
+    """머묾을 줄이지 않을 곳인가 — 그날 큰 장면(big) · 코디 장면 · 절반 넘게 깎아야 하는 곳(끼니 · 타는 곳은 따로 바닥이 있음)."""
+    if a['meal'] is not None or _hubby(a) or not a['stay']:
+        return False
+    if a.get('look'):
+        return True
+    nm, big = _norm_name(re.sub(r'\(.*?\)', '', str(a['name'] or ''))), _norm_name(day.get('big'))
+    if len(nm) >= 2 and nm in big:
+        return True
+    return dep - a['t'] < a['stay'] / 2
+
+
 def _legs(items, day, pd, warn, n, allow, dom):
     city = pd.cfg.get('geo_city')
     rural = dom and not METRO_RX.search('%s %s' % (pd.cfg.get('city') or '', city or ''))
@@ -487,14 +562,33 @@ def _legs(items, day, pd, warn, n, allow, dom):
     out = []
     for it in items:
         it.pop('late_t', None)
+    isle = None      # 배로 들어간 섬 — (선착장 좌표, 섬 좌표, 섬 이름)
+    ferry_in = None  # 들어간 배 — (선착장 키, 배 분, 섬 쪽 장소 키): 같은 날 같은 선착장으로 나오는 배는 같은 분(+ 섬 안 이동)
     for i in range(1, len(items)):
         a, b = items[i - 1], items[i]
         if same_place(a, b):
             out.append(None)
             continue
+        if isle and out and out[-1] and out[-1].get('mode') != 'ferry':
+            lb_ = (b['place'] or {}).get('ll')
+            if lb_ and b['m'] != 'ferry' and not _pier(b) and capgeo.haversine_km(lb_, isle[0]) + 0.5 < capgeo.haversine_km(lb_, isle[1]):
+                # 섬을 나오는 배 칸이 없음(261212 독립 검증 v1: 우도 → 섭지코지가 「운전 ≈16분」 · 바다를 차로 건넘)
+                warn('배 칸 없음: %d일 %s→%s — 배로 들어간 %s에서 나올 때도 그 곳 수단 칸에 ferry'
+                     % (n, cut(a['name'], 10), cut(b['name'], 10), cut(isle[2], 10)))
+                isle = None
         mode = _base_mode(a, b, day, dom)
         la, lb = (a['place'] or {}).get('ll'), (b['place'] or {}).get('ll')
         km = capgeo.haversine_km(la, lb) if la and lb else None
+        if mode == 'flight' or (not b['m'] and _airport(a) and _airport(b)):
+            fa, fb = _ll_far(a), _ll_far(b)
+            fkm = capgeo.haversine_km(fa, fb) if fa and fb else None
+            if mode == 'flight' or (fkm is not None and fkm > FLIGHT_MIN_KM) or (fkm is None and km is None):
+                mode, km = 'flight', fkm   # 공항 → 공항 먼 구간은 비행기(수단 칸을 안 적어도)
+        if mode == 'bike' and not b['m'] and out and out[-1] and out[-1].get('mode') in ('taxi', 'car', 'drive', 'bus', 'tour', 'train', 'flight'):
+            # 자전거 날이라도 택시 · 차로 온 곳에는 자전거가 없음 — 다음 구간도 택시로(261212 독립 검증 v2 호이안 껌탄 → 해 진 뒤 자전거 31분)
+            mode = 'taxi'
+            warn('%d일 %s→%s: 앞 구간을 %s로 와서 자전거가 없음 — 택시로 잡음 · 자전거면 그 곳 수단 칸에 bike'
+                 % (n, cut(a['name'], 10), cut(b['name'], 10), mode_ko(pd, out[-1].get('mode'))))
         if i - 1 in allow:
             if mode == 'ferry' and km is not None:
                 warn('%d일 %s→%s: 배 날이지만 %dm 거리라 걸어서로 잡음 · 물을 건너면 그 곳 수단 칸에 ferry'
@@ -535,7 +629,7 @@ def _legs(items, day, pd, warn, n, allow, dom):
             label = '%s %d~%d분' % (mk, lo, hi) if (lo != hi and not approx) else '%s ≈%d분' % (mk, hi)
         elif km is not None:
             minutes = _estimate(km, mode, city, rail, rural=rural, st2st=bool(rail == 'fast' and _station(a) and _station(b)),
-                                air=_airport(a) or _airport(b), ridge=_ridge(pd, la, lb))
+                                air=_airport(a) or _airport(b), ridge=_ridge(pd, la, lb), coast=_coast(a, b, rural), abroad=not dom)
             if minutes == 0:
                 out.append({'mode': mode, 'minutes': 0, 'label': '같은 건물', 'same': True, 'dep': None})
                 continue
@@ -544,41 +638,63 @@ def _legs(items, day, pd, warn, n, allow, dom):
                 was = minutes
                 mode = 'ferry' if (_ferryish(a, b) and km > 2) else 'taxi'
                 mk = mode_ko(pd, mode)
-                minutes = _estimate(km, mode, city, rural=rural, ridge=_ridge(pd, la, lb))
+                minutes = _estimate(km, mode, city, rural=rural, ridge=_ridge(pd, la, lb), coast=_coast(a, b, rural), abroad=not dom)
                 warn('%d일 %s→%s: 걸어서 ≈%d분 거리 — %s(≈%d분)로 잡음 · 맞는 수단인지 확인'
                      % (n, cut(a['name'], 10), cut(b['name'], 10), was, mk, minutes))
             label = '%s ≈%d분' % (mk, minutes)
+            if mode == 'bike' and minutes > BIKE_MAX:
+                warn('%d일 %s→%s: 자전거 ≈%d분 — %d분 넘는 길은 탈것을 섞을 것'
+                     % (n, cut(a['name'], 10), cut(b['name'], 10), minutes, BIKE_MAX))
+        elif mode == 'flight' and a['t'] is not None and b['t'] is not None and b['t'] > a['t']:
+            minutes = b['t'] - a['t']      # 좌표 없는 공항 — 손님 · 모델이 준 출발 · 도착 시각(항공 시간표)을 그대로
+            label = '%s ≈%d분' % (mk, minutes)
         else:
             label = '%s · 이동 ⏳ 확인 필요' % mk
+        if (mode == 'ferry' and isle and ferry_in and not hint and minutes is not None and b['key'] and b['key'] == ferry_in[0]
+                and ferry_in[1]):
+            # 같은 뱃길 왕복 — 들어갈 때 믿은 분을 다시 씀(섬 쪽 끝이 다른 곳이면 섬 안 이동 몇 분 더) · 통영 한산도 30분 / 43분(261212 독립 검증 v2)
+            minutes = ferry_in[1] + (0 if a['key'] == ferry_in[2] else ISLE_INNER_MIN)
+            label = '%s ≈%d분' % (mk, minutes)
+            same_way = True
+        else:
+            same_way = False
         if minutes is not None:
             # 출발 = 다음 곳 시각 − 이동 분(거꾸로 잡음) — 도착지에서 몇 시간씩 비어 기다리지 않게
             dep = b['t'] - minutes
             gap = b['t'] - a['t']
             floor = MEAL_MIN if a['meal'] is not None else HUB_MIN if _hubby(a) else 0
-            sit = 0 if BOARD_RX.search(a['note'] or '') else min(a['stay'] or 0, max(0, gap))   # 「KTX 타고 출발 · 탑승」 = 그 시각이 곧 출발
-            trust = RAIL_TRUST_LOOSE if (mode == 'train' and rail is None) else RAIL_TRUST
+            sit = 0 if (BOARD_RX.search(a['note'] or '') and not PREP_RX.search(a['note'] or '')) else min(a['stay'] or 0, max(0, gap))   # 「KTX 타고 출발 · 탑승」 = 그 시각이 곧 출발
+            # 해외 · 종류 모르는 기차 · 비행기 · 국내 고속철 낱말(KTX · SRT)이 적힌 역 ↔ 역은 60%부터 시간표를 믿음
+            # (261212 독립 검증 v1: 용산 08:00 → 광주송정 09:50 KTX 를 추정 142분의 80% 아래라 버리고 「⚠ ≈10:22 도착」)
+            explicit_fast = mode == 'train' and rail == 'fast' and bool(FAST_RAIL_RX.search(' '.join(
+                '%s %s' % (x['name'], x['note']) for x in (a, b))))
+            trust = RAIL_TRUST_LOOSE if ((mode == 'train' and rail is None) or mode in ('flight', 'ferry') or explicit_fast) else RAIL_TRUST
             # 해외 · 정시(:00 · :30) 두 시각은 시간표라기보다 어림 — 추정보다 30% 넘게 길면 믿지 않음
             # (261211 독립 검증 3차: 오사카역 08:00 → 교토역 09:00 「기차 ≈60분」 · 신쾌속 실제 약 30분)
-            tmax = RAIL_ROUND_MAX if (not dom and a['t'] % 30 == 0 and b['t'] % 30 == 0) else RAIL_TRUST_MAX
+            # 「레일젯 탑승」처럼 타는 줄이라고 밝힌 시각은 정시여도 시간표로(261212 독립 검증 v1: 프라하 09:30 → 빈 13:30 을 「≈155분」)
+            tmax = RAIL_ROUND_MAX if (not dom and mode != 'flight' and a['t'] % 30 == 0 and b['t'] % 30 == 0
+                                      and not (NAMED_RAIL_RX.search(a['note'] or '') and BOARD_RX.search(a['note'] or ''))) else (
+                FLIGHT_TRUST_MAX if mode == 'flight' else RAIL_TRUST_MAX)
             if gap - sit < trust * minutes:
                 sit = 0                                  # 머묾까지 빼면 너무 짧음 — 앞 곳 시각에 바로 탐
             ride = gap - sit
-            timetable = mode == 'train' or (mode == 'bus' and km is not None and km > DRIVE_FAR_KM)   # 시외 · 고속버스도 시간표
+            timetable = mode in ('train', 'flight', 'ferry') or (mode == 'bus' and km is not None and km > DRIVE_FAR_KM)   # 배도 시간표(출항 시각)   # 시외 · 고속버스도 시간표
             # 숙소 · 역 칸 메모에 「출발」이 있으면 그 시각이 곧 나서는 시각 — 추정보다 모델 간격이 길면(2배 안) 모델 시각을 믿음
             # (261211 독립 검증 4차 하노이: 「07:30 숙소 출발」 다음 줄이 「08:44 운전 ≈76분」 · 짱안 10:00)
             # 60km 안쪽 차 · 택시는 추정의 1.3배까지만 — 모델 간격엔 여유 시간이 섞여 15km 택시가 ≈60분 · 42km 차가 ≈90분이 되던 것(261212 호이안 · 카헤티)
             bmax = RAIL_TRUST_MAX if (km is None or km >= BOARD_FAR_KM) else BOARD_NEAR_MAX
             board = not timetable and mode in ('drive', 'car', 'taxi', 'bus') and bool(BOARD_RX.search(a['note'] or '')) and minutes <= gap <= bmax * minutes
-            if (timetable and gap > 0 and trust * minutes <= ride <= tmax * minutes) or (board and ride == gap):
+            if not same_way and ((timetable and gap > 0 and trust * minutes <= ride <= tmax * minutes) or (board and ride == gap)):
                 # 손님 · 모델이 준 기차 시간표(출발 · 도착 시각) — 추정보다 짧든 길든(2배 안) 시간표를 믿음(경고 · 머묾 줄임 없음)
                 # 승차 분 = 다음 시각 − (앞 시각 + 머묾) · 출발 = 앞 시각 + 머묾(261211 독립 검증 평창 · 전주 · 오사카)
                 dep, minutes = a['t'] + sit, ride
                 label = '%s ≈%d분' % (mk, minutes)
             elif dep < a['t']:
                 keep = min(MEAL_MIN, a['stay'] if a['stay'] is not None else MEAL_MIN) if a['meal'] is not None else 0   # 끼니는 바닥까지 먹고 나섬
-                warn('%d일 %s→%s 시간이 모자람(%s 도착 뒤%s 이동 ≈%d분이면 %s 도착 · 일정은 %s)'
-                     % (n, cut(a['name'], 10), cut(b['name'], 10), a['ts'], (' 끼니 %d분 ·' % keep) if keep else '', minutes,
-                        hm(a['t'] + keep + minutes), b['ts']))
+                if _late_shown(a['t'] + keep + minutes - b['t'], minutes):   # 판에 ⚠ 를 찍는 크기일 때만(몇 분 차이는 추정 오차 · 261212 독립 검증 v2)
+                    warn('%d일 %s→%s 시간이 모자람(%s 도착 뒤%s 이동 ≈%d분이면 %s 도착 · 일정은 %s)'
+                         % (n, cut(a['name'], 10), cut(b['name'], 10), a['ts'], (' 끼니 %d분 ·' % keep) if keep else '', minutes,
+                            hm(a['t'] + keep + minutes), b['ts']))
                 dep = a['t'] + keep
                 if dep + minutes - b['t'] > max(LATE_SHOW_MIN, LATE_SHOW_PART * minutes):
                     b['late_t'] = dep + minutes      # 판의 그 줄에 ⚠ · 끝날 도착 시각은 계산 값으로(추정 오차 안의 몇 분은 표시 안 함)
@@ -588,8 +704,18 @@ def _legs(items, day, pd, warn, n, allow, dom):
                 dep = a['t'] + keep
                 if dep + minutes - b['t'] > max(LATE_SHOW_MIN, LATE_SHOW_PART * minutes):
                     b['late_t'] = dep + minutes
-                warn('%d일 %s→%s 시간이 모자람(%s %d분은 줄이지 않음 · 이동 ≈%d분이면 %s 도착 · 일정은 %s)'
-                     % (n, cut(a['name'], 10), cut(b['name'], 10), '끼니' if a['meal'] is not None else '타는 곳', keep, minutes, hm(dep + minutes), b['ts']))
+                if _late_shown(dep + minutes - b['t'], minutes):
+                    warn('%d일 %s→%s 시간이 모자람(%s %d분은 줄이지 않음 · 이동 ≈%d분이면 %s 도착 · 일정은 %s)'
+                         % (n, cut(a['name'], 10), cut(b['name'], 10), '끼니' if a['meal'] is not None else '타는 곳', keep, minutes, hm(dep + minutes), b['ts']))
+            elif a['stay'] is not None and a['t'] + a['stay'] > dep and _keep_stay(a, day, dep):
+                # 그날 큰 장면 · 코디 장면 · 머묾을 절반 넘게 깎아야 하는 곳은 줄이지 않음 — 다음 곳이 늦어지는 것으로 알림
+                # (261212 독립 검증 v1 호이안: 06:05 출발 55분 차에 미선 유적 「체류 5분」 · 손님 경고 없음)
+                dep = a['t'] + a['stay']
+                if dep + minutes - b['t'] > max(LATE_SHOW_MIN, LATE_SHOW_PART * minutes):
+                    b['late_t'] = dep + minutes
+                if _late_shown(dep + minutes - b['t'], minutes):
+                    warn('%d일 %s→%s 시간이 모자람(%s 머묾 %d분 그대로면 이동 ≈%d분 뒤 %s 도착 · 일정은 %s)'
+                         % (n, cut(a['name'], 10), cut(b['name'], 10), cut(a['name'], 10), a['stay'], minutes, hm(dep + minutes), b['ts']))
             elif a['stay'] is not None and a['t'] + a['stay'] > dep:
                 warn('%d일 %s 머묾 %d분이면 %s에 늦음 — %s 출발(머묾 %d분)로 잡음'
                      % (n, cut(a['name'], 10), a['stay'], b['ts'], hm(dep), dep - a['t']))
@@ -601,6 +727,10 @@ def _legs(items, day, pd, warn, n, allow, dom):
         else:
             dep = a['t']
         out.append({'mode': mode, 'minutes': minutes, 'label': label, 'same': False, 'dep': dep, **({'near': True} if near_in else {})})
+        if mode == 'ferry' and la and lb and km and km > 1.0:
+            if not isle:
+                ferry_in = (a['key'], minutes, b['key'])
+            isle = None if isle else (la, lb, b['name'])   # 들어가는 배 · 나오는 배가 번갈아
     return out
 
 
@@ -639,7 +769,8 @@ def lead_leg(pd, stay_key, first, day, sunrise=None):
     if rural and island(pd):
         rural = 'island'
     rail = _rail({'name': sp.get('name'), 'note': ''}, first, dom) if mode == 'train' else None
-    m = _estimate(km, mode, pd.cfg.get('geo_city'), rail, rural=rural, air=_airport(first), ridge=_ridge(pd, la, lb))
+    m = _estimate(km, mode, pd.cfg.get('geo_city'), rail, rural=rural, air=_airport(first), ridge=_ridge(pd, la, lb),
+                  coast=_coast({'name': sp.get('name'), 'place': sp}, first, rural), abroad=not dom)
     early = sunrise is not None and first['t'] <= sunrise + LEAD_EARLY_AFTER
     if not m or m <= (LEAD_EARLY_MIN if early else LEAD_MIN):
         return None
@@ -727,7 +858,7 @@ def map_spec(n, side, day, items, lg, pd, sun, date_line, prev_title, warn):
     for it in items:
         k = _map_key(it, pd)
         if not k:
-            if it['key'] or it['name']:
+            if (it['key'] or it['name']) and not (it['place'] or {}).get('far_ll'):   # 먼 출발 공항은 지도 밖이 당연 — 경고 안 함
                 dropped.append(it['name'])
             continue
         p = pd.places[k]

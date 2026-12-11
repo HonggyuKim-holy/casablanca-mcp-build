@@ -6,6 +6,9 @@ server 가 의뢰마다 한 번만 모델에게 돌려보내고, 다시 오면 �
 import re
 
 HUB_WORDS = re.compile(r'역(?![사])|station|터미널|terminal|quay|(?<=\s)키(?=\s|$)|(?<![a-z])pier(?![a-z])|부두|선착장|공항|airport|港|駅|站', re.I)
+# 배 타는 항구 · 여객선 · 나루(「성산포항」 왕복은 섬 배 오가기 — 261212 독립 검증 v2 제주) · 장소 종류도 함께 본다
+PORT_WORDS = re.compile(r'항(?=$|\s|\(|·)|항구|여객|나루|ferry|(?<![a-z])port(?![a-z])', re.I)
+HUB_KINDS = ('station', 'airport', 'terminal', 'pier', 'port', 'ferry', 'hub')
 HOTEL_WORDS = re.compile(r'호텔|숙소|체크인|체크아웃|hotel|check-?in|check-?out|ホテル|酒店|飯店|饭店', re.I)
 
 
@@ -135,12 +138,16 @@ def issues(brief, kinds=None):
                 and (_stay_kind(pk.get(k)) or _stay_kind(raw.get(k)) or bool(IN_HOTEL.search(nm))
                      or any(re.search(r'\([^)]*' + re.escape(t), nm, re.I) for t in tok)))
 
+    def hub(k, nm):   # 역 · 공항 · 터미널 · 선착장 · 항구처럼 지나가는 곳(itinerary._hubby · day.HUB_KINDS 와 같은 기준 + 배 타는 곳)
+        return bool(HUB_WORDS.search(nm) or PORT_WORDS.search(nm)) or any(
+            str(v.get(k) or '').lower() in HUB_KINDS for v in (pk, raw))
+
     out, runs = [], {}
     for i, d in enumerate(days):
         ents = _entries(d)
         seen, dup = {}, []
         for k, nm, kind in ents:
-            if hotel(k, nm) or HUB_WORDS.search(nm):   # 역 · 선착장처럼 지나가는 곳은 두 번 나와도 자연스럽다
+            if hotel(k, nm) or hub(k, nm):   # 역 · 선착장처럼 지나가는 곳은 두 번 나와도 자연스럽다
                 continue
             seen[(k, kind)] = seen.get((k, kind), 0) + 1
             if seen[(k, kind)] == 2:
@@ -170,7 +177,7 @@ def issues(brief, kinds=None):
         if 0 < i < len(days) - 1 and len(outside) < 2:
             out.append('%d일: 숙소 밖 장소가 %d곳뿐 — 쉬는 날이라도 가까운 곳 1~2곳(카페 · 공원 · 실내)을 넣을 것' % (i + 1, len(outside)))
         for k in outside:
-            if any(HUB_WORDS.search(nm) for kk, nm, _ in ents if kk == k):
+            if any(hub(kk, nm) for kk, nm, _ in ents if kk == k):
                 continue
             runs[k] = runs.get(k, (0, -2))
             n, last = runs[k]
@@ -181,13 +188,13 @@ def issues(brief, kinds=None):
     # 다른 날과 장소 · 순서가 똑같은 날(7일 판 6일째 「구시가 한 번 더」가 2일과 같음 · 261211 독립 검증 3차)
     sigs, same = {}, []
     for i, d in enumerate(days):
-        sig = tuple(k for k, nm, _ in _entries(d) if not hotel(k, nm) and not HUB_WORDS.search(nm))
+        sig = tuple(k for k, nm, _ in _entries(d) if not hotel(k, nm) and not hub(k, nm))
         if len(sig) >= 3:
             if sig in sigs:
                 same.append('%d일: %d일과 들르는 곳 · 순서가 같음 — 손님이 원한 게 아니면 다른 곳 · 다른 결의 하루로' % (i + 1, sigs[sig] + 1))
             else:
                 sigs[sig] = i
-    out += _template_and_pace(brief, days, trip, stays, hotel, kinds)
+    out += _template_and_pace(brief, days, trip, stays, hotel, kinds, hub)
     if not any('같은 틀' in x for x in out):     # 「날마다 같은 틀」이 이미 잡았으면 겹쳐 말하지 않음
         out += same
     return out[:8]
@@ -295,7 +302,8 @@ def pace_of(trip):
     return pace_text(t, tags)
 
 
-def _template_and_pace(brief, days, trip, stays, hotel, extra=None):
+def _template_and_pace(brief, days, trip, stays, hotel, extra=None, hub=None):
+    hub = hub or (lambda k, nm: bool(HUB_WORDS.search(nm)))
     """261210 대표 「지루하게 비슷한 게 반복되면 안 되고 · 여유를 원하면 빡빡하지 않게, 그 반대도 안 됨」.
     ① 가운데 날 3일 이상이 같은 장소 종류 순서(틀) ② 손님 속도와 어긋난 하루 장소 수."""
     kinds = dict(extra or {})   # 팩 장소 종류(compose 보고서 place_kinds) — 팩 도시도 같은 틀 점검(261210 독립 검증)
@@ -307,7 +315,7 @@ def _template_and_pace(brief, days, trip, stays, hotel, extra=None):
     for i, d in enumerate(days):
         if not (0 < i < len(days) - 1):
             continue
-        ents = [(k, nm) for k, nm, _ in _entries(d) if not hotel(k, nm) and not HUB_WORDS.search(nm)
+        ents = [(k, nm) for k, nm, _ in _entries(d) if not hotel(k, nm) and not hub(k, nm)
                 and kinds.get(k) not in PASS_KINDS]
         sig = tuple(kinds.get(k) or '?' for k, _ in ents)
         if len(sig) >= 3 and '?' not in sig:

@@ -67,12 +67,31 @@ def measure(html):
     return {'visible_chars': max(0, len(_txt(root)) - cut), 'appendix_chars': app, 'figures': figs_all, 'sections': rows}
 
 
-def problems(m, ndays=None):
-    """분량 기준을 넘는 것 → [(항목, 통과, 설명)]. 그림 하한은 날 수에 비례(figures_range)."""
+def problems(m, ndays=None, text_cards=0):
+    """분량 기준을 넘는 것 → [(항목, 통과, 설명)]. 그림 하한은 날 수에 비례(figures_range).
+    text_cards = 서버가 맞는 그림이 없어 글 카드로 둔 칸 수(추운 날 코디 · 국내 요리) — 그만큼 하한을 낮춤(표지 1 + 지도 N 아래로는 아님).
+    (261212 독립 검증 v1: 1월 평창 · 거제에서 서버가 스스로 그림을 거른 탓에 「분량: 그림」 점검이 실패로 채팅 답에 실림)"""
     v, a, f = m['visible_chars'], m['appendix_chars'], m['figures']
     lo, hi = figures_range(ndays)
+    if text_cards and ndays:
+        lo = max(min(lo, 1 + ndays), lo - int(text_cards))
     return [
         ('분량: 보이는 본문 %s자 이하' % format(MAX_VISIBLE, ','), v <= MAX_VISIBLE, '%s자' % format(v, ',')),
         ('분량: 접힌 부록 %s자 이하' % format(MAX_APPENDIX, ','), a <= MAX_APPENDIX, '%s자' % format(a, ',')),
         ('분량: 그림 %d~%d장' % (lo, hi), lo <= f <= hi, '%d장' % f),
     ]
+
+
+def text_cards(plan):
+    """서버가 그림 대신 글 카드로 둔 칸 수 — 코디(맞는 그림 없음 · look_given) · 요리 이름이 있는데 비슷한 그림이 없는 끼니."""
+    b = ((plan or {}).get('compose') or {}).get('brief') or {}
+    n = 0
+    for d in b.get('days') or []:
+        if not isinstance(d, dict):
+            continue
+        if not d.get('look') and (d.get('look_given') or d.get('look_text')):
+            n += 1
+        for ml in d.get('meals') or []:
+            if isinstance(ml, dict) and ml.get('dish_name') and not ml.get('dish'):
+                n += 1
+    return n

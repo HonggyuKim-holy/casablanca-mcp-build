@@ -18,7 +18,7 @@ import re
 from ..caps import geo as capgeo, sun as capsun
 from . import itinerary
 from .packdata import fold
-from .text import tmin, hm, cut, dur
+from .text import tmin, hm, cut, dur, eun
 
 MAX_SIGNALS = 3
 MAX_CHANGES = 5
@@ -1935,7 +1935,7 @@ def _swap_out(B, i, targets, pd, mode, word=None):
         elif tk is None or (_cat(pd, tk) != 'stay' and not _open_at(pd, tk, t_first)):
             # 비 줄이 가리키는 곳을 일정에 넣을 수 없음 — 거짓 장소를 만들지 않고 그대로 둔 채 확인할 것을 적는다
             why_k = ('그 시각(%s)에 닫아' % gone[0]['t']) if tk is not None else '갈 곳이 정해지지 않아'
-            frags.append('%s → 그대로 · 차선책 「%s」은 %s ⏳ 현장 확인' % (' · '.join(names), cut(to, 24), why_k))
+            frags.append('%s → 그대로 · 차선책 「%s」%s %s ⏳ 현장 확인' % (' · '.join(names), cut(to, 24), eun(cut(to, 24)), why_k))
             gone = []
         else:
             same = [s for s in gone if s.get('p') == tk]

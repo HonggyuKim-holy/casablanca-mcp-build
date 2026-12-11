@@ -5,7 +5,8 @@ import re
 
 from . import itinerary
 from .text import (person_menus, esc, nw, bold_times, tmin, hm, dur, md, dow, dotted, mmdd_dot, cut, wrap_lines, money_range,
-                   won_range, DOW_EN, closed_days, closed_on, closed_ko, alt_is_text, meal_alt)
+                   won_range, DOW_EN, closed_days, closed_on, closed_ko, alt_is_text, meal_alt, PARTIAL_CLOSED_RX,
+                   closed_label, closed_none, MANY_SHOPS_RX)
 
 
 
@@ -30,6 +31,38 @@ def open_place(pd, p):
     return (p.get('kind_in') or p.get('kind')) in OPEN_KINDS or bool(OPEN_NAME.search(p.get('name') or ''))
 
 
+# 입장료를 따로 받지 않는 바깥 전망 · 바다 · 강 · 거리(국내는 산 · 국립공원도) — 「입장 ⏳」을 달지 않음. 표를 사는 곳(케이블카 · 스카이워크 ·
+# 전망대 · 정원 · 카약 …)은 그대로 ⏳(261212 독립 검증: 영금정 바닷가 정자 · 스페이스워크에 「입장 ⏳」 · 판마다 ⏳ 41–63개)
+FREE_VIEW_KINDS = {'view', 'sea', 'beach', 'river', 'lake', 'street'}
+PAID_RX = re.compile(r'케이블카|곤돌라|로프웨이|스카이워크|전망대|타워|정원|수목원|식물원|동굴|카약|크루즈|보트|유람선|투어|박물|미술|'
+                     r'cable|gondola|skywalk|tower|garden|cave|kayak|cruise|boat|tour', re.I)
+
+
+def free_view(pd, p):
+    """입장 칸을 비울 바깥 장소인가."""
+    if not p or p.get('price') or PAID_RX.search(str(p.get('name') or '')):
+        return False
+    k = p.get('kind_in') or p.get('kind')
+    return k in FREE_VIEW_KINDS or (bool(pd.cfg.get('domestic')) and k == 'mountain')
+
+
+def fare_once(cx, pd, mode):
+    """이동 줄 요금 칸 — 모르는 요금(「요금 ⏳」)은 수단마다 판에 한 번만(261212 독립 검증: 택시 줄마다 「요금 ⏳」 10번)."""
+    f = itinerary.fare(pd, mode)
+    if '⏳' not in f:
+        return f
+    seen = cx.__dict__.setdefault('fare_seen', set())
+    if mode in seen:
+        return ''
+    seen.add(mode)
+    return f
+
+
+def _fare_tail(cx, pd, mode):
+    f = fare_once(cx, pd, mode)
+    return (' · ' + f) if f else ''
+
+
 def _closed_today(place, date):
     """그날이 그 곳의 쉬는 날인가 → True · False · None(서수 휴무를 못 읽음) — 휴무 글에 든 요일을 모두 보고(「월요일 · 화요일」의 화요일도),
     「둘째 · 넷째 월요일」은 그 주차만(261211 독립 검증)."""
@@ -42,6 +75,15 @@ CLOSED_SAY = '⚠ %s(%s)은 쉬는 날 ⏳ 확인'
 CLOSED_UNSURE = '휴무 주차 ⏳ 확인'
 
 
+def closed_unsure(p):
+    """휴무를 단정하지 못한 날의 줄 — 한때만 쉬는 곳(「금요일 오전」)이면 그 말을 살림 · 아니면 주차를 못 읽은 것."""
+    c = scrub(str((p or {}).get('closed') or ''))
+    if PARTIAL_CLOSED_RX.search(c):
+        core = re.sub(r'\s+', ' ', re.sub(r'⏳|확인|휴무일?|휴관일?', ' ', c)).strip(' ·')
+        return '⚠ %s 쉴 수 있음 ⏳ 확인' % esc(cut(core, 16))
+    return CLOSED_UNSURE
+
+
 def closed_short(p, meal=False):
     """채팅 답 줄 끝의 쉬는 요일 — 「화요일 휴무」 · 적힌 게 ⏳ 이면 「⏳ 휴무일 확인」 · 끼니 곳인데 휴무를 모르면 「⏳ 휴무일 확인」
     (261212 독립 검증: 심사가 보는 채팅 본문에 정기휴일이 한 번도 안 나옴 · 대표 취지 「정기휴일 항상 확인 · 모르면 ⏳」)."""
@@ -49,11 +91,26 @@ def closed_short(p, meal=False):
         return ''
     c = scrub(str(p.get('closed') or '')).strip()
     if not c:   # 식당가 · 거리 · 골목 · 시장은 한 집이 아니라 휴무가 뜻이 없음
-        return '⏳ 휴무일 확인' if (meal and not re.search(r'식당가|거리|골목|시장|타운|단지|street|market|alley', str(p.get('name') or ''), re.I)) else ''
-    if '⏳' in c or not closed_ko(c):
-        return '⏳ 휴무일 확인' if ('⏳' in c or '확인' in c) else esc(cut(c, 16))
-    k = closed_ko(c)
-    return esc(cut(k if re.search(r'휴무|휴관|쉼', k) else k + ' 휴무', 20))
+        return '⏳ 휴무일 확인' if (meal and not MANY_SHOPS_RX.search(str(p.get('name') or ''))) else ''
+    if closed_none(c):   # 「없음(매일)」 · 「연중무휴」 → 「휴무 없음」(「없음(매일) 휴무」로 쉰다고 읽히던 것 · 261212 독립 검증 v1)
+        return '휴무 없음' + (' ⏳' if '⏳' in c else '')
+    hold = '⏳' in c
+    core = re.sub(r'\s*⏳\s*', ' ', c).strip()
+    if '확인' in c or PARTIAL_CLOSED_RX.search(c):
+        if re.search(r'[월화수목금토일]요일', c):   # 「금요일 오전 ⏳ 확인」은 요일째
+            return esc(cut(c, 20))
+        return '⏳ 휴무일 확인'
+    k = closed_ko(core)
+    if not k:
+        return '⏳ 휴무일 확인' if hold else esc(cut(c, 16))
+    # 요일이 든 휴무(「화요일 ⏳」)는 요일을 살림 — 「⏳ 휴무일 확인」으로 바꾸면 확인한 정기휴일이 본문에서 사라짐(261212 독립 검증 v1 루브르 · 이효석문학관)
+    k = closed_label(k)
+    return esc(cut(k if re.search(r'휴무|휴관|쉼', k) else k + ' 휴무', 24)) + (' ⏳' if hold else '')
+
+
+def closed_txt(v, n=20):
+    """판의 「휴무 …」 칸 글 — 쉬는 날 없음은 「없음」 · 이어진 요일은 「월–금요일」."""
+    return esc(cut(closed_label(scrub(str(v or ''))), n))
 
 
 def closed_say(p, date):
@@ -135,11 +192,29 @@ def season_fits(cx, sid, date, no=''):
     return True
 
 
-def _season_tags(cx, places, limit=2, date=None, no=''):
+_SEASON_STOP = {'철', '끝물', '제철', '성수기', '한창', '시작', '초입', '막바지', '무렵', '겨울', '봄', '여름', '가을', '이른', '늦은', '햇'}
+
+
+def _in_dish(e, need):
+    """제철 낱말이 끼니 글(요리 · 까닭 · 꼭 먹을 것)에 있나 — 「대방어」는 「방어」로도 · 「굴 철」의 굴은 「생굴」에도 ·
+    「완리 게 끝물」의 게는 「꽃무늬 게」(한 글자 낱말은 따로 선 말이거나 생 · 활 · 꽃 · 털 · 대 뒤)."""
+    ws = set(season_words(e)) | set(re.findall(r'[가-힣A-Za-z]+', ' '.join(str(e.get(k) or '') for k in ('short', 'name', 'h3'))))
+    for w in ws - _SEASON_STOP:
+        if len(w) == 1:
+            if re.search(r'(?<![가-힣])%s(?![가-힣])|(?:생|활|꽃|털|대|참|홍)%s(?![가-힣])' % (w, w), need):
+                return True
+        elif w in need or (len(w) >= 3 and w[1:] in need):
+            return True
+    return False
+
+
+def _season_tags(cx, places, limit=2, date=None, no='', need=None):
+    """장소의 제철 꼬리표. need(끼니 글)를 주면 그 글에 제철 낱말이 든 것만 — 밴댕이 끼니에 「🌿 순무」(같은 시장 제철)가
+    붙어 철 지난 음식에 제철 표시가 되던 것(261212 독립 검증 v2 강화 · 부산)."""
     seen = []
     for p in places:
         for sid in (p or {}).get('season') or []:
-            if sid not in seen and season_fits(cx, sid, date, no):
+            if sid not in seen and season_fits(cx, sid, date, no) and (need is None or _in_dish(cx.season_by.get(sid) or {}, need)):
                 seen.append(sid)
     return ''.join('<a class="tag" href="#%s">🌿 %s</a>' % (sid, esc(cx.season_short[sid])) for sid in seen[:limit])
 
@@ -325,7 +400,7 @@ def place_line(p, name):
             v = re.sub(r'\(.*?\)', '', v).strip()
             pre = '' if v.startswith('미쉐린') else pre
         if isinstance(v, str) and scrub(v):
-            parts.append(pre + esc(scrub(v)))
+            parts.append(pre + (closed_txt(v, 40) if k == 'closed' else esc(scrub(v))))
     return ' · '.join(parts)
 
 
@@ -401,7 +476,9 @@ def build_day(cx, i):
             lad.append('<tr><td>%s</td><td>%s 도착 = 해 진 뒤 %d분 · 박명 끝 %s까지</td></tr>' % (si['ts'], esc(cut(si['name'], 16)), a - ss, sun['civil_dusk']))
         else:
             lad.append('<tr><td>%s</td><td>%s 도착은 박명 끝 %s 뒤 — 야경 장면</td></tr>' % (si['ts'], esc(cut(si['name'], 16)), sun['civil_dusk']))
-            cx.warn('%d일: %s 도착 %s 이 박명 끝 %s 뒤' % (n, cut(si['name'], 12), si['ts'], sun['civil_dusk']))
+            if not re.search(r'야경|밤|불빛|조명|야시장|라이트|등불|등롱|연등|랜턴|반딧불|일루미네이션|별빛|별 보|불꽃|night|lights|lantern|firefl|illumin', '%s %s %s' % (si['name'], si.get('note') or '', day.get('big') or ''), re.I):
+                # 야경 · 밤 장면이면 판의 「야경 장면」 한 줄로 충분(261212 독립 검증 v1 부산 광안대교 야경이 손님 경고로)
+                cx.warn('%d일: %s 도착(%s)이 박명 끝 %s 뒤' % (n, cut(si['name'], 12), si['ts'], sun['civil_dusk']))
     _early_sunset(cx, n, day, items, sun)
     side_html.append('<h3>경계 조건</h3><table class="ladder"><tbody>%s</tbody></table>' % ''.join(lad))
     if moves:
@@ -451,7 +528,7 @@ def build_day(cx, i):
         mk0 = itinerary.mode_ko(pd, lead['mode'])
         rows.append({'kind': 'mv', 'time': hm(lead['dep']), 'time_note': '',
                      'what_html': '숙소 출발 ≈%s · %s → %s' % (hm(lead['dep']), esc(mk0), esc(items[0]['name'])), 'what_cls': '',
-                     'cost_html': '%s <span class="dur">≈%d분</span> · %s' % (esc(mk0), lead['minutes'], itinerary.fare(pd, lead['mode']))})
+                     'cost_html': '%s <span class="dur">≈%d분</span>%s' % (esc(mk0), lead['minutes'], _fare_tail(cx, pd, lead['mode']))})
     for j, it in enumerate(items):
         p = it['place']
         cat = (p or {}).get('cat')
@@ -485,18 +562,23 @@ def build_day(cx, i):
             if it['meal'] is None and cat in ('nature', 'sun', 'food', 'landmark'):   # 박물관 · 궁전 · 사원(landmark)의 휴무도(261211 독립 검증)
                 for k2, pre in (('hours', '시간 '), ('closed', '휴무 ')):
                     if isinstance(p.get(k2), str) and scrub(p[k2]):
-                        bits.append(pre + esc(cut(scrub(p[k2]), 40)))
+                        bits.append(pre + (closed_txt(p[k2], 40) if k2 == 'closed' else esc(cut(scrub(p[k2]), 40))))
             if bits:
                 what += '<br/><span class="hist">%s</span>' % ' · '.join(bits)
         if it.get('late_t') is not None:   # 앞 구간 이동 분으로는 이 시각에 못 닿음 — 손님 판에 틀린 시각을 그대로 두지 않음(261211 독립 검증)
             what += ' <b>⚠ 이동 시간으로는 ≈%s 도착 — 시각 확인</b>' % hm(it['late_t'])
-        shut = _closed_today(p, date) if (p and it['meal'] is None) else False
-        if shut:   # 들르는 곳도 쉬는 날이면 그 줄에 ⚠ + 경고(끼니는 끼니 카드에서) · 서버가 첫 판에 한 번 되돌림
+        shut = _closed_today(p, date) if p else False
+        if shut and it['meal'] is not None:   # 끼니 곳이 쉬는 날도 일정 줄(채팅 본문)에 ⚠ — 경고는 끼니 카드에서 한 번(261212 독립 검증 v2 강화풍물시장)
+            what += ' <b>%s</b>' % closed_say(p, date)
+        elif it['meal'] is not None:
+            shut = False
+        elif shut:   # 들르는 곳도 쉬는 날이면 그 줄에 ⚠ + 경고(끼니는 끼니 카드에서) · 서버가 첫 판에 한 번 되돌림
             what += ' <b>%s</b>' % closed_say(p, date)
             cx.warn('%d일 %s: %s(%s)은 휴무일' % (n, it['name'], md(date), dow(date)))
         elif shut is None:
-            what += ' <b>%s</b>' % CLOSED_UNSURE
-            cx.warn('%d일 %s: 휴무 「%s」의 주차를 못 읽음 — %s(%s) 여는지 확인' % (n, it['name'], cut(str(p.get('closed')), 20), md(date), dow(date)))
+            what += ' <b>%s</b>' % closed_unsure(p)
+            cx.warn('%d일 %s: 휴무 「%s」%s — %s(%s) 여는지 확인' % (n, it['name'], cut(str(p.get('closed')), 20),
+                                                          '' if PARTIAL_CLOSED_RX.search(str(p.get('closed'))) else '의 주차를 못 읽음', md(date), dow(date)))
         if cat == 'stay' and '체크인' in it['note']:
             ck_ = pd.cfg.get('checkin_check', '')
             if len(set(cx.brief['trip'].get('stay') or [])) <= 1:   # 숙소 한 곳 — 「숙소를 옮기는 날」 줄은 뜻이 없음(261211 독립 검증 4차 여수 1박)
@@ -516,7 +598,7 @@ def build_day(cx, i):
                 pend.append('%s 가격대' % cut(it['name'], 14))
             if p and not p.get('booking') and not open_place(pd, p) and book_pill(cx, p, ml):   # 국밥 · 빵집 · 찻집은 아님
                 pend.append('%s 예약 방식' % cut(it['name'], 14))
-        elif cat in ('nature', 'sun') and not (p or {}).get('price') and not open_place(pd, p):
+        elif cat in ('nature', 'sun') and not (p or {}).get('price') and not open_place(pd, p) and not free_view(pd, p):
             cost.append('입장 ⏳')
         cl = '' if (shut or shut is None or not p) else closed_short(p, it['meal'] is not None and not open_place(pd, p) and p.get('cat') == 'food')
         rows.append({'kind': 'stay', 'time': it['ts'], 'time_note': tn, 'what_html': what, **({'closed': cl} if cl else {}),
@@ -540,7 +622,7 @@ def build_day(cx, i):
                            % (esc(zh0), esc(cut(nxt['name'], 16)), josa_ro(cut(nxt['name'], 16))))
             rows.append({'kind': 'mv', 'time': hm(l['dep']) if l.get('dep') is not None else it['ts'], 'time_note': '',
                          'what_html': '%s → %s%s' % (esc(mk), esc(nxt['name']), say), 'what_cls': '',
-                         'cost_html': '%s <span class="dur">%s</span> · %s' % (esc(mk), esc(d), itinerary.fare(pd, l['mode']))})
+                         'cost_html': '%s <span class="dur">%s</span>%s' % (esc(mk), esc(d), _fare_tail(cx, pd, l['mode']))})
     if day.get('opt'):
         rows.append({'kind': 'opt', 'time': 'OPTION', 'time_note': '', 'what_html': esc(day['opt']), 'what_cls': '', 'cost_html': '—'})
     if day['move'] == 'car':
@@ -556,9 +638,12 @@ def build_day(cx, i):
             it['_j'] = j
             body.append(_meal(cx, n, i, date, day, it, k, prev))
     if not day.get('look') and day.get('look_text'):   # 맞는 그림이 없는 날(남성만 일행 등) — 구성원별 옷은 글 카드로 살린다(261210 B6)
-        body.append({'kind': 'html', 'html': '<div class="box"><b>우리 일행 코디</b><ul class="each">%s</ul>'
-                     '<span class="small">이 일행에 맞는 그림이 없어 글로만 적었습니다 · 그날 기온과 걷는 양 기준</span></div>'
-                     % ''.join('<li>%s</li>' % esc(x) for x in day['look_text'])})
+        solo = int(cx.brief['trip'].get('party') or 2) <= 1   # 혼자 여행은 「오늘 코디」(261212 독립 검증: 60대 혼자에 「우리 일행 코디」)
+        lt = day.get('look_text_title') or ''
+        body.append({'kind': 'html', 'html': '<div class="box lookt"><b>%s 코디</b>%s<ul class="each">%s</ul>'
+                     '<span class="small">%s 그림이 없어 글로만 적었습니다 · 그날 기온과 걷는 양 기준</span></div>'
+                     % ('오늘' if solo else '우리 일행', (' <span class="lt">%s</span>' % esc(cut(lt, 30))) if lt else '',
+                        ''.join('<li>%s</li>' % esc(x) for x in day['look_text']), '이 기온 · 장면에 맞는')})   # 실제 까닭(추위로 거름 · 가림 장소 등)과 맞게
     # ⑦ 장소 출처
     # ⑥-2 오늘 가는 곳 — 주소(한자) · 영업 · 전화 · 예약(팩 값 그대로 · 없으면 ⏳)
     cards, seen_c = [], set()
@@ -575,7 +660,7 @@ def build_day(cx, i):
         if scrub(p.get('hours') or ''):
             bits.append('영업 ' + nw(esc(scrub(p['hours']))))
         if p.get('closed'):
-            bits.append('휴무 ' + esc(cut(scrub(str(p['closed'])), 20)))
+            bits.append('휴무 ' + closed_txt(p['closed'], 24))
         if p.get('phone'):
             bits.append('📞 ' + nw(esc(p['phone'])))
         if p.get('booking'):
@@ -739,6 +824,12 @@ def _scene(cx, n, date, day, it, k, sun):
         look_col = '<h4>The Look — %s</h4><ul class="each">%s</ul>' % (head, ''.join('<li>%s</li>' % esc(x) for x in each))
         if party >= 2 and not by_person:
             look_col += '<p class="small">같은 옷이 아니라 같은 톤</p>'
+        from . import generic as _gn
+        nt_ = sum(1 for c in _gn.TONE_WORDS if c in each[0])
+        th_ = _gn.tone_hits(ent, each[0])
+        if nt_ and (not th_ or (th_ == 1 and nt_ >= 2)):   # 크림 스카프 하나만 겹쳐도 「맞음」으로 보던 것(261212 독립 검증 v1 통영 노을 · 청록 · 주황 그림)
+            # 일행 톤 색이 그림에 하나도 없음(추운 날 그림이 연어색 파카 한 벌뿐 · 261212 독립 검증 속초 네이비 · 그레이) — 그림은 두께 · 모양 예시라고 밝힘
+            look_col += '<p class="small">그림은 옷 두께 · 모양 예시 — 색은 위 일행 톤으로</p>'
         sh = each_shoes(each)
         c3 = '<h4>신발 먼저</h4><p class="shoe">%s</p>' % esc(sh or ('그림 예시 · ' + shoes if shoes else '일행 톤에 맞춘 편한 신발'))
         if extras:
@@ -799,7 +890,7 @@ def _meal(cx, n, i, date, day, it, k, prev_name):
             first += ' · ' + closed_say(p, date)
             cx.warn('%d일 %s: %s(%s)은 휴무일' % (n, it['name'], md(date), dow(date)))
         elif shut is None:
-            first += ' · ' + CLOSED_UNSURE
+            first += ' · ' + closed_unsure(p)
     fields.append({'k': '1순위', 'v': first})
     for who_, menu_ in person_menus(ml.get('why')):   # 한 사람만 못 먹는 음식 — 그 사람 메뉴를 메뉴 칸 옆에 따로
         fields.append({'k': '%s 메뉴' % esc(who_), 'v': esc(cut(menu_, 24))})
@@ -905,14 +996,15 @@ def _meal(cx, n, i, date, day, it, k, prev_name):
                                     '' if open_place(pd, ap) else book_pill(cx, ap, ml).strip())).rstrip(' ·') if ap else \
             ('<b>%s</b>%s' % (esc(ml['alt']), '' if '⏳' in ml['alt'] else ' ⏳ 확인 필요'))
         if ap:
-            extra = [esc(scrub(ap['address'])) if ap.get('address') else '', ('휴무 ' + esc(cut(scrub(str(ap['closed'])), 16))) if ap.get('closed') else '',
+            extra = [esc(scrub(ap['address'])) if ap.get('address') else '', ('휴무 ' + closed_txt(ap['closed'], 20)) if ap.get('closed') else '',
                      esc(clean_note(ap, 60, date=date, solstice=cx.is_solstice(date)))]
             extra = [x for x in extra if x]
             if extra:
                 v += '<br><span class="small">%s</span>' % ' · '.join(extra)
         fields.append({'k': '백업', 'v': v})
     blk = {'kind': 'meal', 'id': 'm%d' % k, 'variant': [], 'code': 'M%d' % k, 'title': esc(cut(title, 40)),
-           'tags_html': _season_tags(cx, [p], date=date, no=ml.get('no') or ''), 'relay': '' if short_name(prev_name) == short_name(it['name']) else esc('%s → %s' % (short_name(prev_name), short_name(it['name']))),
+           'tags_html': _season_tags(cx, [p], date=date, no=ml.get('no') or '', need=' '.join(
+               [str(title)] + [str(ml.get(k_) or '') for k_ in ('dish', 'why', 'name')] + [str(x) for x in (ml.get('must') or [])])), 'relay': '' if short_name(prev_name) == short_name(it['name']) else esc('%s → %s' % (short_name(prev_name), short_name(it['name']))),
            'fields': fields, 'after_html': ''}
     if use_card:
         like = re.sub(r'^=\s*', '', dz.get('like') or '')
@@ -1019,21 +1111,27 @@ def _outside_hub(cx, it, word, other):
     return True
 
 
+def day_words(cx):
+    """(첫날 머리말, 끝날 머리말) — 당일치기는 둘 다 없음(261212 독립 검증: 하루 여행에 「첫날 07:00 … · 끝날 21:50 …」)."""
+    return ('', '') if cx.total == 1 else ('첫날 ', '끝날 ')
+
+
 def hub_ride_text(cx):
     """국내 · 교통편 칸 없음: 일정의 첫 · 끝 역 · 공항 · 터미널 시각으로 오가는 편을 적는다(261211 국내 첫 판 시험 #1).
     둘 다 없으면 None. 끝날 시각은 그곳에 닿는 시각이라 「도착 뒤 출발」로 적는다(탈 편 시각은 모름 → ⏳)."""
     a, z = edge_hubs(cx)
     if not a and not z:
         return None
+    d1, dz = day_words(cx)
     if a:   # 첫날 첫 역이 집 쪽 출발역(「용산역 · KTX 타고 전주로 출발」)이면 「도착」이 아니라 「출발」(261211 지적)
-        one = '첫날 %s %s %s' % (hm(a['t']), esc(a['name']), '출발' if _outside_hub(cx, a, '출발', '도착') else '도착')
+        one = '%s%s %s %s' % (d1, hm(a['t']), esc(a['name']), '출발' if _outside_hub(cx, a, '출발', '도착') else '도착')
     else:
-        one = '첫날 도착 시각 ⏳'
+        one = '%s도착 시각 ⏳' % d1
     if z:   # 끝날 마지막 역이 도시 밖(집 쪽 도착역)이면 「도착」 · 이동 분으로 못 닿는 시각이면 계산 시각(≈)으로
         zt = ('≈' + hm(z['late_t'])) if z.get('late_t') is not None else hm(z['t'])
-        two = '끝날 %s %s %s' % (zt, esc(z['name']), '도착' if _outside_hub(cx, z, '도착', '출발') else '도착 뒤 출발')
+        two = '%s%s %s %s' % (dz, zt, esc(z['name']), '도착' if _outside_hub(cx, z, '도착', '출발') else '도착 뒤 출발')
     else:
-        two = '끝날 출발 시각 ⏳'
+        two = '%s출발 시각 ⏳' % dz
     return '%s · %s(예정 · 표는 ⏳)' % (one, two)
 
 
