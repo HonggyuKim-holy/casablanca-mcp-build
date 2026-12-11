@@ -40,8 +40,11 @@ def check(plan, pack_svgs=None, html=None, render_error=None, pack_dir=None):
     scenes = [b for d in days for b in _blocks(d, 'scene')]
     meals = [b for d in days for b in _blocks(d, 'meal')]
     no_look = [S(s.get('id')) for s in scenes if not (s.get('look') or s.get('look_card'))]
-    add('A8 장면 수 = 코디 카드 수', not no_look and len(scenes) > 0,
-        '장면 %d · 코디 그림 있는 장면 %d%s' % (len(scenes), len(scenes) - len(no_look), (' · 그림 없음: ' + ', '.join(no_look)) if no_look else ''))
+    # 남성만 일행은 그림 대신 글 코디 카드(「우리 일행 코디」 · 261210 B6)라 장면 지면이 없다 — 그 글 카드도 코디 카드로 센다(261211 안동 · 후쿠오카 부자 판 「장면 0」)
+    text_looks = sum(1 for d in days for b in _blocks(d, 'html') if '우리 일행 코디' in S(b.get('html')))
+    add('A8 장면 수 = 코디 카드 수', not no_look and (len(scenes) > 0 or text_looks > 0),
+        '장면 %d · 코디 그림 있는 장면 %d%s%s' % (len(scenes), len(scenes) - len(no_look), (' · 글 코디 %d' % text_looks) if text_looks else '',
+                                         (' · 그림 없음: ' + ', '.join(no_look)) if no_look else ''))
     for d in days:
         did = S(d.get('id'))
         add('A12 %s 그림 지도' % did, any(t.get('map') or t.get('map_spec') for t in _blocks(d, 'daytop')))
@@ -52,7 +55,7 @@ def check(plan, pack_svgs=None, html=None, render_error=None, pack_dir=None):
         add('A23 %s 비용 칸' % did, bool(_blocks(d, 'cost')))
     bad_meals = [S(m.get('id')) for m in meals
                  if not any('1순위' in S(D(f).get('k')) for f in L(m.get('fields')))
-                 or not any('Must' in S(D(f).get('k')) for f in L(m.get('fields')))]
+                 or not any(('Must' in S(D(f).get('k')) or S(D(f).get('k')) == '메뉴') for f in L(m.get('fields')))]   # 국내 판은 「메뉴」 칸(261211 시험판 1: 끼니 카드 전부 「빠짐」)
     add('A16~A18 끼니 카드(1순위 · Must Order)', len(meals) > 0 and not bad_meals,
         '끼니 %d%s' % (len(meals), (' · 빠짐: ' + ', '.join(bad_meals)) if bad_meals else ''))
     if pack_dir:   # 팩 catalog 가 있어야 볼 수 있는 것(그림 = 글)
@@ -104,7 +107,8 @@ def summary(plan):
     """채팅 답에 넣을 짧은 요약(링크가 안 열려도 기능 확인용)."""
     strip = lambda s: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', S(s))).strip()
     lines = [strip(D(D(plan).get('meta')).get('title'))]
+    from .compose.text import ko_date_line
     for d in _days(plan):
-        lines.append('· %s — %s (%s) · 장면 %d · 끼니 %d' % (strip(d.get('date_line')), strip(d.get('title')), strip(d.get('mood')),
+        lines.append('· %s — %s (%s) · 장면 %d · 끼니 %d' % (ko_date_line(strip(d.get('date_line'))), strip(d.get('title')), strip(d.get('mood')),
                                                        len(_blocks(d, 'scene')), len(_blocks(d, 'meal'))))
     return '\n'.join(lines)

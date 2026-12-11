@@ -438,8 +438,17 @@ def _hue_style(c):
     return ' style="filter:hue-rotate(%ddeg)"' % h if isinstance(h, int) and not isinstance(h, bool) and h and -40 <= h <= 40 else ''
 
 
-def cover_overlay(pack, c, lay):
-    """표지 위 HTML 글자 한 벌(desk · mob). cover 에 글 칸이 하나도 없으면 빈 문자열(옛 기획 그대로)."""
+_DOT_GAP = re.compile(r' (·)(?= )')
+
+
+def _keep_dot(h):
+    """「 · 」 앞 공백을 붙는 공백으로 — 가운뎃점이 줄 맨 앞에 오지 않게(261211 Casa Pen 휴대폰 표지). 태그 안은 건드리지 않음."""
+    return re.sub(r'(<[^>]*>)|' + _DOT_GAP.pattern, lambda m: m.group(1) or '&nbsp;' + m.group(2), h)
+
+
+def cover_overlay(pack, c, lay, dot=False):
+    """표지 위 HTML 글자 한 벌(desk · mob). cover 에 글 칸이 하나도 없으면 빈 문자열(옛 기획 그대로).
+    dot=True(테마 제목 글꼴이 있는 판)면 큰 제목 · 부제의 「 · 」 앞을 붙는 공백으로."""
     if not any(c.get(k) for k in COVER_TEXT):
         return ''
     o = ['<div class="cv-txt cv-%s">' % lay]
@@ -454,9 +463,13 @@ def cover_overlay(pack, c, lay):
     head = SVG_SLOT.sub('', clean(c.get('headline_html'))) if c.get('headline_html') else ''  # 그림 자리표는 받지 않음
     if len(re.sub(r'<[^>]+>', '', head)) > MAX_COVER_FIELD:
         raise ValueError('cover.headline_html: 너무 김')
+    if dot and head:
+        head = _keep_dot(head)
     meta = []
     if _cv(c, 'title'):
-        meta.append('<p class="cv-title">%s</p>' % esc(_cv(c, 'title')))
+        meta.append('<p class="cv-title">%s</p>' % (_keep_dot(esc(_cv(c, 'title'))) if dot else esc(_cv(c, 'title'))))
+    if _cv(c, 'concept'):   # 여행별 테마 콘셉트 한 줄(261211) — 칸이 없으면 아무것도 안 넣음
+        meta.append('<p class="cv-concept">%s</p>' % _keep_dot(esc(_cv(c, 'concept')[:80])))
     if _cv(c, 'dates') or _cv(c, 'place_line'):
         meta.append('<p class="cv-dates"><span class="cv-d">%s</span>%s</p>'
                     % (esc(_cv(c, 'dates')), '<span class="cv-pl">%s</span>' % esc(_cv(c, 'place_line')) if _cv(c, 'place_line') else ''))
@@ -561,6 +574,31 @@ def _rev_targets(plan, items):
     return chg, tops
 
 
+# ---------------------------------------------------------------- 여행별 테마(plan.theme · 261211)
+# {vars: {night-river|river-silt|tamsui-dusk|guanyin-violet: '#RRGGBB'}, font: 판에 실린 제목 글꼴} — 칸이 없으면 빈 문자열(판 불변).
+# 렌더도 직접 다시 거른다(render_plan 으로 기획을 바로 줄 수 있음): 정한 변수 이름 · 6자리 색 · 판 fonts.css 에 실린 제목 글꼴만.
+THEME_VARS = ('night-river', 'river-silt', 'tamsui-dusk', 'guanyin-violet')
+THEME_CONCEPT_CSS = ('.cv-concept{font-family:var(--f-kr);opacity:.85;text-wrap:balance}'
+                     '.cv-desk .cv-concept{font-size:calc(var(--u) * 16);line-height:1.3;margin-bottom:calc(var(--u) * 10)}'
+                     '.cv-mob .cv-concept{font-size:calc(var(--u) * 19);line-height:1.35;margin-bottom:calc(var(--u) * 10)}')
+
+
+def theme_css(pack, plan):
+    from .compose import theme as _th
+    t = D(plan.get('theme'))
+    out = []
+    v = D(t.get('vars'))
+    decl = ['--%s:%s' % (k, S(v.get(k))) for k in THEME_VARS if re.match(r'^#[0-9A-Fa-f]{6}$', S(v.get(k)))]
+    if decl:
+        out.append(':root{%s}' % ';'.join(decl))
+    f = S(t.get('font'))
+    if f and f in _th.title_fonts(pack.dir):
+        out.append(".cv-head{font-family:'%s',var(--f-kr);font-weight:%d}" % (f, _th.title_weight(pack.dir, f)))
+    if S(D(plan.get('cover')).get('concept')).strip():
+        out.append(THEME_CONCEPT_CSS)
+    return '\n'.join(out)
+
+
 def render(plan, packs_dir):
     if not isinstance(plan, dict):
         raise ValueError('plan 은 JSON 객체여야 함')
@@ -583,7 +621,9 @@ def render(plan, packs_dir):
         js = json.dumps(plan['art_brief'], ensure_ascii=False, indent=2)
         js = js.replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
         o.append('<script type="application/json" id="art-brief">\n%s\n</script>' % js)
-    o.append('<style>\n%s\n%s\n%s\n</style>\n</head>\n<body>' % (pack.fonts(), pack.css(), FIXED_CSS if rv is None else FIXED_CSS + REV_CSS))
+    tcss = theme_css(pack, plan)
+    o.append('<style>\n%s\n%s\n%s\n</style>\n</head>\n<body>' % (pack.fonts(), pack.css(), (FIXED_CSS if rv is None else FIXED_CSS + REV_CSS)
+                                                                  + ('\n' + tcss if tcss else '')))
     nav = ['<nav class="trackbar" aria-label="날짜로 바로 가기">', '  <span class="lbl">%s</span>' % esc(plan.get('nav_label'))]
     for n in L(plan.get('nav')):
         n = D(n); h = S(n.get('href'))
@@ -593,9 +633,10 @@ def render(plan, packs_dir):
     o.append('\n'.join(nav))
     band_at = len(o)   # 띠 자리 — nav 뒤 · 표지 앞(문서 안 id 를 다 안 뒤에 끼운다)
     c = D(plan.get('cover'))
+    dot = bool(S(D(plan.get('theme')).get('font')))
     o.append('\n<header class="cover" id="cover">\n  <h1 class="sr">%s</h1>\n  <div class="c-desk">%s%s</div>\n  <div class="c-mob">%s%s</div>\n</header>\n<script>%s</script>'
-             % (esc(c.get('sr_title') or m.get('title')), cover_svg(pack, c, 'svg_desk'), cover_overlay(pack, c, 'desk'),
-                cover_svg(pack, c, 'svg_mob'), cover_overlay(pack, c, 'mob'), COVER_JS_BODY))
+             % (esc(c.get('sr_title') or m.get('title')), cover_svg(pack, c, 'svg_desk'), cover_overlay(pack, c, 'desk', dot),
+                cover_svg(pack, c, 'svg_mob'), cover_overlay(pack, c, 'mob', dot), COVER_JS_BODY))
     for i, s in enumerate(L(plan.get('sections'))):
         s = D(s); t = s.get('type'); path = 'sections[%d]' % i
         if t == 'day':

@@ -145,8 +145,7 @@
    "sources": [
     "https://info.flightmapper.net/flight/EVA_Air_BR_155",
     "https://info.flightmapper.net/flight/EVA_Air_BR_156",
-    "https://info.flightmapper.net/flight/China_Airlines_CI_260",
-    "https://www.mandarinoriental.com/en/taipei/songshan"
+    "https://info.flightmapper.net/flight/China_Airlines_CI_260"
    ],
    "note": "김포↔쑹산 직항. 12/18(금) BR155 13:50→15:35 · 12/22(화) BR156 14:30→18:00(화요일 오전 편 없음). 출발 택시 할증 NT$50은 원 출처 재확인 못 함(⚠). 항공사 공식 예약 화면 재확인 ⏳.",
    "used_in": {
@@ -364,7 +363,6 @@
     }
    ],
    "sources": [
-    "https://guide.michelin.com/en/taipei-region/taipei/restaurant/ya-ge",
     "https://www.mandarinoriental.com/en/taipei/songshan",
     "https://guide.michelin.com/en/hotels-stays/taipei/mandarin-oriental-taipei-7573"
    ],
@@ -447,7 +445,7 @@
    "sources": [
     "https://www.mandarinoriental.com/en/taipei/songshan/dine"
    ],
-   "note": "v5 M6 「카페 이름·시간은 호텔 안내로 재확인 ⏳」. 호텔 식음 페이지 본문 추출 실패(F37).",
+   "note": "v5 M6 「카페 이름·시간은 호텔 안내로 재확인 ⏳」.",
    "used_in": {
     "scenes": [
      "s7p"

@@ -182,6 +182,9 @@ def problems(plan, pack_dir, pack_city=None, force=False):
 FORBIDDEN_WORDS = ('견본', '스타일 팩', '팩 서체', '렌더러', 'MCP', '운영자', '무료 등급', '편집장', '화풍 잠금',
                    '가정 편', '분모 제외', '반대 결', '릴레이')
 _OPS = re.compile(r'(?<![A-Za-z])ops(?![A-Za-z])')
+# 헌법 제8조의2(만드는 과정은 보이지 않는다) — 자리표시(TBD 등 · 밑줄 빈칸은 손님이 적는 칸이라 제외) · 작업 경로 · 내부 번호(의뢰 카드 Q · 검수 K) · 역할 이름(261210 F0 빈칸)
+_INTERNAL = re.compile(r'(?<![A-Za-z])(?:TBD|TODO|FIXME)(?![A-Za-z])|\b[A-Za-z]:[\\/](?:Users|work|tmp)|/(?:Users|home|tmp)/'
+                       r'|(?:의뢰|검수|점검)\s*(?:카드\s*)?[KQ]\d{2,3}(?!\d)|조판(?:팀|가)|게이트키퍼')   # Q · K 번호는 「의뢰 Q12 · 검수 K07」 꼴만(역 · 버스 번호 K08 · Q70 은 실제 이름)
 _MD = re.compile(r'(?<![\d/.])(1[0-2]|0?[1-9])/(3[01]|[12]\d|0?[1-9])(?![\d/])')
 _RANGE = re.compile(r'(?<![\d/.])(1[0-2]|0?[1-9])/(3[01]|[12]\d|0?[1-9])\s*[~–\-]\s*(3[01]|[12]\d|0?[1-9])(?![\d/:.])')
 _NTH = re.compile(r'(\d+)\s*일째')
@@ -226,6 +229,8 @@ def content_problems(plan):
                 out.append((where, '고객 화면 금지어 「%s」' % w))
         if _OPS.search(text):
             out.append((where, '고객 화면 금지어 「ops」'))
+        for m in _INTERNAL.finditer(re.sub(r'https?://\S+', ' ', text)):   # 출처 주소 안의 /home/ 은 경로가 아님
+            out.append((where, '고객 화면에 만드는 과정 흔적 「%s」' % m.group(0)[:20]))
         for m in _RANGE.finditer(text):
             if int(m.group(3)) < int(m.group(2)):
                 out.append((where, '거꾸로 된 날짜 범위 「%s」' % m.group(0)))

@@ -4,8 +4,44 @@ import datetime as _dt
 import re
 
 from .text import (esc, nw, md, ko_md, dow, dotted, mmdd_dot, add_days, cut, strip_tags, safe_inline, won, won_range,
-                   money_range, num, tmin, DOW_EN)
-from .day import booking_ko, place_sources, josa_ro, season_fits
+                   money_range, num, tmin, hm, DOW_EN, meal_alt)
+from .brief import MAX_DAYS_BUILT
+
+from . import itinerary
+
+from .day import booking_ko, place_sources, josa_ro, season_fits, by_air, ride_short, by_car, hub_ride_text, sun_mark, city_day, edge_hubs
+
+
+
+def time_gap(tz, date):
+    """서울과의 시차(출발일 정오 기준 · 서머타임 반영) → 「서울보다 9시간 늦음」 · 「서울과 같음」 · 모르면 ''(계산값 · 지어내지 않음)."""
+    import datetime as _dt
+    from zoneinfo import ZoneInfo
+    try:
+        z = ZoneInfo(str(tz))
+        t = _dt.datetime(date.year, date.month, date.day, 12)
+        mins = int((z.utcoffset(t) - ZoneInfo('Asia/Seoul').utcoffset(t)).total_seconds() // 60)
+        dst = bool(z.dst(t))
+    except Exception:
+        return ''
+    if mins == 0:
+        return '서울과 같음'
+    h, m = divmod(abs(mins), 60)
+    gap = ('%d시간' % h if h else '') + (' %d분' % m if m else '')
+    return '서울보다 %s %s%s' % (gap.strip(), '늦음' if mins < 0 else '빠름', ' · 서머타임' if dst else '')
+
+
+def _sun_glyph(mark):
+    """sun_mark('일출 06:58' · '일몰 17:21') → 「☀ 06:58」 · 「☾ 17:21」(해돋이 날은 일출 · 261211 독립 검증 4차 여수)."""
+    return ('☀ ' if mark.startswith('일출') else '☾ ') + mark.split(' ', 1)[-1]
+
+
+def _stay_booking(pd, keys):
+    """숙소 예약 칸 — 국내는 같은 말(「예약 방식 ⏳」)을 숙소마다 겹쳐 찍지 않는다(261211 ⑪ 제주 · 순천담양)."""
+    vals = [cut(booking_ko(pd.places[k].get('booking')) or '예약 방식 ⏳', 30) for k in keys]
+    if pd.cfg.get('domestic'):
+        vals = list(dict.fromkeys(vals))
+    return ' · '.join(vals)
 
 
 def _span_end(cx):
@@ -47,6 +83,8 @@ def front(cx):
     si = cx.sun_item(star - 1)
     sp = (si or {}).get('place') or {}
     zh_star = sp.get('zh') or pd.cfg.get('city_zh')
+    if pd.cfg.get('domestic') and re.search(r'[\u3400-\u9fff\uf900-\ufaff]', zh_star or ''):   # 국내 판 표지엔 한자 표기를 쓰지 않음(261211)
+        zh_star = pd.cfg.get('city_zh')
     areas = []
     order = [star - 1] + [i for i in range(N) if i != star - 1]
     for i in order:
@@ -75,13 +113,15 @@ def front(cx):
         'sun_line': '☀ %s · ☾ %s · 낮 %dh %02dm' % (s0['sunrise'], s0['sunset'], dl // 60, dl % 60),
         'scene_line': '%s %s · %s %s · ↓ SIDE %s' % (mmdd_dot(cx.dates[star - 1]), DOW_EN[cx.dates[star - 1].weekday()], zh_star,
                                                      (si or {}).get('name') or '', side),
-        'edition': '%s-%02d%02d · 33⅓ R.P.M. · 첫 판 · %s' % (pd.cfg.get('city_code'), d0.month, d0.day, cx.today),
+        'edition': ('첫 판 · %s' % cx.today) if _abroad(pd) else '%s-%02d%02d · 33⅓ R.P.M. · 첫 판 · %s' % (pd.cfg.get('city_code'), d0.month, d0.day, cx.today),
         'badge': badge, 'record_time': ssun['sunset'],
         'record_arc': 'SIDE %s · TRACK %d · %s %s · %s · 33⅓ R.P.M. ·' % (side, star, mmdd_dot(cx.dates[star - 1]), DOW_EN[cx.dates[star - 1].weekday()], zh_star),
         'seal': 'PRIVATE PRESSING · %s · %02d%02d ·' % (pd.cfg.get('city_en'), d0.month, d0.day),
     })
     if pd.meta.get('generic'):
         cover['city_mark'] = city_mark(cx)
+    if (getattr(cx, 'theme', None) or {}).get('concept'):   # 여행별 테마 콘셉트 한 줄(261211) — 제목 아래 작은 줄
+        cover['concept'] = cx.theme['concept']
     art = {'pack': ('공용 그림 · %s %s' if pd.meta.get('generic') else '오리지널 · %s %s') % (city, pd.meta.get('month')), 'fonts': pd.meta.get('fonts'), 'palette': pd.meta.get('palette')}
     return meta, nav, cover, art
 
@@ -171,22 +211,30 @@ def back(cx):
     if b['dropped']:
         lead += ' 이 판은 앞 %d일(%s–%s)을 자세히 짰습니다 — 그 뒤 날: %s.' % (
             N, md(cx.dates[0]), md(cx.dates[-1]), esc(' · '.join(cut(t, 16) for t in b['dropped'])))
-    tracks = ''.join('<li><span class="tn">%d</span><span class="tt"><a href="#d%d">%s</a><small>%s</small></span><span class="tm">%s %s · ☾ %s</span></li>'
-                     % (i + 1, i + 1, esc(d['title']), esc(cut(d['big'], 50) + ((' — ' + cut(d['mood'], 30)) if d['mood'] else '')), md(cx.dates[i]), dow(cx.dates[i]), cx.sun[i]['sunset'])
+    tracks = ''.join('<li><span class="tn">%d</span><span class="tt"><a href="#d%d">%s</a><small>%s</small></span><span class="tm">%s %s · %s</span></li>'
+                     % (i + 1, i + 1, esc(d['title']), esc(cut(d['big'], 50) + ((' — ' + cut(d['mood'], 30)) if d['mood'] else '')), md(cx.dates[i]), dow(cx.dates[i]),
+                        _sun_glyph(sun_mark(cx, i)))
                      for i, d in enumerate(b['days']))
     asm = '<span class="tag as">⚠ 가정</span>'
     visits = esc(trip['visits']) if trip['visits'] else '처음 %s' % asm
+    dom = pd.cfg.get('domestic')
+    t0 = cx.items[0][0]['ts'] if cx.items and cx.items[0] else ''
     if trip['flights']:
         fl = ' · '.join(esc(x) for x in (trip['flights']['out'], trip['flights']['back']) if x)
-    else:
-        fl = '미정 — 첫날 오후 도착 · 마지막 날(%s) 오후 출발로 가정 %s · 편명 ⏳' % (md(cx.end_date), asm)
-    stay = _stay_line(cx) + ((' ' + asm) if trip['stay_assumed'] else '')
+    elif dom and by_car(cx):   # 국내 자차: 오가는 편이 없다 — 집에서 떠나는 시각만 모름(첫 줄이 「출발」이면 그 시각 · 261211 독립 검증 4차 아산)
+        it0 = cx.items[0][0] if cx.items and cx.items[0] else None
+        fl = ('자차 — %s %s 출발' % (esc(t0), esc(it0['name']))) if (it0 and t0 and re.search(r'출발', it0.get('note') or '')) else '자차 — 출발 시각 ⏳'
+    elif city_day(cx):         # 국내 당일 · 시내만 — 도시 사이 교통편이 없음
+        fl = '시내 지하철 · 버스 — 교통카드'
+    else:                      # 「첫날 오후 도착」을 짓지 않고 일정의 첫 · 끝 역 · 공항 · 터미널 시각을 쓴다(국내 · 해외 같은 함수)
+        fl = _ride_assumed(cx, asm)[0]
+    stay = _stay_line(cx) + ((' ' + asm) if (trip['stay_assumed'] and cx.total > 1) else '')   # 당일은 숙박 없음이 가정이 아님
     local = cx.local_cost()
     fx = pd.cfg.get('fx', {}).get('krw_per_unit')
     if trip['budget']:
-        bud = '%s · 추정 · 항공 ⏳ · 숙소 ⏳' % nw('약 ' + won_range(*trip['budget']))
+        bud = '%s · 추정 · %s ⏳%s' % (nw('약 ' + won_range(*trip['budget'])), ride_short(cx), ' · 숙소 ⏳' if cx.total > 1 else '')
     else:
-        bud = '항공·숙소 별도 ⏳'
+        bud = ('%s·숙소 별도 ⏳' % ride_short(cx)) if cx.total > 1 else '%s ⏳' % ride_short(cx)
     if local:
         bud += ' · 현지 비용 %s%s' % (nw(money_range(cx.sym, *local)), ('(≈ %s)' % won_range(local[0] * fx, local[1] * fx)) if fx else '')
     foods = []
@@ -201,10 +249,14 @@ def back(cx):
             if p and 'TO-BOOK' in (p.get('booking') or '') and p['name'] not in books:
                 books.append(p['name'])
     now = '📞 %s — <a href="#notes">예약 마감표</a>' % esc(' · '.join(books[:5])) if books else '<a href="#notes">예약 마감표</a>'
-    glance = [('동행', '%s · %s' % (esc(trip['who']), visits)),
-              ('날짜', '%s · %s%s' % (nw('%s(%s) – %s(%s)' % (d0.isoformat(), dow(d0), cx.end_date.strftime('%m-%d'), dow(cx.end_date))),
+    if re.fullmatch(r'\s*\d+\s*', str(trip['visits'] or '')):   # visits 에 수만 온 것(「· 1」)은 찍지 않는다(261211 국내 · 해외 첫 판 시험)
+        visits = ''
+    glance = [('동행', ('%s · %s' % (esc(trip['who']), visits)) if visits else esc(trip['who'])),
+              ('날짜', '%s · %s%s' % (nw(('%s(%s) – %s(%s)' % (d0.isoformat(), dow(d0), cx.end_date.strftime('%m-%d'), dow(cx.end_date)))
+                                         if cx.total > 1 else '%s(%s)' % (d0.isoformat(), dow(d0))),
                                      nights_days(cx), (' · 이 판은 앞 %d일' % N) if cx.total > N else '')),
-              ('항공', fl), ('숙소', stay), ('예산', bud),
+              *([('시차', time_gap(pd.cfg.get('tz'), d0))] if (not dom and pd.cfg.get('tz') and time_gap(pd.cfg.get('tz'), d0)) else []),
+              (_ride_word(cx), fl), ('숙소', stay), ('예산', bud),
               ('식사 흐름', ' → '.join(f for f in foods if f) or '⏳'),
               ('지금 할 일', now), ('비 오면', '날마다 비 판이 있습니다 — <a href="#alt">차선책</a>')]
     gl = ''.join('<dt>%s</dt><dd>%s</dd>' % (k, v) for k, v in glance)
@@ -233,8 +285,8 @@ def back(cx):
     h.append('<p class="small muted">%s</p>' % legend)
     assume = list(b['assume'])
     if not assume:
-        if not trip['flights']:
-            assume.append('항공 미정 → 첫날 오후 도착 · 마지막 날 오후 출발로 가정')
+        if not trip['flights'] and not (dom and (by_car(cx) or city_day(cx))):
+            assume.append(_ride_assumed(cx)[1])
         if trip['stay_assumed']:
             sl = strip_tags(_stay_line(cx))
             assume.append('숙소 미정 → %s%s 가정' % (sl, josa_ro(sl)))
@@ -352,8 +404,8 @@ def season(cx):
         items.append('<div class="sz" id="%s"><h3>%s</h3><p>%s</p><details class="src"><summary>출처</summary>%s</details></div>'
                      % (e['id'], h3, text, esc(e.get('src', ''))))
     N = len(cx.dates)
-    html = ('<div class="kick">Obi Notes · 이 시기 이 땅에서만</div>\n<h2 class="sheet-title">이 %d일에만 있는 것</h2>\n<p class="lead">%s</p>\n<div class="sz-list">\n%s\n</div>'
-            % (N, pd.cfg.get('season_lead', ''), '\n'.join(items)))
+    html = ('<div class="kick">%s</div>\n<h2 class="sheet-title">이 %d일에만 있는 것</h2>\n<p class="lead">%s</p>\n<div class="sz-list">\n%s\n</div>'
+            % ('이 시기 이 땅에서만' if _abroad(pd) else 'Obi Notes · 이 시기 이 땅에서만', N, pd.cfg.get('season_lead', ''), '\n'.join(items)))
     unused = [e for e in pd.cfg.get('season', []) if e not in cx.season_list and e.get('text') and any(_in_range(d, e['from'], e['to']) for d in cx.dates)
               and not _avoided(cx, e)]
     app = []
@@ -370,15 +422,18 @@ def notes(cx):
     start = cx.dates[0]
     h = ['<div class="kick">LINER NOTES · 출발 전에 읽는 면</div>', '<h2 class="sheet-title">라이너 노트 — 예약 · 돈 · 짐 · 연락처</h2>']
     if b['dropped']:
-        h.append('<div class="box">그림 기획서는 5일까지입니다 — 그 뒤 날: %s. 다음 판에서 따로 짭니다.</div>' % esc(' · '.join(cut(t, 20) for t in b['dropped'])))
-    h.append('<div class="box asof"><b>기준 시각</b> — 이 판은 %s에 만들었습니다. 가게 영업·항공 시간표는 바뀔 수 있어 출발 전 다시 확인합니다.</div>'
-             % nw('%s(%s)' % (cx.today, dow(today))))
+        h.append('<div class="box">그림 기획서는 %d일까지입니다 — 그 뒤 날: %s. 다음 판에서 따로 짭니다.</div>' % (MAX_DAYS_BUILT, esc(' · '.join(cut(t, 20) for t in b['dropped']))))
+    # 국내: 「에」를 날짜 덩어리 안에 붙여 글만 뽑아 읽을 때 「(금) 에」로 벌어지지 않게(261211)
+    asof = nw('%s(%s)에' % (cx.today, dow(today))) if pd.cfg.get('domestic') else nw('%s(%s)' % (cx.today, dow(today))) + '에'
+    h.append('<div class="box asof"><b>기준 시각</b> — 이 판은 %s 만들었습니다. 가게 영업·%s 시간표는 바뀔 수 있어 출발 전 다시 확인합니다.</div>'
+             % (asof, ride_short(cx)))
     # 날짜별 한 줄 — 출발 전 전체 흐름(계산 값: 일몰 · 이동 횟수 · 걸음 추정)
     flow = []
     for i, d in enumerate(b['days']):
-        moves = sum(1 for l in cx.legs[i] if l and not l.get('same'))
-        flow.append('<tr><td class="nw"><a href="#d%d">%s</a></td><td>%s</td><td>%s</td><td class="nw">일몰 %s</td><td class="nw">이동 %d회 · ≈%s보</td></tr>'
-                    % (i + 1, ko_md(cx.dates[i]), esc(cut(d['title'], 24)), esc(cut(d['big'], 30)), cx.sun[i]['sunset'], moves, num(cx.steps[i])))
+        moves = itinerary.day_moves(cx.legs[i], cx.leads[i] if i < len(getattr(cx, 'leads', [])) else None)[0]
+
+        flow.append('<tr><td class="nw"><a href="#d%d">%s</a></td><td>%s</td><td>%s</td><td class="nw">%s</td><td class="nw">이동 %d회 · ≈%s보</td></tr>'
+                    % (i + 1, ko_md(cx.dates[i]), esc(cut(d['title'], 24)), esc(cut(d['big'], 30)), sun_mark(cx, i), moves, num(cx.steps[i])))
     h.append('<h3>날짜별 한 줄</h3><div class="tblwrap"><table class="grid-t mini"><thead><tr><th>날짜</th><th>트랙</th><th>큰 장면</th><th>해</th><th>움직임(추정)</th></tr></thead><tbody>%s</tbody></table></div>' % ''.join(flow))
     rows = []
 
@@ -386,10 +441,14 @@ def notes(cx):
         d = add_days(start, -days_before)
         return ('🔥', '오늘 바로') if d <= today else ('⚠' if (d - today).days <= 7 else '✅', cx.gen_date(d))
 
-    if not trip['flights']:
-        rows.append(('🔥', '<b>항공</b> — 아직 미정', '오늘 바로', '편명·시각이 정해지면 첫날·마지막 날을 다시 맞춥니다'))
-    else:
-        rows.append(('⚠', '<b>항공</b> %s' % esc(' · '.join(x for x in (trip['flights']['out'], trip['flights']['back']) if x)), '좌석 확인', '항공사 앱에서 시간표 재확인 ⏳'))
+    hub = hub_ride_text(cx) if (pd.cfg.get('domestic') and not trip['flights'] and not by_car(cx)) else None
+    if hub:   # 국내 · 일정에 역 · 공항 · 터미널 시각이 있으면 「아직 미정」이 아니라 그 시각에 맞는 표를 잡을 일
+        st, when = due(7)
+        rows.append((st, '<b>%s</b> %s' % (_ride_word(cx), hub), when, '항공사 앱에서 이 시각에 맞는 편 예매 ⏳' if _by_air(cx) else '코레일 · 버스 앱에서 이 시각에 맞는 표 예매 ⏳'))
+    elif not trip['flights'] and not by_car(cx) and not city_day(cx):   # 자차 · 시내 당일은 미리 정할 표가 없다
+        rows.append(('🔥', '<b>%s</b> — 아직 미정' % _ride_word(cx), '오늘 바로', '%s 정해지면 첫날·마지막 날을 다시 맞춥니다' % ('편명·시각이' if _by_air(cx) else '열차 · 버스 시각이')))
+    elif trip['flights']:
+        rows.append(('⚠', '<b>%s</b> %s' % (ride_short(cx), esc(' · '.join(x for x in (trip['flights']['out'], trip['flights']['back']) if x))), '좌석 확인', '항공사 앱에서 시간표 재확인 ⏳' if by_air(cx) else '코레일 · 버스 앱에서 시간표 재확인 ⏳'))
     stays = []
     for k in trip['stay']:
         if k not in stays:
@@ -397,7 +456,7 @@ def notes(cx):
     if stays and len(cx.dates) > 1:
         names = ' · '.join(esc(pd.places[k]['name']) for k in stays if k in pd.places)
         rows.append(('🔥' if trip['stay_assumed'] else '⚠', '<b>숙소</b> %s%s' % (names, ' — 가정' if trip['stay_assumed'] else ''), '오늘 바로' if trip['stay_assumed'] else '예약 확인',
-                     esc(' · '.join(cut(booking_ko(pd.places[k].get('booking')) or '예약 방식 ⏳', 30) for k in stays if k in pd.places))))
+                     esc(_stay_booking(pd, [k for k in stays if k in pd.places]))))
     seen = set()
     for i, d in enumerate(b['days']):
         for ml in d['meals']:
@@ -433,11 +492,22 @@ def notes(cx):
             '<li><b>%s</b> %s%s</li>' % (it['ts'], esc(it['name']), (' — ' + esc(it['note'])) if it['note'] else '') for it in first)))
     last = cx.items[-1] if len(cx.items) > 1 and cx.total == len(cx.items) else []   # 앞 5일만 찍은 긴 여행은 마지막 날이 아님
     if last:
-        h.append('<h3>마지막 날 흐름 — %s</h3><ol class="flow">%s</ol><p class="small">체크아웃 뒤 큰 짐은 숙소에 맡기고, 공항 가기 전에 찾습니다.</p>' % (ko_md(cx.dates[-1]), ''.join(
-            '<li><b>%s</b> %s%s</li>' % (it['ts'], esc(it['name']), (' — ' + esc(it['note'])) if it['note'] else '') for it in last[:6])))
+        h.append('<h3>마지막 날 흐름 — %s</h3><ol class="flow">%s</ol><p class="small">체크아웃 뒤 큰 짐은 숙소에 맡기고, %s 가기 전에 찾습니다.</p>' % (ko_md(cx.dates[-1]), ''.join(
+            '<li><b>%s</b> %s%s</li>' % (it['ts'], esc(it['name']), (' — ' + esc(it['note'])) if it['note'] else '') for it in last[:6]), '공항' if _by_air(cx) else '역 · 터미널'))
+        if by_car(cx):
+            h[-1] = h[-1].replace('체크아웃 뒤 큰 짐은 숙소에 맡기고, 역 · 터미널 가기 전에 찾습니다.', '체크아웃 때 큰 짐은 차에 실어 두고 가볍게 다닙니다.')
     chk = list(pd.cfg.get('leave_checklist', []))
+    if pd.cfg.get('domestic') and _by_air(cx):   # 국내: 비행기로 오갈 때만 탑승 신분증 줄(261211)
+        chk = ['신분증(숙소 체크인 · 비행기 탑승)' if x == '신분증(숙소 체크인)' else x for x in chk]
+    elif pd.cfg.get('domestic') and cx.total == 1:   # 국내 당일 · 숙박 없음 — 체크인 신분증 줄 없음(261211 독립 검증 4차 아산 · 서울)
+        chk = [x for x in chk if x != '신분증(숙소 체크인)']
     d1look = b['days'][0].get('look')
-    if d1look:
+    each1 = (d1look or {}).get('each') or next((d['look']['each'] for d in b['days'] if (d.get('look') or {}).get('each')), None)
+    if each1:   # 일행 한 세트 글의 신발(그림 신발이 일행 신발과 다름 · 261211 독립 검증 4차 인제 「코랄 트레일 운동화」)
+        from .day import each_shoes
+        if each_shoes(each1):
+            chk.append('%s — 신발 가방 맨 위' % each_shoes(each1))
+    elif d1look:
         from ..cards import _short
         shoes = _short(((pd.looks.get(d1look['card']) or {}).get('woman') or {}).get('shoes') or '')
         if shoes:
@@ -450,17 +520,18 @@ def notes(cx):
              for x in pd.cfg.get('money_boxes', [])]
     local = cx.local_cost()
     per = [(cx.dates[i], d['cost']) for i, d in enumerate(b['days'])]
-    boxes.append('<b>%d · 날짜별 현지 비용(추정)</b><table class="grid-t mini"><tbody>%s</tbody></table><span class="small">항공·숙소는 넣지 않았습니다. 금액이 없는 날은 ⏳.</span>'
-                 % (len(boxes) + 1, ''.join('<tr><td>%s</td><td class="nw">%s</td></tr>' % (ko_md(d), money_range(cx.sym, *c) if c else '⏳') for d, c in per)))
+    boxes.append('<b>%d · 날짜별 현지 비용(추정)</b><table class="grid-t mini"><tbody>%s</tbody></table><span class="small">%s·숙소는 넣지 않았습니다. 금액이 없는 날은 ⏳.</span>'
+                 % (len(boxes) + 1, ''.join('<tr><td>%s</td><td class="nw">%s</td></tr>' % (ko_md(d), money_range(cx.sym, *c) if c else '⏳') for d, c in per), ride_short(cx)))
+    tot = '1인 합계' if (pd.cfg.get('domestic') and trip['party'] == 1) else '동행 합계'   # 국내 혼자 여행은 「동행」이 아님(261211)
     if trip['budget'] or local:
-        rows2 = ['<tr><th>항공</th><td>⏳</td></tr>', '<tr><th>숙소</th><td>⏳</td></tr>']
+        rows2 = ['<tr><th>%s</th><td>⏳</td></tr>' % _ride_word(cx)] + (['<tr><th>숙소</th><td>⏳</td></tr>'] if cx.total > 1 else [])
         if local:
             rows2.append('<tr><th>현지 비용(날마다 합)</th><td class="nw">%s%s</td></tr>' % (money_range(cx.sym, *local), (' ≈ ' + won_range(local[0] * rate, local[1] * rate)) if rate else ''))
         boxes.append('<b>%d · 예산</b><br/>%s<table class="grid-t mini"><tbody>%s</tbody></table>'
-                     % (len(boxes) + 1, ('동행 합계 %s · 추정 · 근거: 일반 시세' % nw('약 ' + won_range(*trip['budget']))) if trip['budget'] else '동행 합계 ⏳', ''.join(rows2)))
+                     % (len(boxes) + 1, ('%s %s · 추정 · 근거: 일반 시세' % (tot, nw('약 ' + won_range(*trip['budget'])))) if trip['budget'] else '%s ⏳' % tot, ''.join(rows2)))
     h.append('<h3 id="money">돈</h3><div class="money-grid">%s</div>' % ''.join('<div class="box">%s</div>' % x for x in boxes))
     con = [list(r) for r in pd.cfg.get('contacts', [])]
-    for k in stays:
+    for k in (stays if cx.total > 1 else []):   # 당일 — 출발지(집)는 연락처가 아님
         p = pd.places.get(k)
         if p:
             con.append([esc(p['name']), esc(p.get('phone') or '⏳'), esc(p.get('address') or '예약 때 받기')])
@@ -480,10 +551,43 @@ def notes(cx):
             esc(pd.cfg.get('climate_mob') or pd.cfg.get('climate', {}).get('climate_mob', '')), esc(pd.cfg.get('climate', {}).get('climate_note', '')) if isinstance(pd.cfg.get('climate'), dict) else '',
             ''.join('<tr><td class="nw">%s</td><td>%s</td></tr>' % (ko_md(d), esc(w)) for d, w in wear))
     h.insert(len(h) - 1, pk)
-    app = [{'title': '들고 나고 — 반입 · 면세',
+    app = [] if pd.cfg.get('domestic') else [{'title': '들고 나고 — 반입 · 면세',   # 국내 여행엔 반입 · 면세 칸 없음
             'html': '<div class="box">%s</div>' % re.sub(r'\s*[✔✓]', '', pd.cfg.get('carry_rules', ''))}]
     return {'type': 'sheet', 'id': 'notes', 'cls': ['notes'], 'style': '', 'html': '\n'.join(h), 'appendix': app}
 
+
+
+def _by_air(cx):
+    return by_air(cx)
+
+
+def _ride_assumed(cx, asm=''):
+    """오가는 편이 없을 때 → (한눈 요약 줄 HTML, 가정 목록 글). 국내 · 해외 모두 일정의 첫 · 끝 역 · 공항 · 터미널 시각을 쓴다 —
+    해외만 「첫날 오후 도착 · 마지막 날 오후 출발」 고정 문구가 남아 08:00 공항 도착 판에도 찍히던 것(261212 독립 검증 아부다비 · 카헤티)."""
+    t0 = cx.items[0][0]['ts'] if cx.items and cx.items[0] else ''
+    if cx.pd.cfg.get('domestic'):
+        hub = hub_ride_text(cx)
+    else:   # 해외: 첫 공항 · 역은 늘 도착 · 끝 공항 · 역은 도착 뒤 출국(국내의 「집 쪽 역」 판단을 쓰지 않음)
+        a, z = edge_hubs(cx)
+        hub = None
+        if a or z:
+            one = ('첫날 %s %s 도착' % (hm(a['t']), esc(a['name']))) if a else '첫날 도착 시각 ⏳'
+            zt = (('≈' + hm(z['late_t'])) if z.get('late_t') is not None else hm(z['t'])) if z else ''
+            two = ('끝날 %s %s 도착 뒤 출발' % (zt, esc(z['name']))) if z else '끝날 출발 시각 ⏳'
+            hub = '%s · %s(예정 · %s ⏳)' % (one, two, '편명' if _by_air(cx) else '표')
+    if cx.pd.cfg.get('domestic'):
+        line = hub or ('미정 — 첫날 %s 첫 일정에 맞춰 도착으로 가정 %s · %s' % (esc(t0) or '⏳', asm, '편명 ⏳' if _by_air(cx) else '기차 · 버스 시각 ⏳'))
+    else:
+        tail = ' · 편명 ⏳' if _by_air(cx) else (' · 출발 시각 ⏳' if by_car(cx) else ' · 기차 · 버스 시각 ⏳')
+        line = ('미정 — %s %s' % (hub, asm)) if hub else \
+            ('미정 — 첫날 %s 첫 일정에 맞춰 도착 · 마지막 날(%s) 출발 시각 ⏳ %s%s' % (esc(t0) or '⏳', md(cx.end_date), asm, tail))
+    said = ('%s 편 미정 → 일정대로 %s' % (_ride_word(cx), strip_tags(hub))) if hub \
+        else '%s 미정 → 첫날 %s 첫 일정에 맞춰 도착으로 가정' % (_ride_word(cx), t0 or '⏳')
+    return line, said
+
+
+def _ride_word(cx):
+    return '항공' if _by_air(cx) else ('교통(자차)' if by_car(cx) else '교통(시내)' if city_day(cx) else '교통(기차 · 버스)')
 
 # ---------------------------------------------------------------- alt
 def alt(cx):
@@ -501,7 +605,9 @@ def alt(cx):
             if k not in sig:
                 sig.append(k)
     sig.sort(key=lambda k: (0 if k.startswith('비') else 1))
-    has_backup = [any(ml.get('alt') for ml in d['meals']) for d in b['days']]
+    dom = pd.cfg.get('domestic')
+    # 글 대안(한 사람 메뉴 · 조건 글)은 「식당 자리 없음」이 아님 — 그날 차선책과 같은 판단(meal_alt · 261211 독립 검증 3차 전주)
+    has_backup = [any((meal_alt(ml, pd.places, dom) or ('',))[0] == 'place' for ml in d['meals']) for d in b['days']]
     if any(has_backup) and '식당 자리 없음' not in sig:
         sig.append('식당 자리 없음')
     sig = sig[:8]
@@ -512,7 +618,9 @@ def alt(cx):
         for i, d in enumerate(b['days']):
             v = dict(d['alt']).get(k)
             if k == '식당 자리 없음' and not v:
-                alts = [(pd.places.get(ml['alt']) or {}).get('name') or ml['alt'] for ml in d['meals'] if ml.get('alt')]
+                alts = [(pd.places.get(ml['alt']) or {}).get('name') or ml['alt'] for ml in d['meals']
+                        if (meal_alt(ml, pd.places, dom) or ('',))[0] == 'place']
+
                 v = ' · '.join(alts)
             c = esc(v) if v else '—'
             if k.startswith('비') and v:
@@ -528,21 +636,66 @@ def alt(cx):
 DATA_NOTICE = '입력하신 여행 내용(요청 · 취향 · 바뀐 사항)은 더 나은 일정을 위해 저장해 활용합니다. 이름 · 연락처 · 여권 · 카드 번호 같은 식별 정보는 걸러 내고 저장합니다.'
 
 
+def _no_air(x):
+    """항공편이 없는 판: 「항공사」 → 「교통편」 · 받침이 없어지니 뒤 조사 「와」도 「과」로(「교통편와」 오류 261211)."""
+    return x.replace('항공사와', '교통편과').replace('항공사', '교통편').replace('항공 시간표', '교통 시간표')
+
+
+# 현지 글자(한자 · 가나)가 판에 있을 때만 실제로 쓰이는 서체 — 없으면 서체 줄에 올리지 않는다(261211 해외 첫 판 시험:
+# 방콕 · 시드니 · 뉴욕 판에 「Noto Serif TC 한자 · 가나」).
+HAN_ONLY_FONTS = ('Noto Serif TC', 'LXGW WenKai TC')
+
+
+def _font_line(c, han=True):
+    """서체 한 줄 — 설계한 서체의 원래 이름(굵기 숫자 뺌)과 라이선스만. 바꾼 이름(Casa …)은 내지 않는다.
+    han=False(판에 한자 · 가나가 없음)면 한자 · 가나에만 쓰이는 서체는 뺀다."""
+    names = []
+    for r in c.get('font_rows', []):
+        n = re.sub(r'(\s+[\d/]+)+$', '', str(r[1] if len(r) > 1 else '')).strip()
+        if n and not han and n in HAN_ONLY_FONTS:
+            continue
+        if n and n not in names:
+            names.append(n)
+    return ('글꼴: %s — 모두 SIL Open Font License 1.1' % ' · '.join(names)) if names else ''
+
+
+def theme_count(n):
+    from .theme import KO_COUNT
+    return KO_COUNT.get(n, str(n))
+
+
+def _abroad(pd):
+    """기본판 해외 판인가 — 손님 화면 정리(261211 해외 검증 ③)는 여기만 · 국내 판 · 완성 자료(타이베이)는 그대로."""
+    return bool(pd.meta.get('generic')) and not pd.cfg.get('domestic')
+
+
+ART_MAKING = ('매체', '빛', '구도')    # 그림 제작 지시(만드는 쪽 말) — 해외 판 크레딧에서 뺌
+
+
 def credits(cx):
     pd = cx.pd
     c = pd.cfg.get('credits', {})
-    ed = '첫 판 · %s — 출발 전 판. 고객 답%s이 오면 다음 판으로 고칩니다.' % (cx.today, '(<a href="#assume">가정 · 질문</a>)' if cx.has_assume else '')
-    rows = [('만든 곳', '<span class="wl-empty">(이름 · 로고 자리 — 비어 있음)</span>'), ('판', ed),
-            ('콘셉트 씨앗', esc(c.get('seed', ''))), ('그림 제작 방식', esc(c.get('making', '')))]
+    dom = pd.cfg.get('domestic')
+    abroad = _abroad(pd)
+    # 261211 국내 · 해외 첫 판 시험: 손님 말로 · 빈 「만든 곳」 자리 · 내부 점검표 · 서체 이름 바꿈 설명은 내지 않는다
+    ed = '첫 판 · %s — 출발 전에 만든 판입니다.%s' % (
+        cx.today, (' <a href="#assume">가정 · 질문</a>에 답을 주시면 다음 판에서 고칩니다.' if cx.has_assume else ' 바꿀 것을 알려 주시면 다음 판에서 고칩니다.'))
+    maker = (c.get('maker') or '').strip()
+    rows = ([('만든 곳', esc(maker))] if maker else []) + [
+        ('판', ed), ('콘셉트 씨앗', esc(c.get('seed', ''))), ('그림 제작 방식', esc(c.get('making', '')))]
+    th = getattr(cx, 'theme', None) or {}
+    fonts_line = _font_line(c, han=True if dom or th.get('font') in HAN_ONLY_FONTS else getattr(cx, 'han_used', True))   # 국내 판 서체 줄은 그대로(지금 동작 유지)
+    art_rows = [x for x in c.get('art_rows', []) if not (abroad and x and x[0] in ART_MAKING)]
+    concept_row = ('<tr class="th-concept"><th>콘셉트</th><td>%s</td></tr>' % esc(th['concept'])) if th.get('concept') else ''   # 테마 콘셉트는 손님 말 그대로(261211)
     h = ['<div class="kick">CREDITS · COLOPHON</div><h2 class="sheet-title">크레딧</h2>',
          '<div class="tblwrap"><table class="grid-t"><tbody>%s</tbody></table></div>' % ''.join('<tr><th>%s</th><td>%s</td></tr>' % r for r in rows),
          '<h3>Art Direction</h3><div class="tblwrap"><table class="grid-t"><tbody>%s</tbody></table></div>'
-         % ''.join('<tr><th>%s</th><td>%s</td></tr>' % (esc(a), esc(b_)) for a, b_ in c.get('art_rows', [])),
-         '<h3>서체</h3><div class="tblwrap"><table class="grid-t"><thead><tr><th>역할</th><th>설계한 서체</th><th>이 파일에 실은 것</th></tr></thead><tbody>%s</tbody></table></div><p class="small">%s</p>'
-         % (''.join('<tr><td>%s</td><td>%s</td><td>%s</td></tr>' % tuple(esc(x) for x in r) for r in c.get('font_rows', [])), esc(c.get('fonts_note', ''))),
-         '<h3>알려 드릴 것</h3><ul class="small">%s</ul>' % ''.join('<li>%s</li>' % x for x in c.get('notices', [])),
+         % (concept_row + ''.join('<tr><th>%s</th><td>%s</td></tr>' % (esc(a), esc(b_)) for a, b_ in art_rows)),
+         '<p class="small">%s</p>' % esc(fonts_line),
+         '<h3>알려 드릴 것</h3><ul class="small">%s</ul>' % ''.join('<li>%s</li>' % (x if by_air(cx) else _no_air(x)) for x in c.get('notices', [])),
          '<p class="small">%s</p>' % esc(DATA_NOTICE)]
-    pal = ''.join('<span class="sw" style="--c:%s">%s</span>' % (hx, esc(nm)) for hx, nm in c.get('palette', []))
+    pal_rows = th.get('palette') or c.get('palette', [])
+    pal = ''.join('<span class="sw" style="--c:%s">%s</span>' % (hx, esc(nm)) for hx, nm in pal_rows)
     src_rows = []
     seen = set()
     for its in cx.items:
@@ -554,9 +707,13 @@ def credits(cx):
             u = place_sources(p, cx.brief['trip'].get('flights'))
             if u:
                 src_rows.append((p['name'], ' · '.join(u)))
-    src_rows = list(c.get('sources_general', [])) + src_rows
-    app = [{'title': '팔레트 — 이 여행의 색 여덟', 'html': '<div class="swatches">%s</div>' % pal},
+    gen = list(c.get('sources_general', []))
+    # 출처의 서체 줄도 원래 이름 · 라이선스 한 줄로(바꾼 이름은 내지 않는다)
+    gen = [(a, fonts_line.replace('글꼴: ', '', 1)) if str(a) == '서체' else (a, u) for a, u in gen]
+    src_rows = gen + src_rows
+    pal_title = '팔레트 — 이 여행의 색 %s' % theme_count(len(pal_rows)) if th.get('palette') else '팔레트 — 이 여행의 색 여덟'
+    app = ([] if abroad and not th.get('palette') else [{'title': pal_title, 'html': '<div class="swatches">%s</div>' % pal}]) + [   # 해외: 테마 없으면 고정 견본(익은 감빛 …)은 뺌
            {'title': '출처', 'html': '<div class="tblwrap"><table class="grid-t src-t"><thead><tr><th>무엇</th><th>출처</th></tr></thead><tbody>%s</tbody></table></div>'
                                      % ''.join('<tr><td>%s</td><td class="src-list">%s</td></tr>' % (esc(a), esc(u)) for a, u in src_rows)},
-           {'title': '자체 점검', 'html': '<ul class="small">%s</ul>' % ''.join('<li>%s</li>' % esc(x) for x in c.get('selfcheck', []))}]
+           ]   # 자체 점검(줄바꿈 · 인쇄 규칙)은 만드는 쪽 점검표라 손님 화면에 내지 않는다(국내 · 해외)
     return {'type': 'sheet', 'id': 'credits', 'cls': ['credits'], 'style': '', 'html': '\n'.join(h), 'appendix': app}

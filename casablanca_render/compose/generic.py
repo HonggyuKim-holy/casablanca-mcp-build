@@ -14,7 +14,7 @@ import datetime as _dt
 import functools, json, math, os, re
 
 from .packdata import PackData, fold
-from .text import esc, cut
+from .text import esc, cut, closed_ko
 
 WORLD = 'world'
 MAX_PLACES = 40
@@ -61,7 +61,7 @@ KIND_ALIAS = {'해': 'sun', '노을': 'sun', '일몰': 'sun', '전망': 'view', 
 
 SYMS = {'JPY': '¥', 'USD': 'US$', 'EUR': '€', 'GBP': '£', 'VND': '₫', 'THB': 'THB ', 'AUD': 'A$', 'CAD': 'C$', 'NZD': 'NZ$',
         'TWD': 'NT$', 'HKD': 'HK$', 'SGD': 'S$', 'CNY': 'CN¥', 'KRW': '₩', 'CHF': 'CHF ', 'MYR': 'RM', 'PHP': '₱', 'IDR': 'Rp',
-        'MAD': 'MAD ', 'TRY': '₺', 'MXN': 'MX$', 'CZK': 'Kč ', 'HUF': 'Ft ', 'SEK': 'kr ', 'NOK': 'kr ', 'DKK': 'kr '}
+        'MAD': 'MAD ', 'TRY': '₺', 'MXN': 'MX$', 'INR': '₹', 'CZK': 'Kč ', 'HUF': 'Ft ', 'SEK': 'kr ', 'NOK': 'kr ', 'DKK': 'kr '}
 
 BANDS = ('cold', 'cool', 'mild', 'warm', 'hot')
 BAND_KO = {'hot': '더운 날', 'warm': '따뜻한 날', 'mild': '선선한 날', 'cool': '쌀쌀한 날', 'cold': '추운 날'}
@@ -231,6 +231,15 @@ def meal_sig(ch):
     return tuple(ch.get(k) for k in ('temp', 'weight', 'cook', 'base'))
 
 
+SIG_GROUP = {'boiled': 'stew', 'soup': 'stew', 'braised': 'stew', 'fish': 'seafood'}
+
+
+def sig_diff(a, b):
+    """두 끼니 결(meal_sig)이 몇 칸 다른가 — 비슷한 말(삶음 · 끓임 · 국물 · 조림 / 생선 · 해산물)은 같은 칸으로 · 한쪽만 빈 칸은 셈하지 않음."""
+    g = lambda x: SIG_GROUP.get(x, x)
+    return sum(1 for x, y in zip(a, b) if x and y and g(x) != g(y))
+
+
 # 요리 이름 낱말 → 그림 태그(비슷한 요리 고르기)
 DISH_WORDS = [
     (r'라멘|라면|ramen|tonkotsu|돈코츠', ['ramen', 'noodle', 'soup', 'rich']),
@@ -239,9 +248,11 @@ DISH_WORDS = [
     (r'스테이크|steak|비프|소고기|beef|와규|wagyu', ['steak', 'meat', 'grill']),
     (r'치킨|닭|chicken|로스트|roast|poulet|코코뱅', ['chicken', 'roast', 'meat']),
     (r'바비큐|bbq|야키니쿠|yakiniku|숯불|그릴|grill|케밥|kebab|양고기|lamb', ['grill', 'meat']),
-    (r'연어|salmon|대구|\bcod\b|생선|fish|도미|농어|광어|송어|trout|참치|tuna|구이', ['fish', 'grill']),
+    (r'연어|salmon|대구(?![탕국찜전])|\bcod\b|생선|fish|도미|농어|광어|송어|trout|참치|tuna|고등어|도루묵|방어|가자미|갈치|조기|굴비', ['fish', 'grill']),
+    (r'과메기|물회', ['fish', 'raw']),
+    (r'구이', ['grill']),   # 「더덕구이」 · 「삼겹살 구이」는 생선이 아님(261212)
     (r'초밥|스시|sushi|사시미|sashimi|(?<![가-힣])회(?![가-힣]{2})|세비체|ceviche|포케|poke|카이센|해산물 덮밥', ['fish', 'raw', 'fine', 'bowl']),
-    (r'생굴|석굴|(?<![가-힣])굴(?![가-힣])|oyster|홍합|mussel|moules|조개|clam|vongole|봉골레|가리비|scallop|전복|abalone', ['shellfish', 'seafood', 'steamed']),
+    (r'생굴|석굴|벚굴|석화|재첩|(?<![가-힣])굴(?![가-힣])|oyster|홍합|mussel|moules|조개|clam|vongole|봉골레|가리비|scallop|전복|abalone', ['shellfish', 'seafood', 'steamed']),
     (r'(?<![가-힣])게(?![가-힣])|꽃게|대게|킹크랩|crab|랍스터|lobster|새우|shrimp|prawn', ['seafood', 'crab']),
     (r'해산물|seafood|부야베스|bouillabaisse|파에야|paella', ['seafood']),
     (r'덮밥|돈부리|(?<![가-힣])동(?![가-힣])|규동|텐동|오야코동|가츠동|don\b|규동|카츠동|비빔|카레|curry|커리|오므라이스|bowl|밥|rice|나시|nasi', ['rice', 'bowl']),
@@ -256,6 +267,8 @@ DISH_WORDS = [
     (r'타코|taco|부리토|burrito|퀘사디야|quesadilla|나초', ['taco', 'street', 'spicy']),
     (r'튀김|덴푸라|tempura|피시 ?앤 ?칩스|fish and chips|fish & chips|가라아게|karaage|돈가스|돈카츠|tonkatsu|프라이|fried|슈니첼|schnitzel', ['fried']),
     (r'수프|soup|스프|차우더|chowder|포타주|potage|굴라시|goulash|보르시', ['soup']),
+    # 한식 국 · 탕 · 찌개(261212 독립 검증: 「대구탕」이 「대구」로 생선 구이와 화이트 와인 · 「재첩국」이 삶은 고기 한 접시)
+    (r'탕(?![가-힣])|국밥|(?<=[가-힣])국(?![가-힣])|찌개|해장국|지리(?![가-힣])|국물', ['soup', 'hot']),
     (r'샐러드|salad|니수아즈', ['salad', 'veg', 'light']),
     (r'전골|훠궈|hot ?pot|샤브|shabu|스키야키|sukiyaki|나베|nabe|퐁뒤|fondue|스튜|stew', ['hotpot', 'stew']),
     (r'만두|dumpling|딤섬|dim sum|교자|gyoza|샤오룽바오|소룡포|xiaolongbao|완탕|wonton|경단|완자', ['dumpling']),
@@ -286,8 +299,18 @@ def dish_tags(name):
 FORM = {'noodle', 'ramen', 'rice', 'porridge', 'dumpling', 'crab', 'pasta', 'taco', 'hotpot', 'sandwich', 'steak'}
 
 
-def pick_food(foods, name, ch, t_min, used, tags_block=()):
-    """요리 이름 · 식사 성격 · 시각 → 비슷한 요리 그림 키(없으면 None) · 점수."""
+# 국내 판에 쓰지 않는 그림 — 양식 · 와인 · 코스 접시(261212 독립 검증: 과메기에 코스 요리와 와인 · 대구탕 · 도루묵에 생선 구이와 화이트 와인 ·
+# 닭갈비에 구운 고기와 레드 와인 · 산채정식에 수프와 샐러드). 맞는 그림이 없으면 글 카드(그림 상한 안이라 손해 없음).
+DOMESTIC_BAD = {'western', 'wine', 'fine', 'course', 'champagne', 'salad', 'cheese', 'pasta', 'taco'}
+SOUPY = {'soup', 'stew', 'hotpot'}
+SEA = {'fish', 'seafood', 'shellfish', 'crab'}
+PROT = {'meat', 'chicken', 'beef', 'steak'}
+COOKS = {'grill', 'roast', 'fried', 'boiled', 'steamed', 'braised', 'raw'}
+
+
+def pick_food(foods, name, ch, t_min, used, tags_block=(), domestic=False):
+    """요리 이름 · 식사 성격 · 시각 → 비슷한 요리 그림 키(없으면 None) · 점수.
+    국 · 탕(국물)에 국물 없는 그림 · 해산물에 고기만 그린 그림은 고르지 않음 · 국내 판은 양식 · 와인 · 코스 그림을 고르지 않음."""
     want = dish_tags(name)
     core = set(want)
     for k in ('base', 'cook'):
@@ -313,10 +336,22 @@ def pick_food(foods, name, ch, t_min, used, tags_block=()):
         fl = f.get('flags') or {}
         if any(fl.get(x) for x in tags_block):
             continue
+        if domestic and tg & DOMESTIC_BAD:
+            continue
+        if set(want) & SOUPY and not tg & SOUPY:
+            continue                                                 # 요리 이름이 국 · 탕인데 국물 없는 접시 그림
+        if core & SEA and 'meat' in tg and not tg & SEA:
+            continue                                                 # 조개 · 생선에 고기 그림
         hit = len(core & tg)
         if not hit:
             continue
         sc = hit * 3 + len(set(want[:2]) & tg) * 2 + len(soft & tg) - (3 if k in used else 0)
+        if domestic and tg & (SEA | PROT) and not core & tg & (SEA | PROT):
+            continue                                                 # 국내: 산채정식 · 마 정식에 고기 · 조개 그림처럼 주재료가 다른 그림은 글 카드로
+        if domestic and core & COOKS and tg & COOKS and not core & tg & COOKS:
+            continue                                                 # 국내: 철판 닭갈비에 삶은 고기처럼 익힌 방식이 다른 그림
+        if domestic and (FORM & tg) - core:
+            continue                                                 # 국내: 대구탕에 면 그림 · 국밥에 전골 냄비처럼 모양이 다른 그림은 글 카드로
         sc -= 3 * len((FORM & tg) - core)                            # 면 · 밥 · 만두처럼 모양이 다른 그림은 뒤로
         if 'raw' in core and 'raw' not in tg and not ({'fine', 'course'} & tg):
             sc -= 1 if (FORM & tg & core) else 3  # 덮밥처럼 모양이 맞으면 조금만
@@ -351,6 +386,8 @@ def _season(raw_list, month, cmap, place_keys, by_name, warn):
         out.append({'id': sid, 'short': cut(name, 12), 'h3': h3, 'from': '01-01', 'to': '12-31', 'always': True, 'text': text,
                     'src': '평년 기준 · 출발 전 현지 안내로 확인 ⏳'})
         for a in (e.get('at') or e.get('places') or []) if isinstance(e.get('at') or e.get('places'), list) else []:
+            if not isinstance(a, str):   # 261211 2차 독립 검증: 객체 · 목록이면 TypeError 로 판이 안 나옴
+                continue
             k = a if a in place_keys else by_name.get(fold(str(a)))
             if k:
                 links.setdefault(k, []).append(sid)
@@ -390,6 +427,7 @@ def build(world, raw_city, raw_places, start, warn):
         keys.add(k)
         kind = str(rp.get('kind') or rp.get('cat') or 'landmark').strip().lower()
         kind = KIND_ALIAS.get(kind, kind)
+        raw_kind = {'마을': 'village'}.get(kind, kind)
         if kind not in KINDS:
             warn('%s.kind: 「%s」 모름 — landmark 로' % (path, kind[:12]))
             kind = 'landmark'
@@ -403,15 +441,21 @@ def build(world, raw_city, raw_places, start, warn):
             else:
                 warn('%s.local: 서체에 없는 글자(%s) — 현지 표기를 뺌(라틴 표기 latin 을 주면 그것을 씀)' % (path, cut(local, 10)))
                 local = ''
+        if local and re.sub(r'[\W_]+', '', local).lower() == re.sub(r'[\W_]+', '', nm).lower():
+            local = ''   # 현지 표기가 한글 이름과 같으면 한 번만(261211 영상 시험 제주 「오설록 티뮤지엄 오설록 티뮤지엄」)
         p = {'key': k, 'name': nm, 'zh': local, 'kind': kind, 'cat': cat, 'll': _ll(rp), 'indoor': bool(rp.get('indoor')),
              'meal': meal_char(rp.get('meal')), 'season': [], 'area': _s(rp.get('area'), 20)}
+        if raw_kind != kind:   # 모르는 종류(village 등)를 landmark 로 바꿨으면 원래 말을 남긴다 — 국내 예약 · 입장 문구 판단용(day.open_place)
+            p['kind_in'] = raw_kind
         if p['ll'] is None:
             warn('%s: 좌표(lat · lng)가 없음 — 지도에서 빼고 이동 분은 ⏳' % path)
         hours = _s(rp.get('hours'), 40)
         if hours:
             p['hours'] = hours + ' ⏳'
-        closed = _s(rp.get('closed'), 20)
-        if closed:
+        closed = closed_ko(_s(rp.get('closed'), 20))   # 「일」 → 「일요일」(「휴무 일」 조각 방지)
+        if closed and ('⏳' in closed or '확인' in closed):   # 「⏳ 휴무일 확인」(지시문: 모르면 이렇게) → 「휴무 ⏳ 확인」
+            p['closed'] = '⏳ 확인'
+        elif closed:
             p['closed'] = closed + ' ⏳'
         bk = str(rp.get('booking') or '').strip().lower()
         if bk in ('book', 'booking', 'reserve', 'reservation', '예약', '예약 필요', 'to-book', 'yes', 'true'):
@@ -422,6 +466,11 @@ def build(world, raw_city, raw_places, start, warn):
         if price:
             p['price'] = price + ' ⏳' if '⏳' not in price else price
         note = _s(rp.get('note'), 120)
+        m = NOTE_CLOSED.search(note)
+        if m:   # 장소 메모의 「휴무 월」 조각 → 휴무 칸으로 옮김(261211 독립 검증: 판에 「휴무 월」이 그대로 · 메모에 두면 다른 요일엔 문장째 빠짐)
+            note = (note[:m.start()] + note[m.end():]).strip(' ·')
+            if not p.get('closed'):
+                p['closed'] = closed_ko(m.group(1)) + ' ⏳'
         if note:
             p['note'] = note
         places[k] = p
@@ -446,6 +495,7 @@ def build(world, raw_city, raw_places, start, warn):
     if errs:
         raise GenericError('; '.join(errs[:4]))
     tz = str(c.get('tz') or '').strip()
+    tz = {'KST': 'Asia/Seoul', 'JST': 'Asia/Tokyo'}.get(tz.upper(), tz)   # 흔한 약칭(261211 4차 독립 검증)
     if not _tz_ok(tz):
         off = int(round(center[1] / 15.0))
         tz2 = 'Etc/GMT%+d' % (-off) if off else 'Etc/GMT'
@@ -485,6 +535,37 @@ def build(world, raw_city, raw_places, start, warn):
         sym = (ccode + ' ') if ccode else ''
     fxv = _f(c.get('fx_krw') or c.get('fx'))
     fx = {'krw_per_unit': fxv, 'as_of': '어림값', 'src': '출발 전날 은행 고시로 다시 확인 ⏳'} if fxv and fxv > 0 else {}
+    raw_cur = str(c.get('currency') if isinstance(c.get('currency'), str) else (cur.get('code') or cur.get('sym') or ''))
+    if ccode == 'WON':
+        ccode = 'KRW'
+    tz0 = str(c.get('tz') or '').strip()
+    other_tz = '/' in tz0 and tz0 != 'Asia/Seoul'   # 손님 brief 가 준 올바른 시간대가 서울이 아니면(후쿠오카 · 오사카) 해외 — 없거나 「KST」면 좌표로
+    in_korea = bool(center) and 33.0 <= center[0] <= 38.7 and 124.5 <= center[1] <= 131.0 and not other_tz
+    foreign_name = bool(re.search(r'엔|위안|달러|바트|유로|파운드|페소|루피|링깃|루블|프랑|¥|\$|€|£', raw_cur))   # 「엔(100엔≈930원)」의 「원」은 환산
+    domestic = ccode == 'KRW' or (not ccode and not other_tz and not foreign_name and bool(re.search(r'원|₩|\bwon\b', raw_cur, re.I))) \
+        or (not ccode and not foreign_name and (tz == 'Asia/Seoul' or in_korea))
+    if domestic:   # 261210 독립 검증: 통화를 빼거나 「원」으로 준 제주 brief 도 국내로 · 금액은 「6만~9만원」
+        ccode, sym = 'KRW', '원'
+        if tz != 'Asia/Seoul':   # 「UTC+9」 등을 경도로 어림하면 한 시간 어긋남
+            tz = 'Asia/Seoul'
+    elif foreign_name and not ccode:   # 「엔(100엔≈930원)」 · 「바트」 — 금액 단위가 비지 않게
+        mx = tz0.startswith('America/')
+        for nm, cd in (('루피아', 'IDR'), ('인도 루피', 'INR'), ('루피', 'INR' if tz0 == 'Asia/Kolkata' else ''), ('필리핀 페소', 'PHP'),
+                       ('멕시코 페소', 'MXN'), ('페소', 'PHP' if tz0 == 'Asia/Manila' else ('MXN' if tz0 == 'America/Mexico_City' or tz0 == 'America/Cancun' else '')),
+                       ('엔', 'JPY'), ('위안', 'CNY'), ('바트', 'THB'), ('유로', 'EUR'), ('파운드', 'GBP'), ('링깃', 'MYR'), ('¥', 'JPY'), ('€', 'EUR'), ('£', 'GBP')):
+            if nm in raw_cur:
+                ccode = cd
+                break   # 나라를 못 정한 「루피 · 페소」는 코드 없이(손님 표기)
+        nm0 = re.sub(r'\(.*', '', raw_cur).strip().split()
+        sym = SYMS.get(ccode) or ((ccode + ' ') if ccode else ((nm0[-1][:6] + ' ') if nm0 else ''))   # 코드를 못 정하면 통화 이름 마지막 낱말(「인도 루피」→「루피」)
+        if sym and not can_draw(sym.strip(), cmap):
+            sym = (ccode + ' ') if ccode else ''
+    if domestic:      # 국내 여행(261210 대표 「국내 여행도 되지?」): 환율 · 환산표 · 「≈ 원」 겹침을 내지 않는다
+        fx = {}
+        if hi is not None and lo is not None:   # 261211: 「서울 ○○ 옷차림」 비교 대신 그 지역 평년 기온으로만(기온 숫자는 앞 칸에 이미 있음)
+            cl['climate_note'] = '%s 옷차림이면 됩니다%s' % (BAND_KO[band(hi)], ' · 밤엔 영하' if lo < 0 else '')
+        if city_local and re.search(r'[\u3400-\u9fff\uf900-\ufaff]', city_local):   # 261211: 한자 이름(濟州)은 국내 손님 표지에 쓰지 않음
+            city_local = ''
     # 제철
     season, links = _season(c.get('season'), month, cmap, places, by_name, warn)
     for k, sids in links.items():
@@ -500,24 +581,44 @@ def build(world, raw_city, raw_places, start, warn):
     cur_line = ('%s(%s)' % (ccode, sym.strip()) if ccode else '통화 ⏳') + ' · 카드와 현금 비율은 출발 전에 정합니다.'
     fx_line = ('어림 %s1 ≈ %s원 ⏳ — 출발 전날 은행 고시로 다시 봅니다.' % (sym, ('%g' % fxv)) if fx else
                '환율 ⏳ — 출발 전날 은행 고시로 확인합니다.')
+    if domestic:
+        cur_line = '원화 · 카드 결제가 기본이고, 시장 · 작은 가게용 현금만 조금 챙깁니다.'
+        fx_line = '국내 여행이라 환전은 필요 없습니다.'
     boxes = [b.replace('{cur_line}', esc(cur_line)).replace('{fx_line}', esc(fx_line)) for b in world.cfg.get('money_boxes', [])]
     if fx:
         boxes.append('<b>%d · 환산표</b> (어림 · ⏳)<br/>{fx_table}' % (len(boxes) + 1))
     tip = _s(c.get('tip'), 80)
     if tip:
         boxes.append('<b>%d · 팁</b><br/>%s ⏳' % (len(boxes) + 1, esc(tip)))
+    if domestic:   # 국내: 환율 · 원화 결제(DCC) 거절 · 해외 결제 수수료 칸 · 팁 칸은 뜻이 없다(261211 city.tip 이 「2 · 팁」에 찍힘)
+        boxes = ['<b>1 · 결제</b><br/>%s<br/>%s' % (esc(cur_line), esc(fx_line))]
     cfg['money_boxes'] = boxes
+    cfg['domestic'] = domestic
     con = [list(r) for r in world.cfg.get('contacts', [])]
     em = _s(c.get('emergency'), 40)
     con.insert(0, ['현지 긴급 번호', esc(em + ' ⏳') if em else '⏳', '출발 전 외교부 해외안전여행에서 확인'])
     emb = _s(c.get('embassy'), 60)
     con.insert(1, ['대한민국 공관', esc(emb + ' ⏳') if emb else '⏳', '출발 전 외교부 해외안전여행에서 확인'])
+    if domestic:   # 국내: 현지 긴급 번호 · 공관 · 영사콜센터 대신 국내 번호(관광통역안내 1330 은 내국인 판에 뜻이 없어 뺌 · 261211)
+        con = [['긴급 신고', '112(경찰) · 119(화재 · 구급)', '국내 어디서나']]
     cfg['contacts'] = con
     entry = _s(c.get('entry'), 90)
     cfg['entry_rows'] = [['⏳', '<b>입국</b> — %s' % esc(entry), '출발 전', '그 나라 공식 안내로 확인 ⏳']] if entry else \
         [['⏳', '<b>입국 서류</b> — 비자 · 전자 여행 허가가 필요한지', '출발 전', '외교부 해외안전여행 · 그 나라 공식 안내로 확인 ⏳']]
     plug = _s(c.get('plug'), 30)
     chk = list(world.cfg.get('leave_checklist', []))
+    if domestic:   # 국내: 입국 · 여권 · 어댑터 없음 — 신분증만(국내선 탑승 · 숙소 체크인)
+        cfg['entry_rows'] = []
+        plug = ''
+        chk = ['신분증(숙소 체크인)' if '여권' in x else x for x in chk]   # 비행기로 오가면 sheets.notes 가 「비행기 탑승」을 붙인다
+        # 호텔식 체크인 점검의 보증금 · 카드 홀드 · 부대비용 줄은 한옥 · 펜션에 맞지 않는다(261211)
+        cfg['checkin_check'] = re.sub(r'<li>[^<]*(?:보증금|카드 홀드|부대비용)[^<]*</li>', '', cfg.get('checkin_check') or '')
+        # 비 판정 기상 특보는 계절에 맞는 것만(12월에 「폭염」 · 8월에 「한파」를 쓰지 않음 · 261211)
+        mo = start.month
+        wx = '강풍 · 폭염 예보 가운데 하나면' if 6 <= mo <= 9 else ('강풍 · 한파 예보 가운데 하나면' if mo >= 11 or mo <= 3 else '강풍 예보가 있으면')
+        for k in ('rain_rule', 'rain_rule_lead'):
+            if isinstance(cfg.get(k), str):
+                cfg[k] = cfg[k].replace('강풍 · 폭염 · 한파 예보 가운데 하나면', wx)
     prep = [list(r) for r in world.cfg.get('prep_rows', [])]
     if plug:
         chk.append('%s 어댑터 ⏳' % plug)
@@ -527,6 +628,11 @@ def build(world, raw_city, raw_places, start, warn):
         prep.append(['모자 · 자외선 차단제 · 물병', '%s 평년 낮 %d° ⏳' % (name, round(hi))])
     elif b in ('cool', 'cold'):
         prep.append(['장갑 · 목도리 · 얇은 내복', '%s 평년 밤 %d° ⏳' % (name, round(lo))])
+    if domestic:   # 국내: 번역 앱 · 술 면세 출처 줄도 뺀다(261210 독립 검증)
+        prep = [[r[0], r[1].replace('지도 · 번역 앱', '지도 앱')] if len(r) > 1 else r for r in prep]
+        cr = dict(cfg.get('credits') or {})
+        cr['sources_general'] = [r for r in cr.get('sources_general') or [] if '면세' not in str(r[0])]
+        cfg['credits'] = cr
     cfg['leave_checklist'] = chk
     seen_prep = set()
     cfg['prep_rows'] = [r for r in prep if not (r[0] in seen_prep or seen_prep.add(r[0]))]
@@ -540,12 +646,22 @@ def build(world, raw_city, raw_places, start, warn):
 
 
 # ---------------------------------------------------------------- 코디 · 음식 고르기
+DAWN_BEFORE = 40     # 일출 몇 분 전부터 새벽 빛(그 앞은 어둠)
+DAWN_AFTER = 30      # 일출 뒤 몇 분까지 해 뜰 녘 낮은 빛
+
+
 def _lights(sun, t):
+    """그 시각의 빛 → 코디 카드 빛 낱말 목록(맞는 순). 해 뜨기 전 · 직후는 낮이 아님(261211 독립 검증: 제주 일출 07:32 전 07:00 이 「낮」)."""
     from .text import tmin
     ss, cd, gs = (tmin((sun.get(k) or '')[:5]) for k in ('sunset', 'civil_dusk', 'golden_start'))
+    sr = tmin((sun.get('sunrise') or '')[:5])
     out = []
     if t is None or ss is None:
         return ['day']
+    if sr is not None and t < sr + DAWN_AFTER:
+        if t < sr - DAWN_BEFORE:
+            return ['night', 'blue_hour']
+        return ['blue_hour', 'day'] if t < sr else ['sunset', 'day']
     if ss - 10 <= t <= (cd or ss) + 15:
         out.append('blue_hour')
     if ss - 90 <= t <= ss + 10:
@@ -579,8 +695,12 @@ def look_band(pd, t, sunrise=None):
     return band(temp_at(pd, t, sunrise))
 
 
-LIGHT_KO = {'morning': '아침', 'day': '낮', 'sunset': '해 질 녘', 'blue_hour': '해 진 뒤', 'night': '밤'}
+LIGHT_KO = {'morning': '아침', 'day': '낮', 'sunset': '해 질 녘', 'blue_hour': '해 진 뒤', 'night': '밤',
+            'predawn': '새벽', 'dawn': '새벽', 'sunrise': '해 뜰 녘'}
 LIGHT_NOTE = {'morning': '아침의 맑은 빛 — 밝은 색이 산뜻하게 보입니다.',
+              'predawn': '해 뜨기 전 어둠 — 밝은 색 한 점이나 반사되는 천이 눈에 띕니다.',
+              'dawn': '해 뜨기 전 푸른 빛 — 밝은 색 한 점이 돋보입니다.',
+              'sunrise': '해 뜰 무렵 낮은 금빛 — 따뜻한 색이 살아납니다.',
               'day': '한낮의 고른 빛 — 옷 색이 그대로 보입니다.',
               'sunset': '해 지기 전 금빛 — 따뜻한 색이 살아납니다.',
               'blue_hour': '해 진 뒤 푸른 빛 — 밝은 색 한 점이 돋보입니다.',
@@ -593,13 +713,17 @@ def scene_light(sun, t, indoor=False):
     from .text import tmin
     lt = _lights(sun, t)[0]
     sr = tmin((sun.get('sunrise') or '')[:5])
-    if lt == 'day' and t is not None and t < 10 * 60 + 30 and (sr is None or t >= sr):
+    if sr is not None and t is not None and t < sr + DAWN_AFTER:   # 일출 장면 — 낮 · 한낮으로 적지 않음
+        lt = 'predawn' if t < sr - DAWN_BEFORE else 'dawn' if t < sr else 'sunrise'
+    elif lt == 'day' and t is not None and t < 10 * 60 + 30 and (sr is None or t >= sr):
         lt = 'morning'
     return LIGHT_KO[lt], LIGHT_NOTE['indoor' if indoor else lt]
 
 
 def _outfit(k):
-    return k[:-1] if k.endswith('s') else k
+    """같은 옷의 한 사람(…s) · 두 사람(…p) 그림을 한 벌로 — look_w22s → look_w22 · look_s12p → look_s12."""
+    return re.sub(r'(?<=\d)[sp]$', '', k)
+
 
 
 WINDY_LOOK = r'망토|케이프|숄로|블랭킷 숄|끝은 바람에|바람에 열어|소매를 비워|어깨에 걸|[을를] 어깨에|바이어스|시폰|플레어|챙 넓은'
@@ -612,6 +736,16 @@ WX_BAD = {'더위': HOT_BAD, '추위': COLD_BAD}
 WX_NOTE = {'더위': '더운 날 — 두꺼운 겉옷 · 니트 · 패딩은 벗고 얇게 · 모자와 물',
            '추위': '추운 날 — 바깥에서는 겉옷을 여미고 비니 · 장갑까지 · 한 겹 더'}
 WX_BAND = {'더위': 'warm', '추위': 'cold'}
+# 영하(평년 어림 0° 아래) — 「추운 날」 기온대는 9° 아래 전부라 4°에 맞춘 새틴 스커트 · 실크 스카프 그림이 -11°에도 뽑히던 것
+# (261211 독립 검증 3차 평창 대관령 양떼목장). 그런 그림은 뒤로 · 남으면 띠에 「그림보다 훨씬 두껍게」.
+FRIGID = 0
+FRIGID_BAD = r'새틴|실크|시폰|플리츠|스커트|원피스|드레스|리넨|크롭|' + COLD_BAD
+FRIGID_LINE = '영하 — 그림보다 훨씬 두껍게 · 긴 패딩 · 방한화 · 장갑'
+
+
+def frigid(tc):
+    return tc is not None and tc < FRIGID
+
 RAIN_SHOES = r'샌들|슬라이드|뮬|스웨이드|미들힐'      # 비 · 눈 날 신발로 맞지 않는 말
 
 
@@ -634,9 +768,58 @@ def wx_note(lk, wx, mom):
     return mom or ''
 
 
-def pick_look(pd, couple, kinds, lights, bnd, used, dark=False, windy=False, wx=None):
+NOTE_CLOSED = re.compile(r'(?:^|\s*·\s*)(?:정기\s*)?휴무(?:\s*[:：]\s*|\s+)((?:[월화수목금토일](?:요일)?)(?:\s*[·,/]\s*[월화수목금토일](?:요일)?)*)(?![가-힣\w])')
+TRAIL_KINDS = {'hike', 'snow'}                 # 산길 · 눈길 차림 그림(등산 파카 · 트레일 운동화)
+TRAIL_PLACES = {'mountain', 'hike', 'nature', 'forest', 'park', 'snow', 'waterfall', 'garden', 'walk_trail'}
+TONE_WORDS = ('네이비', '크림', '베이지', '카멜', '차콜', '브라운', '갈색', '블랙', '검정', '검은', '흰', '화이트', '회색', '그레이', '아이보리',
+              '버건디', '와인', '올리브', '카키', '하늘', '청록', '머스터드', '코랄', '연어', '주황', '빨강', '레드', '데님', '초콜릿',
+              '모래', '그린', '녹색', '숲색', '파랑', '블루', '핑크', '분홍', '노랑', '옐로', '보라', '퍼플', '라벤더', '민트', '오트밀', '탄')
+
+
+def tone_hits(lk, tone):
+    """일행 한 세트 글(each)의 색 낱말 중 그림(팔레트 · 옷 목록)에도 있는 것의 수."""
+    if not tone:
+        return 0
+    w = lk.get('woman') or {}
+    txt = ' '.join([' '.join(str(p.get('name') or '') for p in (w.get('palette') or [])), ' '.join(w.get('items') or []), str(w.get('shoes') or '')])
+    return sum(1 for c in TONE_WORDS if c in tone and c in txt)
+
+
+# 기온대가 한 칸 벗어난 그림의 벌 — 이미 쓴 같은 기온대 그림(+10) · 빛 · 장면 낱말보다 크게(261211 독립 검증: 이스탄불 6일째 4°에
+# 줄무늬 티 · 크롭 진 — 안 쓴 이웃 기온대 그림이 쓴 그림을 이김). 같은 기온대 그림이 하나도 없을 때만 이웃 기온대.
+OFF_BAND = 60
+# 이미 쓴 그림의 벌 — 기온대 이웃 벌(60)보다 크게: 쓴 그림보다 이웃 기온대의 안 쓴 그림이 먼저 · 그래도 겹치면 그날은 글 코디
+# (261211 독립 검증 4차: 이스탄불 블랭킷 숄 3 · 4일 · 롱코트 1 · 5일 연속)
+REUSE = 70
+# 이웃 기온대 그림의 벌 — 그날보다 추운 칸 그림이면 코트 · 울, 더운 칸 그림이면 새틴 · 실크(트빌리시 8° 새틴 스커트 · 하노이 21° 롱코트)
+HEAVY_LOOK = r'울|코트|캐시미어|파카|패딩|니트|플리스'
+LIGHT_LOOK = r'새틴|실크|리넨|반팔|슬라이드|샌들|뮬|시폰|슬립'
+NEIGHBOR_BAD = 30
+# 몹시 추운 장면(평년 어림 3° 아래 · 새벽 바닷가 · 영하 산) — 그 기온에 현지 사람이 입지 않는 그림은 고르지 않음(맞는 게 없으면 글 코디)
+# (261211 독립 검증 4차: -4~-11°에 블랭킷 숄 · 1° 해돋이 절에 새틴 플리츠 스커트)
+CHILL = 3
+CHILL_BAD = r'블랭킷|숄|케이프|망토'
+# 가림이 필요한 곳(절 · 성당 · 모스크) — 드러나는 옷 · 광택 천 그림은 고르지 않음(두바이 주메이라 모스크에 크롭 진 · 티)
+COVER_KINDS = {'temple', 'church', 'mosque', 'shrine'}
+# 「사성암 · 향일암 · 보리암」 같은 암자 이름 · 「절 마당」(띄어쓰기) · 법당 · 대웅전도(261212 독립 검증 구례 사성암에 크롭 진)
+COVER_RX = (r'모스크|사원|머릿수건|히잡|아바야|가림|성당|사찰|(?<![가-힣])절(?:이|에|은|$|\s)|템플|암자|[가-힣]{1,3}암(?![가-힣])|'
+            r'법당|대웅전|각황전|수도원|mosque|temple|church|monastery')
+COVER_BAD = r'크롭|미니|반팔|반소매|슬립|새틴|반바지|민소매|어깨에|오프숄더|탱크|플러터 소매|퍼프|점프슈트'
+# 머릿수건 · 치마 규정이 있는 곳(모스크 · 수도원) — 카탈로그에 머릿수건 쓴 그림이 없어 그림을 고르지 않고 일행 한 세트 글 코디로
+# (261212 독립 검증: 셰이크 자이드 모스크에 퍼프 블라우스 · 보드베 수도원에 바지 등산 차림)
+COVER_STRICT_RX = r'모스크|머릿수건|히잡|아바야|스카프로 머리|수도원|치마\s*(?:규정|필수|만)|mosque|monastery|hijab|abaya'
+# 수영 장면 — 수영복 그림이 없어 그림 대신 글 코디(해변 「수영복 · 래시가드」에 실크 셔츠 · 데님 그림이던 것)
+SWIM_RX = r'수영|래시가드|물놀이|스노클|swim'
+# 바람 — 평년 어림 8° 아래 바닷가 · 언덕 · 강가 · 다리는 몹시 추운 장면으로(안동 월영교 3° 새틴 원피스 · 거제 바람의 언덕 8°)
+CHILL_EXPOSED = 8
+EXPOSED_KINDS = r'sea|beach|coast|view|peak|mountain|lighthouse|grass|river|lake|bridge|cliff|island|harbor|port|sun'
+
+
+def pick_look(pd, couple, kinds, lights, bnd, used, dark=False, windy=False, wx=None, tone='', cold=False, uses=None,
+              chill=False, cover=False):
     """→ 코디 키 · 고른 까닭. 기온대 > 안 쓴 카드 > 동행(부부면 두 사람 그림 먼저) > 빛 > 장면 낱말.
-    기온대가 두 칸 넘게 벗어난 그림 · 부부가 아닌데 두 사람인 그림은 쓰지 않는다. 부부인데 맞는 두 사람 그림이 없으면 한 사람 그림."""
+    기온대가 두 칸 넘게 벗어난 그림 · 부부가 아닌데 두 사람인 그림은 쓰지 않는다. 부부인데 맞는 두 사람 그림이 없으면 한 사람 그림.
+    산길 · 눈길 그림은 산 · 자연이 아닌 곳(사원 · 박물관 · 시내)에선 맨 뒤로 · 일행 한 세트 글(tone)의 색이 든 그림을 먼저(261211 독립 검증 모스크 저녁에 등산 파카)."""
     best = None
     worn = {_outfit(u) for u in used}          # 같은 옷의 한 사람 · 두 사람 그림은 한 벌로 센다
     for k in pd.usable_looks:
@@ -648,10 +831,30 @@ def pick_look(pd, couple, kinds, lights, bnd, used, dark=False, windy=False, wx=
         off = 0 if (bnd is None or bnd in ts) else min([abs(BANDS.index(x) - BANDS.index(bnd)) for x in ts] or [9])
         if off > 1:
             continue
+        txt = look_text(lk)
+        if chill and re.search(FRIGID_BAD + '|' + CHILL_BAD, txt):
+            continue                             # 몹시 추운 장면 — 스커트 · 새틴 · 숄 그림은 고르지 않음
+        if chill and off and bnd in BANDS and ts and \
+                BANDS.index(min(ts, key=lambda x: abs(BANDS.index(x) - BANDS.index(bnd)))) > BANDS.index(bnd):
+            continue                             # 몹시 추운 장면 — 더 따뜻한 이웃 기온대 그림(카디건 · 흰 스니커즈)은 고르지 않음(261212 속초 -3° 해돋이)
+        if wx == '추위' and re.search(COLD_BAD + '|' + CHILL_BAD, txt):
+            continue                             # 손님이 춥다고 한 날 — 「비니는 손에 · 끝은 바람에」 · 숄 그림은 고르지 않음(없으면 글 코디)
+        if cover and re.search(COVER_BAD, txt):
+            continue                             # 절 · 성당 · 모스크 — 드러나는 옷 그림은 고르지 않음
         lt = lk.get('light')
         li = lights.index(lt) if lt in lights else len(lights) + 1
         ov = len(set(kinds) & set(lk.get('kinds') or []))
-        sc = off * 12 + (10 if _outfit(k) in worn else 0) + (0 if two == bool(couple) else 4) + li * 2 + (3 if ov == 0 else -0.5 * ov)
+        n_use = max(1 if _outfit(k) in worn else 0, (uses or {}).get(_outfit(k), 0))
+        sc = off * OFF_BAND + REUSE * n_use + (0 if two == bool(couple) else 4) + li * 2 + (3 if ov == 0 else -0.5 * ov)
+        if off and bnd in BANDS and ts:
+            near = min(ts, key=lambda x: abs(BANDS.index(x) - BANDS.index(bnd)))
+            if BANDS.index(near) < BANDS.index(bnd) and re.search(HEAVY_LOOK, txt):
+                sc += NEIGHBOR_BAD               # 그날보다 추운 칸 그림 — 코트 · 울은 뒤로
+            elif BANDS.index(near) > BANDS.index(bnd) and (re.search(LIGHT_LOOK, txt) or not re.search(HEAVY_LOOK, txt)):
+                sc += NEIGHBOR_BAD               # 그날보다 더운 칸 그림 — 새틴 · 실크 · 울 · 니트 없는 그림(줄무늬 티 · 크롭 진)은 뒤로
+        if lt in ('blue_hour', 'night') and lights and lights[0] in ('day', 'morning', 'dawn', 'sunrise', 'predawn'):
+            sc += 6                              # 해 진 뒤 그림을 아침 · 한낮 카드에(이스탄불 09:30 · 261211 독립 검증 3차) — 일행 톤 색(최대 -9)보다는 작게
+
         if dark and lights and lights[0] in ('night', 'blue_hour') and \
                 '선글라스' in json.dumps([lk.get('woman'), lk.get('man')], ensure_ascii=False):
             sc += 20                             # 해 진 뒤 장면에 선글라스를 든 그림은 맨 뒤로(여행 중 반영으로 다시 고를 때만)
@@ -659,12 +862,19 @@ def pick_look(pd, couple, kinds, lights, bnd, used, dark=False, windy=False, wx=
             sc += 20                             # 바람 센 날 다시 고를 때 — 걸치거나 날리는 옷은 맨 뒤로
         if wx in WX_BAD and re.search(WX_BAD[wx], look_text(lk)):
             sc += 20                             # 추위 · 더위 반영 — 띠와 반대로 입히는 그림은 맨 뒤로
+        if cold and re.search(FRIGID_BAD, look_text(lk)):
+            sc += 25                             # 영하 — 새틴 · 실크 · 스커트 그림은 뒤로(추운 날 그림이 적어 빼지는 않음)
+        if set(lk.get('kinds') or []) & TRAIL_KINDS and not set(kinds) & TRAIL_PLACES:
+            sc += 30                             # 산길 · 눈길 차림을 사원 · 시내 장면에 쓰지 않음
+        sc -= 12 * min(3, tone_hits(lk, tone))   # 일행 톤 색이 든 그림을 먼저(6 → 12 · 261212 네이비 · 그레이 일행에 연어색 파카)
 
         if best is None or (sc, k) < best[0]:
             best = ((sc, k), off, two)
     if best is None:
         return None, ['맞는 코디 없음']
     (_, k), off, two = best
+    if _outfit(k) in worn or (uses or {}).get(_outfit(k), 0):
+        return None, ['다시 씀 — 안 쓴 맞는 그림 없음']   # 한 판에 같은 그림을 또 쓰지 않음 — 그날은 글 코디
     why = []
     if off:
         why.append('기온대 이웃')
@@ -675,11 +885,26 @@ def pick_look(pd, couple, kinds, lights, bnd, used, dark=False, windy=False, wx=
     return k, why
 
 
+MALE = re.compile(r'아빠|아버지|부친|아들|(?:(?<![가-힣])|(?<=[친큰은촌내째]))형(?!수|태|식|편)|형제|남동생|오빠|남자|남성|할아버지|삼촌|아저씨|부자(?:\s*(?:여행|둘|지간|간))|사나이|father|\bdad|grandpa|granddad|grandfather|grandson|\bsons?\b|brother|\bguys\b|\bmen\b', re.I)
+FEMALE = re.compile(r'엄마|어머니|모친|딸(?!기)|아내|와이프|언니|누나|여동생|여자|여성|이모|고모|할머니|신부|자매|모녀|며느리|올케|시누|여친|여자\s*친구'
+                    r'|어머님|할머님|장모|손녀|형수|처제|처형|숙모|조카딸|아주머니|mother|mom|daughter|wife|sister|girl|women|lady|aunt|grandma|grandmother|niece|\bher\b|\bshe\b', re.I)
+OTHER_HALF = re.compile(r'남편|남자\s*친구(?!들)|남친|신랑|시아버지|시어머니|시댁|내외|부부|커플|와\s*나|과\s*나|하고\s*나|랑\s*나|(?<![가-힣])나(?:\s*[,·(]|\s*$|\s*포함)|(?<![가-힣])저(?:\s*[,·(]|\s*$)|\bme\b|\bI\b')
+
+
+def male_only(trip):
+    """동행 글(who)이 남성만 가리키나 — 낱말로만, 모르면 False(261210 독립 검증: 「남편과 둘이」는 의뢰인이 여성일 수 있어 아님).
+    의뢰인 본인(나 · 저)이 일행에 있거나 남편 · 남자친구 · 부부 같은 짝 말이 있으면 성별을 모르므로 False."""
+    t = str(trip.get('who') or '') or ' '.join(str(trip.get(k) or '') for k in ('rel', 'headline'))
+    return bool(MALE.search(t)) and not FEMALE.search(t) and not OTHER_HALF.search(t)
+
+
 def auto_look(cx, i, d, used, given=None):
     """기본판: 그날 해 질 무렵 닿는 바깥 장소(없으면 해 · 자연 · 명소 순)에 그 시각 기온대 · 동행 · 빛에 맞는 인물만 코디."""
     from ..caps import sun as capsun
     from .text import tmin
     pd = cx.pd
+    if male_only(cx.brief['trip']) and not any((pd.looks.get(k) or {}).get('man') for k in pd.usable_looks):
+        return None        # 남성만 일행인데 그림은 여성 예시뿐 — 그림 대신 구성원별 글(look_text)로
     rank = {'sun': 0, 'nature': 1, 'landmark': 2, 'food': 3}
     r0 = capsun.compute(pd.cfg['center'][0], pd.cfg['center'][1], cx.dates[i].isoformat(), pd.cfg.get('tz', 'UTC'))
     ss0, cd0, sr0 = (tmin((r0.get(k) or '')[:5]) for k in ('sunset', 'civil_dusk', 'sunrise'))
@@ -696,8 +921,10 @@ def auto_look(cx, i, d, used, given=None):
             dusk = (ss0 is not None and t_ is not None and ss0 - 120 <= t_ <= (cd0 or ss0) + 45
                     and not p_.get('indoor') and p_['cat'] != 'food')
             return (0 if dusk else 1, rank[p_['cat']], j)
-        stops = [s_ for _, s_ in sorted(((j, s_) for j, s_ in enumerate(d['stops'])
+        # 끼니 곳도 후보(맨 뒤) — 숙소 · 공항뿐인 떠나는 날도 아침 찻집 카드(261211 독립 검증 3차 오사카 4일 코디 없음)
+        stops = [s_ for _, s_ in sorted(((j, s_) for j, s_ in enumerate(list(d['stops']) + [m for m in d['meals'] if m.get('p')])
                                          if s_.get('p') and (pd.places.get(s_['p']) or {}).get('cat') in rank), key=key)]
+
     couple = cx.brief['trip']['couple']
     edge = i == 0 or i == len(cx.brief['days']) - 1
     hub = edge and any((pd.places.get(s_.get('p')) or {}).get('cat') == 'hub' for s_ in d['stops'])
@@ -706,14 +933,28 @@ def auto_look(cx, i, d, used, given=None):
         ll = p.get('ll') or pd.cfg.get('center')
         r = capsun.compute(ll[0], ll[1], cx.dates[i].isoformat(), pd.cfg.get('tz', 'UTC'))
         t = tmin(s['t'])
-        lights = _lights({k: (r.get(k) or '') for k in ('sunset', 'civil_dusk', 'golden_start')}, t)
+        lights = _lights({k: (r.get(k) or '') for k in ('sunset', 'civil_dusk', 'golden_start', 'sunrise')}, t)
         kinds = KINDS.get(p.get('kind'), KINDS['landmark'])[3] + (['indoor'] if p.get('indoor') else []) + (['travel'] if hub else [])
         b = look_band(pd, t, sr0)
         wx = (given or {}).get('wx')
         if wx in WX_BAND:
             b = WX_BAND[wx]                      # 손님이 「덥다 · 춥다」고 한 날 — 평년 기온 대신 그 말에 맞는 기온대로
         dark = bool((given or {}).get('night'))
-        k, why = pick_look(pd, couple, kinds, lights, b, used, dark, bool((given or {}).get('wind')), wx)
+        cold = b == 'cold' and wx not in WX_BAD      # 평년 기온만으로도 추운 날 — 「비니는 손에 · 끝은 바람에」 그림은 뒤로(261211 독립 검증 통영 · 제주)
+        tc_ = temp_at(pd, t, sr0)
+        ctx = ' '.join([str(p.get('name') or ''), str(s.get('note') or '')] + [str((given or {}).get(f) or '') for f in ('title', 'scene')]
+                       + [str(x) for x in (given or {}).get('each') or []])
+        cover = p.get('kind') in COVER_KINDS or bool(re.search(COVER_RX, ctx, re.I))
+        if p.get('kind') == 'mosque' or re.search(COVER_STRICT_RX + '|' + SWIM_RX, ctx, re.I):
+            cx.warn('%d일: 코디 그림 없음 — %s(머릿수건 · 치마 규정 · 수영 장면은 맞는 그림이 없어 일행 글 코디로)' % (i + 1, cut(p['name'], 12)))
+            continue
+        exposed = bool(re.search(EXPOSED_KINDS, str(p.get('kind') or '')))
+        k, why = pick_look(pd, couple, kinds, lights, b, used, dark, bool((given or {}).get('wind')), '추위' if cold else wx,
+                           tone=' '.join((given or {}).get('each') or []),
+                           cold=wx != '더위' and frigid(tc_), uses=getattr(cx, 'look_uses', None),
+                           chill=(wx != '더위' and tc_ is not None and (tc_ < CHILL or (exposed and tc_ < CHILL_EXPOSED))) or wx == '추위',
+                           cover=cover)
+
         if not k:
             continue
         cx.warn('%d일: 코디 %s — %s · %s 빛%s%s' % (i + 1, k, cut(p['name'], 12), '/'.join(lights[:2]),
@@ -733,6 +974,8 @@ def auto_look(cx, i, d, used, given=None):
         if wx in WX_BAD:
             out['wx'] = wx
             out['mom'] = wx_note(pd.looks.get(k) or {}, wx, wx_strip(out['mom']))
+        elif cold:          # 고를 그림이 없어 추위와 반대 옷 말이 남으면 카드에 한 줄
+            out['mom'] = wx_note(pd.looks.get(k) or {}, '추위', out['mom'])
         return out
     return None
 
@@ -760,7 +1003,7 @@ def assign_foods(cx):
             if ml.get('dish') in pd.foods:
                 k = ml['dish']
             else:
-                k, _ = pick_food(pd.foods, name, pick, tmin(ml['t']), used, block)
+                k, _ = pick_food(pd.foods, name, pick, tmin(ml['t']), used, block, domestic=bool(pd.cfg.get('domestic')))
                 ml['dish_auto'] = True
             ml['dish'] = k
             if k:
@@ -769,8 +1012,11 @@ def assign_foods(cx):
                 cx.warn('%d일 끼니 %s: 「%s」와 비슷한 요리 그림이 없어 글 카드로' % (i + 1, ml['t'], cut(name, 16)))
             sig = meal_sig(ch)
             ml['gyeol'] = meal_words(ch)
-            ml['gyeol_same'] = bool(prev and ml['gyeol'] and any(sig) and sig == prev)
-            ml['gyeol_prev'] = prev_words if (ml['gyeol'] and prev_words and not ml['gyeol_same']) else ''
+            nd = sig_diff(sig, prev) if prev else None
+            ml['gyeol_same'] = bool(prev and ml['gyeol'] and any(sig) and nd == 0)
+            # 「다른 결」은 네 칸 가운데 둘 넘게 다를 때만(삶음 ≈ 끓임 · 생선 ≈ 해산물은 같은 무리) — 한 칸만 다르면 문구를 달지 않음
+            # (261211 독립 검증 4차: 게장 → 회 모두 날 해산물인데 「다른 결」)
+            ml['gyeol_prev'] = prev_words if (ml['gyeol'] and prev_words and not ml['gyeol_same'] and (nd or 0) >= 2) else ''
             if ml['gyeol_same']:
                 cx.warn('%d일 끼니 %s: 앞 끼니와 결(%s)이 같음 — 다른 결로 바꾸면 덜 물립니다' % (i + 1, ml['t'], ml['gyeol']))
             if any(sig):
@@ -830,7 +1076,7 @@ BRIEF_HELP = (
     'price?, note?, meal?{raw|cooked, temp(hot|cold), weight(light|heavy), cook(grill|fried|steamed|boiled|braised|baked|stew|raw), '
     'base(noodle|rice|bread|meat|fish|seafood|veg|soup|sweet|coffee)}}] · '
     'days[].stops · meals 의 장소는 places 의 key 나 name · meals[].dish = 실제 요리 이름(「기쓰네 우동」) · local?(요리 현지 표기). '
-    'look 은 {p,t,title?} 만 줘도 됨(그림은 기온 · 빛 · 동행으로 서버가 고름). 해 시각 · 방위 · 날짜 · 요일 · 이동 분 · 지도는 서버가 계산. '
+    'look 은 {p,t,title?} 만 줘도 됨(그림은 기온 · 빛 · 동행으로 서버가 고름 · 일행이 둘 이상이면 each 에 전원 한 세트(같은 톤) 차림 1–3줄). 해 시각 · 방위 · 날짜 · 요일 · 이동 분 · 지도는 서버가 계산. '
     '모르는 값은 비워 두면 ⏳ 로 찍힘 — 지어내지 않음. 기후 · 제철은 「평년 기준 · ⏳ 확인」으로 표시됨. '
     '현지 글자는 한글 · 라틴 · 한자 · 일본어 가나 · 베트남어만 그려짐 — 그 밖의 글자(태국어 · 아랍어 · 키릴 등)는 local 대신 latin 에 로마자 표기를 준다. '
     '같은 가게라도 끼니마다 결이 다르면 meals[].meal 칸으로 따로 준다(앞 끼니와 결이 같으면 경고). '

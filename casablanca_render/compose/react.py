@@ -85,6 +85,8 @@ ZW = '\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff'       # 폭 없는 문자 �
 SMOKE = r'연기|산불|스모그|미세\s*먼지|황사|smoke|haze'
 INDOOR_KIND = r'museum|gallery|hotel|restaurant|cafe|bar|market|arcade|mall|onsen|spa|aquarium|theater|library'
 VIEW_KIND = r'view|grass|peak|mountain|lighthouse|sunset|^sun$|observ|tower'
+INDOOR_HALL_KIND = r'^(?:mosque|church|cathedral|basilica|palace)$'
+INDOOR_HALL_NAME = r'모스크|자미|성당|교회|대성당|궁전|소피아|사원|mosque|cami|church|cathedral|basilica|palace|hagia'
 SUN_WORDS = r'노을|일몰|석양|해\s*지는|해\s*질|골든|금빛|sunset'
 SKY_WORDS = SUN_WORDS + r'|하늘|구름|시야|전망|맑으면|흐리면|걷히'
 LINE_MAX = 140
@@ -343,7 +345,7 @@ def reusable(brief):
             trip['stay'] = []
     if 'total_days' in trip:
         trip['days'] = trip.pop('total_days')
-    b.pop('dropped', None)
+    # dropped(앞 7일 뒤 날 제목)는 남긴다 — normalize 가 total_days 와 함께 되살림
     gen = 'places' in b or 'city' in b
     for d in b.get('days') or []:
         if not isinstance(d, dict):
@@ -407,6 +409,9 @@ def _indoor(pd, key):
         return p['indoor']
     if re.search(INDOOR_KIND, str(p.get('kind') or '')):
         return True
+    if re.search(INDOOR_HALL_KIND, str(p.get('kind') or '')) or \
+            (str(p.get('kind') or '') == 'temple' and re.search(INDOOR_HALL_NAME, str(p.get('name') or ''), re.I)):
+        return True      # 모스크 · 성당 · 궁전 — 안에서 보는 곳(261212 독립 검증: 이스탄불 「비 와요」에 아야소피아 · 술탄아흐메트 모스크를 뺌)
     return p.get('cat') in ('food', 'stay', 'hub')
 
 
@@ -951,8 +956,12 @@ def _wdef(pd, key):
 
 
 def _taxi_leg(day, its, j, pd):
-    """구간 j(items[j] → items[j+1])를 걷지 않게 — 닿는 곳의 수단을 택시로. 못 바꾸면 False."""
-    b = its[j + 1]
+    """구간 j(items[j] → items[j+1])를 걷지 않게 — 닿는 곳의 수단을 택시로. 못 바꾸면 False.
+    300m 안 · 같은 건물 안은 늘 걸어서(판을 처음 짤 때 규칙과 같게 — 걸음 상한 · 지침 어느 길로 와도 160m 「택시 ≈4분」 없음)."""
+    a, b = its[j], its[j + 1]
+    la, lb = (a['place'] or {}).get('ll'), (b['place'] or {}).get('ll')
+    if (capgeo.haversine_km(la, lb) <= itinerary.KEEP_WALK_KM) if (la and lb) else itinerary._inside(a, b):
+        return False
     for s in day['stops']:
         if s['t'] == b['ts'] and ((s.get('p') and s['p'] == b['key']) or (not b['key'] and s.get('name') == b['name'])):
             if s.get('m') == 'taxi':
@@ -1096,7 +1105,8 @@ def normalize(raw_signals, brief, pd, now=None):
             lv = _int(r.get('level'))
             if lv is None:
                 q = (quote or '') + ' ' + what
-                lv = 3 if re.search(r'못 걷|녹초|더는|도저히|완전', q) else 2 if re.search(r'많이|너무|꽤|정말', q) else 1
+                # 부사 없는 「지치셨어」는 2 — 1이면 걷기 5분 줄이기뿐이라 바뀐 것이 안 보임(261211 독립 검증 4차) · 「조금 · 살짝」만 1
+                lv = 3 if re.search(r'못 걷|녹초|더는|도저히|완전|많이|너무|엄청|진짜', q) else 1 if re.search(r'조금|살짝|약간|좀', q) else 2
             sig['level'] = max(1, min(3, lv))
             if day is None:
                 hit = _find_stop(brief, pd, what, span) if what else None
@@ -1105,7 +1115,10 @@ def normalize(raw_signals, brief, pd, now=None):
                 else:                                  # 가장 많이 걷는 날(동점이면 앞 날)
                     st = [measure(d, pd, i + 1)[2] for i, d in enumerate(brief['days'])]
                     day = st.index(max(st)) + 1
-            sig['understood'] = '%d일%s · 지침(강도 %d)' % (day, (' %s 뒤' % sig['at']) if sig['at'] else '', sig['level'])
+                    sig['assumed'] = True
+            # 서버가 날을 골랐으면 ⚠ 가정(261212 독립 검증: 「엄마가 지치셨어」에 2일을 바꿨는데 어느 날인지 · 가정 표시가 없음)
+            sig['understood'] = '%d일%s · 지침(강도 %d)%s' % (day, (' %s 뒤' % sig['at']) if sig['at'] else '', sig['level'],
+                                                         ' · ⚠ 가정: 날을 안 줘 가장 많이 걷는 날' if sig.get('assumed') else '')
         elif kind == 'steps':
             cap = _cap(r.get('cap')) or _cap(r.get('steps')) or _cap(r.get('value')) or _cap(r.get('what')) or _cap(r.get('minutes')) \
                 or _cap(quote)
@@ -1166,11 +1179,19 @@ def normalize(raw_signals, brief, pd, now=None):
                 sig['understood'] = '%d일%s 일정 %s 늦어짐' % (day, (' %s 뒤' % sig['at']) if sig['at'] else '', dur(sig['minutes']))
         elif kind == 'weather':
             sig['what'] = weather_kind(what, quote, r.get('kind'))
+            if day is None and pre_trip:
+                # 출발 전 · 날을 안 준 「비 와요」 — 바깥 일정이 가장 많은 날(동점이면 앞 날)로 가정하고 ⚠ 가정 한 줄(261211 독립 검증 4차:
+                # 지시문은 「날을 비우면 서버가 추론」인데 날씨는 늘 applied:false)
+                outs = [sum(1 for s_ in d_['stops'] if s_.get('p') and not _indoor(pd, s_['p'])) for d_ in brief['days']]
+                if max(outs or [0]) > 0:
+                    day = outs.index(max(outs)) + 1
+                    sig['assumed'] = True
             if day is None:
                 sig['bad_day'] = '어느 날인지 못 정함'
                 sig['understood'] = '날씨(%s) — 어느 날인지 못 정함' % sig['what']
             else:
-                sig['understood'] = '%d일%s · 날씨(%s)' % (day, (' %s 뒤' % sig['at']) if sig['at'] else '', sig['what'])
+                sig['understood'] = '%d일%s · 날씨(%s)%s' % (day, (' %s 뒤' % sig['at']) if sig['at'] else '', sig['what'],
+                                                           ' · ⚠ 가정: 날을 안 줘 바깥 일정이 가장 많은 날' if sig.get('assumed') else '')
         sig['day'] = day
         out.append(sig)
     return out
@@ -1329,8 +1350,9 @@ def _r_tired(B, sig, pd):
     # 까닭은 실제로 바꾼 것에서 — 강도만 보고 「한 곳을 덜어 냄」이라 하지 않는다
     if dropped and (rested or later or dropped > 1):
         why = '오늘은 쉬는 것이 먼저라서'
-    elif dropped:
-        why = '많이 지쳐서 한 곳을 덜어 내려고'
+    elif dropped:   # 「많이」는 손님이 그렇게 말했을 때(강도 3)만 — 과장 금지(261212) · 손님이 높임(「지치셨어」)이면 높임
+        hon = '셨' in str(sig.get('quote') or '')
+        why = '%s%s 한 곳을 덜어 내려고' % ('많이 ' if lvl >= 3 else '', '지치셔서' if hon else '지쳐서')
     elif rested or later:
         why = '쉬는 시간을 넣으려고'
     else:
@@ -2183,6 +2205,17 @@ def _wx_flip(day, pd, kind):
     return '%s 차림 → %s 차림으로' % (WX_WORD[opp], WX_WORD[kind])
 
 
+def _rain_keep(B, day, pd, s):
+    """비 · 눈이어도 빼지 않는 들름 — 손님 소원(wish) 낱말이 이름에 든 곳 · 그날 「비」 줄이 「그대로」라 적은 날의 사원 · 성당
+    (261212 독립 검증: 소원 「모스크」인데 비 와요에 술탄아흐메트 모스크를 뺌 · 지시문 「꼭이라고 한 소원은 지우지 않음」)."""
+    nm = _nm(pd, s)
+    wish = [w.strip() for w in re.split(r'[·,/]|\s+', re.sub(r'<[^>]*>', '', str(B['trip'].get('wish') or ''))) if len(w.strip()) >= 2]
+    if any(w in nm for w in wish):
+        return True
+    rain = next((str(r[1]) for r in day.get('alt') or [] if isinstance(r, (list, tuple)) and len(r) > 1 and str(r[0]).startswith('비')), '')
+    return bool('그대로' in rain and re.search(r'temple|church|mosque|cathedral|palace|museum', str(_attr(pd, s.get('p')).get('kind') or '')))
+
+
 def _r_weather(B, sig, pd):
     i = sig['day'] - 1
     day = B['days'][i]
@@ -2190,7 +2223,7 @@ def _r_weather(B, sig, pd):
     # 배 타고 내리는 곳은 빼지도 · 걷기 · 머묾을 줄이지도 않는다 — 빼면 물을 건너는 길이 끊긴 채 섬 일정만 남고
     # 선착장의 짧은 머묾(배 기다림)에 걷기를 붙이면 판이 어긋난다
     pool = [s for s in _after(day, sig['at']) if _needs(pd, s.get('p'), 'dry') and _cat(pd, s.get('p')) not in ('stay', 'hub')
-            and not is_ferry(day, s, pd, i + 1)]
+            and not is_ferry(day, s, pd, i + 1) and not (kind in ('비', '눈') and _rain_keep(B, day, pd, s))]
     flip = _wx_flip(day, pd, kind) if kind in ('추위', '더위') else ''
     if not pool and not flip:
         return [], ['%d일: 바깥 일정이 남아 있지 않음' % (i + 1)]
@@ -3110,6 +3143,14 @@ def apply(brief, sigs, pd, today=None):
     if isinstance(sigs, (dict, str)) or any(not isinstance(s, dict) or 'understood' not in s for s in (sigs or [])):
         sigs = normalize(sigs, brief, pd, None)
     B = copy.deepcopy(brief)
+    tok = itinerary.TRIP.set(B.get('trip') or {})   # measure(구간 셈)가 조립과 같게 무릎 · 걸음 상한을 보게
+    try:
+        return _apply(brief, B, sigs, pd, today)
+    finally:
+        itinerary.TRIP.reset(tok)
+
+
+def _apply(brief, B, sigs, pd, today):
     N = len(B['days'])
     dates = _dates(B)
     try:

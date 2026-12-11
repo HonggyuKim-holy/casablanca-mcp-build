@@ -7,15 +7,20 @@ import datetime as _dt
 import difflib, json, re
 
 from .packdata import fold
-from .text import tmin, hm, cut
+from .text import tmin, hm, cut, closed_words, alt_is_text, eun
+
 
 MAX_BRIEF = 60_000
-MAX_DAYS_BUILT = 5
-MAX_DAYS_TAKEN = 7
+# 그림 기획서로 펼치는 날 수 — 5 → 7(261211 영상 시험 이스탄불 5박 6일의 6일째가 「5일까지라 요약」).
+# 7일로 재 보니 조립 2~7초 · 그림은 15장 상한 안(음식 그림 예산이 줄 뿐) · 보이는 본문 약 2만3천 자(상한 3만8천) · 점검 통과.
+MAX_DAYS_BUILT = 7
+# days 를 5일 이상 주고 trip.days 가 더 크면 여행 날 수는 trip.days(예전 5일 상한에 맞춰 「6일째는 요약」으로 5일만 준 브리프 — 261211 뉴욕 재현)
+TRUST_TRIP_DAYS_FROM = 5
+MAX_DAYS_TAKEN = 9      # 읽는 날 수(그림 기획서 7일 + 넘친 날 제목 2일)
 ERR_LINES = 6
 ERR_CHARS = 480
 KNOWN_TAGS = ('knee', 'no_oily', 'no_sweet', 'no_spicy', 'no_alcohol', 'no_crowd', 'photo', 'kids')
-MODES = ('taxi', 'car', 'walk', 'mrt', 'bus', 'ferry', 'drive', 'train', 'tram')
+MODES = ('taxi', 'car', 'walk', 'mrt', 'bus', 'ferry', 'drive', 'train', 'tram', 'tour')
 MODE_ALIAS = {'택시': 'taxi', 'cab': 'taxi', '대절': 'car', '대절 차': 'car', '차': 'car', 'driver': 'car', 'charter': 'car',
               '걷기': 'walk', '도보': 'walk', '걸어서': 'walk', 'foot': 'walk', 'metro': 'mrt', 'subway': 'mrt', '지하철': 'mrt',
               'mrt': 'mrt', '버스': 'bus',
@@ -24,14 +29,15 @@ MODE_ALIAS = {'택시': 'taxi', 'cab': 'taxi', '대절': 'car', '대절 차': 'c
               'self-drive': 'drive', 'selfdrive': 'drive', 'driving': 'drive',
               '기차': 'train', '열차': 'train', '철도': 'train', '전철': 'train', 'rail': 'train', 'jr': 'train', 'ktx': 'train',
               '신칸센': 'train', '트램': 'tram', '전차': 'tram', '노면전차': 'tram', 'streetcar': 'tram', '케이블카': 'tram',
-              'cablecar': 'tram', 'cable car': 'tram', 'uber': 'taxi', '우버': 'taxi', '그랩': 'taxi', 'grab': 'taxi'}
+              'cablecar': 'tram', 'cable car': 'tram', 'uber': 'taxi', '우버': 'taxi', '그랩': 'taxi', 'grab': 'taxi',
+              '투어': 'tour', '투어 차량': 'tour', '투어차량': 'tour', '투어 버스': 'tour', 'tour bus': 'tour', 'guided tour': 'tour'}
 COUPLE_WORDS = ('연인', '부부', '커플', '남편', '아내', '신혼')
 SCREEN_KEYS = ('장면', '판단', '예약', '옷', '비')
 
-TOP_KEYS = {'pack', 'trip', 'rules', 'risks', 'decide', 'ask', 'assume', 'days', 'schema', 'city', 'places'}
+TOP_KEYS = {'pack', 'trip', 'rules', 'risks', 'decide', 'ask', 'assume', 'days', 'schema', 'city', 'places', 'dropped'}
 TRIP_KEYS = {'start', 'days', 'who', 'rel', 'party', 'couple', 'visits', 'stay', 'flights', 'budget', 'steps', 'tags',
-             'headline', 'title', 'wish', 'star', 'city', 'nights', 'end', 'avoid'}
-DAY_KEYS = {'title', 'mood', 'big', 'screen', 'move', 'stops', 'meals', 'look', 'alt', 'cost', 'opt', 'date', 'n', 'day', 'sun_ll', 'sun_p', 'notag'}
+             'headline', 'title', 'wish', 'star', 'city', 'nights', 'end', 'avoid', 'theme'}
+DAY_KEYS = {'title', 'mood', 'big', 'screen', 'move', 'stops', 'meals', 'look', 'alt', 'cost', 'opt', 'date', 'n', 'day', 'sun_ll', 'sun_p', 'notag', 'look_text'}
 STOP_ALIAS = {'time': 't', 't': 't', 'place': 'p', 'key': 'p', 'p': 'p', 'note': 'n', 'memo': 'n', 'n': 'n',
               'stay': 'stay', 'walk': 'w', 'w': 'w', 'mode': 'm', 'm': 'm'}
 MEAL_ALIAS = {'time': 't', 't': 't', 'place': 'p', 'p': 'p', 'key': 'p', 'dish': 'dish', 'food': 'dish', 'must': 'must',
@@ -214,7 +220,8 @@ def resolve_place(v, path, cx, pd):
 
 
 def _each(v):
-    """일행 각자 코디 — ["엄마: 무릎 덮는 울 코트 · 굽 낮은 방수 신발", …] 또는 [{"who", "wear"}] · 최대 4줄 · 줄마다 80자."""
+    """일행 코디 — 일행 전원 한 세트(같은 톤) 차림 1–3줄 ["모두 카멜 · 크림 톤 울 코트", "발은 모두 굽 낮은 방수 신발(엄마 무릎)"]
+    (12/11 대표: 한 사람씩 나누지 않음 · 예전 꼴 「엄마: …」 줄 · [{"who", "wear"}] 도 그대로 받음) · 최대 4줄 · 줄마다 80자."""
     v = _maybe_json(v)
     if isinstance(v, (str, dict)):
         v = [v]
@@ -240,7 +247,7 @@ def resolve_look(v, path, cx, pd):
         return None
     if key not in pd.usable_looks:
         cx.warn('%s: %s 은 인물만 판이 없어 그 장면에 맞는 코디를 서버가 골라 씀(쓸 수 있는 키 %s)' % (path, key, use))
-        return None
+        return 'auto'   # 카드만 서버가 고른다 — 장소 · 시각 · 제목 · 일행 한 세트(each)는 살림(261211 독립 검증 타이베이 3일)
     return key
 
 
@@ -317,16 +324,32 @@ def _stop(raw, path, cx, pd):
         cx.warn('%s: 수단 「%s」 모름 — 그날 기본 수단으로' % (path, str(m)[:10]))
         m = None
     w = parse_int(d.get('w'))
-    ride = m in ('taxi', 'car', 'drive', 'bus', 'mrt', 'train', 'tram', 'ferry')
-    if w is not None and (w >= 200 or (ride and w >= 60)):   # 걷는 「분」 칸에 거리(m)를 넣은 것(261209: 택시 250 · 150 → 하루 4만9천 보) · 숲길 100분 같은 진짜 걷기는 둠 — 분당 70m 로 바꿈
+    ride = m in ('taxi', 'car', 'drive', 'bus', 'mrt', 'train', 'tram', 'ferry', 'tour')
+    st_ = parse_int(d.get('stay'))
+    # 탈것 + 60 이상을 거리(m)로 보는 것은 w 가 그 곳 머묾보다 클 때만(261211 독립 검증 4차: 발랏 머묾 90 · 걷기 60 · taxi 를 「1분」으로)
+    # · 머묾이 없으면 예전처럼 · 200 넘으면 늘 거리
+    if w is not None and (w >= 200 or (ride and w >= 60 and (st_ is None or w > st_))):   # 걷는 「분」 칸에 거리(m)를 넣은 것(261209: 택시 250 · 150 → 하루 4만9천 보) · 숲길 100분 같은 진짜 걷기는 둠 — 분당 70m 로 바꿈
         w2 = max(1, round(w / 70))
         cx.warn('%s: 걷기 %d 는 분이 아니라 거리(m)로 보고 %d분으로 바꿈 · w 칸은 걷는 「분」' % (path, w, w2))
         w = w2
-    return {'t': t.split('–')[0], 'p': k, 'name': name, 'n': _s(d.get('n'), 60),
+    return {'t': t.split('–')[0], 'p': k, 'name': name, 'n': closed_words(_s(d.get('n'), 60)),   # 「휴무 일」 → 「일요일 휴무」(261211 이스탄불)
             'stay': parse_int(d.get('stay')), 'w': w, 'm': m}
 
 
+LIGHT_MEAL_RX = re.compile(r'차$|차\s|커피|카페|찻집|디저트|간식|빵|베이커리|아이스크림|빙수|쌍화|젤라또|tea|coffee|cafe|café|dessert|snack|bakery|gelato', re.I)
+
+
+def _light_meal(m, pd):
+    """찻집 · 간식 같은 가벼운 끼니인가 — 장소 종류(cafe 등)나 제목 · 요리 이름으로."""
+    p = pd.places.get(m.get('p')) or {}
+    if str(p.get('kind') or '').lower() in ('cafe', 'coffee', 'tea', 'dessert', 'bakery') or p.get('cat') == 'cafe':
+        return True
+    return bool(LIGHT_MEAL_RX.search(' '.join(str(m.get(k) or '') for k in ('title', 'dish_name', 'dish', 'name')) + ' ' + str(p.get('name') or '')))
+
+
+
 def _meal(raw, path, cx, pd):
+
     raw = _maybe_json(raw)
     if isinstance(raw, list) and raw and not isinstance(raw[0], dict):
         raw = dict(zip(('t', 'p', 'dish', 'must', 'no', 'why'), raw))
@@ -358,7 +381,9 @@ def _meal(raw, path, cx, pd):
         cx.warn('%s: must 와 no 에 같은 말 「%s」 — no 가 우선, must 에서 뺌' % (path, clash[0][:12]))
         must = [mm for mm in must if not any(c in mm for c in clash)]
     alt_k = None
-    if d.get('alt') not in (None, ''):
+    if isinstance(d.get('alt'), str) and d['alt'].strip() not in pd.places and alt_is_text(d['alt']):
+        alt_k = _s(d['alt'], 60)   # 한 사람 메뉴 같은 글 대안 — 장소로 찾지 않음(지도 밖 「⏳」 식당으로 읽지 않게 · 261211 독립 검증)
+    elif d.get('alt') not in (None, ''):
         alt_k, alt_name = resolve_place(d.get('alt'), path + '.alt', cx, pd)
         if alt_k is None:
             alt_k = alt_name
@@ -429,7 +454,7 @@ def _look(raw, path, cx, pd):
     out = {'card': card, 'p': p, 't': t, 'title': _s(d.get('title'), 40), 'level': lv if lv in ('☆', '★', '★★') else '',
            'scene': _s(d.get('scene'), 90), 'mom': _s(d.get('mom'), 70)}
     each = _each(d.get('each'))
-    if each:                                     # 일행 각자 코디 한 줄(261209 팀: 엄마 · 이모 · 나에게 젊은 여자 한 벌만) — 있을 때만 칸
+    if each:                                     # 일행 한 세트 코디(261209 팀: 엄마 · 이모 · 나에게 젊은 여자 한 벌만 → 12/11 전원 한 세트) — 있을 때만 칸
         out['each'] = each
     for k in ('tod', 'light', 'drawn'):          # 있을 때만 칸을 둔다(없는 판은 그대로)
         if _s(d.get(k), 60):
@@ -500,8 +525,20 @@ def _day(raw, i, cx, pd):
         meals_raw = [_maybe_json(raw.get('meals'))]
     meals = [m for m in (_meal(x, '%s.meals[%d]' % (path, j), cx, pd) for j, x in enumerate(meals_raw)) if m]
     if len(meals) > 3:
-        cx.warn('%s.meals: 끼니는 날마다 3개까지 — 앞 3개만' % path)
-        meals = meals[:3]
+        # 찻집 · 간식 같은 가벼운 끼니부터 들르는 곳으로 돌림 — 아침 · 점심 · 저녁을 남긴다(261211 독립 검증 3차 전주:
+        # 콩나물국밥 · 비빔밥 · 쌍화차 · 떡갈비에서 저녁 떡갈비를 버리고 쌍화차를 남기던 것)
+        light = [j for j, m in enumerate(meals) if _light_meal(m, pd)]
+        drop = set(light[::-1][:len(meals) - 3])
+        while len(meals) - len(drop) > 3:
+            drop.add(max(set(range(len(meals))) - drop))
+        moved = [meals[j] for j in sorted(drop)]
+        nms = ' · '.join(m['title'] or m['name'] or m['p'] or '?' for m in moved)
+        cx.warn('%s.meals: 끼니는 날마다 3개까지 — %s%s 들르는 곳으로만 둠' % (path, nms, eun(nms)))
+        for m in moved:
+            stops.append({'t': m['t'], 'p': m['p'], 'name': m['name'], 'n': m['title'] or m.get('dish_name') or '', 'stay': None, 'w': 0, 'm': None})
+        stops.sort(key=lambda s: tmin(s['t']) if tmin(s['t']) is not None else 9999)
+        meals = [m for j, m in enumerate(meals) if j not in drop]
+
     if not stops and not meals and not _list(raw.get('stops')) and not meals_raw:
         cx.err(path, 'stops 와 meals 가 모두 비었음 · 기대 들르는 곳 1개 이상')
     look = _look(raw.get('look'), path + '.look', cx, pd) if raw.get('look') not in (None, '', {}) else None
@@ -522,6 +559,9 @@ def _day(raw, i, cx, pd):
     big = _s(raw.get('big'), 90) or (screen[0] if screen[0] != '—' else '') or mood or title
     out = {'title': title, 'mood': mood or big, 'big': big, 'screen': screen, 'move': move, 'stops': stops,
            'meals': meals, 'look': look, 'alt': alt, 'cost': cost, 'opt': _s(raw.get('opt'), 100)}
+    lt = raw.get('look_text')   # 그림 없는 글 코디(남성만 일행) — 고쳐 찍기 · 여행 중 반영으로 다시 조립해도 남게(261210 독립 검증)
+    if isinstance(lt, list) and lt and all(isinstance(x, str) for x in lt):
+        out['look_text'] = [_s(x, 80) for x in lt][:6]
     ll = raw.get('sun_ll')        # 여행 중 반영(react)이 해 시각을 잰 자리를 고정한 날만 — 장소를 바꿔도 일몰 시각이 1분씩 흔들리지 않게
     if isinstance(ll, (list, tuple)) and len(ll) == 2 and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in ll)             and -90 <= ll[0] <= 90 and -180 <= ll[1] <= 180:
         out['sun_ll'] = [float(ll[0]), float(ll[1])]
@@ -594,7 +634,170 @@ def _own_keys(raw, places_raw):
     return {k for k in defined if k and re.search(r'(?<![\w])' + re.escape(k) + r'(?![\w])', days_s)}
 
 
-def normalize(raw, pd_loader, packs_available):
+NUM_KO = {'둘': 2, '두': 2, '셋': 3, '세': 3, '넷': 4, '네': 4, '다섯': 5, '여섯': 6, '일곱': 7, '여덟': 8}
+
+
+def party_in_words(who):
+    """동행 글이 인원을 분명히 말하면 그 수(「세 분」 · 「3명」 · 「4인」 · 「셋이」 · 「둘이」) · 아니면 None. 혼자는 1."""
+    w = str(who or '')
+    m = re.search(r'(\d{1,2})\s*(?:명|인|분)(?![가-힣])|(\d{1,2})\s*(?:명|인)', w)
+    if m:
+        n = int(m.group(1) or m.group(2))
+        return n if 1 <= n <= 12 else None
+    m = re.search(r'(둘|두|셋|세|넷|네|다섯|여섯|일곱|여덟)\s*(?:명|분|사람|이서|이(?=[\s·,)]|$))', w)
+    if m:
+        return NUM_KO[m.group(1)]
+    if re.search(r'혼자|나\s?홀로|솔로|(?<!\d)1인', w):
+        return 1
+    return None
+
+
+# 261211 국내 첫 판 시험 ③: 「여자 넷」 · 「부모님 두 분과 자녀」 · 「부모와 아이 둘」 을 못 읽어 인원이 기본값 2로 잡힘 — 국내 판에서만 쓴다
+KO_NUM = {'하나': 1, '한': 1, '둘': 2, '두': 2, '셋': 3, '세': 3, '넷': 4, '네': 4, '다섯': 5, '여섯': 6, '일곱': 7,
+          '여덟': 8, '아홉': 9, '열': 10}
+_KO_CNT = re.compile(r'(?<![가-힣\d])(?:(\d{1,2})\s*(?:명|인|분|사람)'
+                     r'|(한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(?:명|분|사람)'
+                     r'|(하나|둘|셋|넷|다섯|여섯|일곱|여덟|아홉|열)(?=$|[^가-힣]|이서|이|과|와|하고|랑|이랑))')
+_KO_PAIR = re.compile(r'부모님|부모|부부|커플|양친|형제|자매|남매')          # 두 사람을 가리키는 말
+_KO_ONE = re.compile(r'어머님|어머니|엄마|아버님|아버지|아빠|할머니|할아버지|시어머니|시아버지|장모님|장인어른|남편|아내|와이프|'
+                     r'남자친구|여자친구|남친|여친|아들|딸|자녀|아이|아기|동생|언니|누나|오빠|형|이모|고모|삼촌|조카|손주|손녀|손자|친구|'
+                     r'(?<![가-힣])(?:나|저|본인)(?![가-힣])')
+_KO_MANY = re.compile(r'아이들|애들|자녀들|친구들|가족|일행|식구|동기들|단체')     # 수를 모르는 여럿
+
+
+def _ko_count(seg):
+    m = _KO_CNT.search(seg)
+    if not m:
+        return None, m
+    n = int(m.group(1)) if m.group(1) else KO_NUM[m.group(2) or m.group(3)]
+    return n, m
+
+
+# 261211 지적: 「엄마 모시고」→1 · 「세 자매」→2 · 「부부 두 쌍」→2 · 「엄마랑 딸 둘이서」→3 으로 읽어 모델 party 를 덮어씀 —
+# 「○이서 · 단둘이」=전체 인원 · 「모시고 · 데리고」=말하는 사람 더함 · 「세 자매 · 삼남매」=그 수 · 「두 쌍 · 두 부부」=×2 · 모호하면 None(모델 값 둠)
+_KO_WHOLE = re.compile(r'(?<![가-힣\d])(?:(\d{1,2})\s*(?:명|사람)?|(둘|셋|넷|다섯|여섯|일곱|여덟|아홉|열))\s*이서|단\s?(둘)이')
+_KO_SINO = {'이': 2, '삼': 3, '사': 4, '오': 5, '육': 6, '칠': 7, '팔': 8}
+_KO_SIB = r'자매|형제|남매'
+_KO_TAKE = re.compile(r'모시고|모셔|데리고|데려')            # 말하는 사람이 누구를 모시고 · 데리고 감
+_KO_SELF = re.compile(r'(?<![가-힣])(?:나|저|본인|우리|저희)(?![가-힣])|부부|커플|남편|아내|와이프|일행|가족')
+_KO_ODD = re.compile(r'동반')                                # 「아이 동반」 — 몇 명 · 누가 데려가는지 모름
+# 261211 검증 지적 2: 「3세 딸」 · 「70세 엄마」의 「세」를 수(3)로 읽어 마디 전체가 모호 · 「3대」(세대)를 1로 읽음
+_KO_AGE = re.compile(r'(?:만\s*)?(?<![가-힣\d])\d{1,3}\s*(?:세|살)(?![가-힣])|(?<![가-힣])(?:한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*살(?![가-힣])')
+_KO_GEN = re.compile(r'(?<![가-힣\d])(?:[2-5]|삼|사)\s*대(?:가|가족|째)?(?![가-힣])')      # 「3대 · 삼대」 = 세대 수 — 사람 수 모름
+# 261211 검증 2차 지적 2: 「차 2대」를 세대 수로 읽어 「친구 6명 · 차 2대」를 None 으로 둠 — 탈것 · 물건 대수는 사람 수가 아니라 먼저 지움
+_KO_THING = re.compile(r'(?<![가-힣])(?:차|차량|자동차|승용차|승합차|렌터카|렌트카|캠핑카|버스|택시|오토바이|자전거|카트)\s*(?:\d{1,2}|한|두|세|네|다섯)\s*대(?![가-힣])')
+
+
+def _ko_seg(seg):
+    """한 마디의 사람 수 — (수, 확실함). 수가 붙은 낱말(「아이 둘」 · 「세 자매」 · 「부부 두 쌍」)은 그 수 · 나머지 사람 말은 하나씩 · 짝말은 둘."""
+    s = seg
+    n, c = 0, None
+    m = re.search(r'(?<![가-힣])(이|삼|사|오|육|칠|팔)(' + _KO_SIB + r')', s)       # 삼남매 · 사자매
+    if m:
+        return _KO_SINO[m.group(1)], not re.sub(r'\s+', '', s[:m.start()] + s[m.end():])
+    m = re.search(r'(?<![가-힣\d])(\d{1,2}|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열|하나|둘|셋|넷)\s*쌍', s)   # 「부부 두 쌍」
+    if m:
+        k = int(m.group(1)) if m.group(1).isdigit() else KO_NUM[m.group(1)]
+        rest = s[:m.start()] + s[m.end():]
+        rest = re.sub(r'부부|커플|의', ' ', rest)
+        return 2 * k, not (_KO_ONE.search(rest) or _KO_PAIR.search(rest))
+    m = re.search(r'(?<![가-힣\d])(두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s+([가-힣]+)', s)   # 수가 앞에 오는 말(「세 자매」 · 「두 부부」)
+    if m and not re.match(r'(?:명|분|사람)(?![가-힣])', m.group(2)):
+        k, noun = KO_NUM[m.group(1)], m.group(2)
+        rest = s[:m.start()] + s[m.end():]
+        if re.match(r'(?:' + _KO_SIB + r')', noun):
+            per = 1
+        elif re.match(r'부부|커플', noun):
+            per = 2
+        elif _KO_ONE.fullmatch(noun) or _KO_ONE.fullmatch(re.sub(r'(?:이|가|와|과|랑|이랑|하고|들)$', '', noun)):   # 「아들 · 아이」의 끝 글자는 조사 아님
+            per = 1
+        else:
+            return None, False                                # 「세 가족」 · 「두 팀」 — 사람 수 모름
+        r, ok = _ko_seg(rest) if re.sub(r'\s+', '', rest) else (0, True)
+        return k * per + (r or 0), ok and r is not None
+    c, m = _ko_count(s)
+    if c is not None:
+        before = s[:m.start()].rstrip()
+        bw = re.search(r'(\S+)$', before)
+        rest = (before[:bw.start()] if bw else before) + ' ' + s[m.end():]      # 수 바로 앞 낱말이 그 수의 주인(「아이 둘」 · 「부모님 두 분」)
+        n = c
+        s = rest
+    if _KO_MANY.search(s):
+        if c is not None and not (_KO_ONE.search(s) or _KO_PAIR.search(s)):
+            return n, True                                    # 「4인 가족」 · 「가족 4명」
+        return None, False
+    s2 = re.sub(r'(?:' + _KO_ONE.pattern + r')\s*(?=' + _KO_PAIR.pattern + r')', ' ', s)    # 「친구 부부」 · 「언니 부부」 = 둘
+    k = 2 * len(_KO_PAIR.findall(s2)) + len(_KO_ONE.findall(_KO_PAIR.sub(' ', s2)))
+    n += k
+    return (n if n else None), bool(n)
+
+
+def party_ko(who):
+    """국내 판 동행 글의 인원 — 확실히 읽힐 때만 수 · 모호하면 None(모델 trip.party 를 둔다).
+    「· 2인」 · 「넷이서」 · 「둘이서」 · 「단둘이」 = 전체 인원 · 「모시고 · 데리고」 = 말하는 사람 더함 · 「세 자매 · 삼남매」 = 그 수 ·
+    「부부 두 쌍 · 두 부부」 = 넷 · 「부모님+나」 같은 조합은 더함 · 수를 모르는 말(가족 · 아이들 · 동반)이 끼면 None · 읽을 말이 없으면 party_in_words 로."""
+    w = str(who or '').strip()
+    if not w:
+        return None
+    paren = ' '.join(re.findall(r'[(（]([^)）]*)[)）]', w))
+    main = re.sub(r'[(（][^)）]*[)）]?', '', w)
+    main = _KO_THING.sub(' ', main)                           # 「차 2대 · 렌터카 한 대」 — 탈것 수
+    if _KO_GEN.search(main):
+        return None                                           # 「할머니 모시고 3대」 — 몇 명인지 모름
+    main = _KO_AGE.sub(' ', main)                             # 「66세 엄마」 · 「세 살 아이」 — 나이는 사람 수가 아님
+    if re.search(r'혼자|나\s?홀로|솔로', main) and not _KO_PAIR.search(main) and not _KO_CNT.search(main):
+        return 1
+    m = _KO_WHOLE.search(main)
+    if m:                                                     # 「엄마랑 딸 둘이서」 = 둘
+        n = int(m.group(1)) if m.group(1) else KO_NUM[m.group(2) or m.group(3)]
+        return n if 1 <= n <= 12 else None
+    segs = [x.strip() for x in re.split(r'\s*(?:[·,+/&]|(?<=[가-힣)])(?:와|과|하고|이랑|랑)(?=\s|$)|\s및\s|\s그리고\s)\s*', main) if x and x.strip()]
+    for seg in segs:
+        n, m = _ko_count(seg)
+        if n is not None and not re.sub(r'\s+', '', seg[:m.start()] + seg[m.end():]).strip('이서'):
+            return n if 1 <= n <= 12 else None      # 수만 있는 마디(「2인」 · 「넷이」) = 전체 인원
+    if _KO_ODD.search(main):                                  # 「아이 동반」 — 수가 없거나 누구 수인지 모르면 None
+        cnt = [m for m in _KO_CNT.finditer(main) if m.group(1) or m.group(2)]      # 「6명 · 6인」처럼 단위가 붙은 수만
+        if len(cnt) == 1:
+            bw = re.search(r'(\S+)\s*$', main[:cnt[0].start()])
+            owner = bw.group(1) if bw else ''
+            if not (_KO_ONE.search(owner) or _KO_PAIR.search(owner) or _KO_MANY.search(owner) or re.search(r'어린이|아동|유아|초등', owner)):
+                n = int(cnt[0].group(1)) if cnt[0].group(1) else KO_NUM[cnt[0].group(2)]
+                return n if 1 <= n <= 12 else None            # 「부부 동반 모임 6명」 = 전체 인원
+        return None
+    take = _KO_TAKE.search(main)
+    if take and _KO_SELF.search(main):
+        return None                                           # 「부부가 부모님 모시고」 — 누가 가는지 글만으로 모름
+    total, known = 0, True
+    for seg in segs:
+        part = _KO_TAKE.sub(' ', seg)
+        n, ok = _ko_seg(part)
+        if n is None or not ok:
+            known = False
+            break
+        total += n
+    if take and known:
+        total += 1                                            # 「엄마 모시고」 = 엄마 + 말하는 사람
+    if known and 1 <= total <= 12 and segs:
+        return total
+    if take:
+        return None
+    n, _m = _ko_count(paren)
+    if n is not None and 1 <= n <= 12:      # 「엄마 · 이모 · 나 (세 분)」
+        return n
+    return party_in_words(who)
+
+
+REL_KO = {'couple': '두 사람', 'couples': '두 사람', 'solo': '혼자', 'alone': '혼자', 'family': '가족', 'friends': '친구', 'friend': '친구'}
+
+
+def rel_ko(rel):
+    """trip.rel 의 영어 코드(couple · solo · family · friends)를 손님 말로 — 「💞 couple 이유」가 찍히던 것(261211 국내 · 해외 첫 판 시험)."""
+    r = str(rel or '').strip()
+    return REL_KO.get(r.lower(), r)
+
+
+def normalize(raw, pd_loader, packs_available, lenient=False):
     """raw → (brief, warnings). pd_loader(pack_id) → PackData."""
     cx = _Ctx()
     raw = _maybe_json(raw)
@@ -637,7 +840,7 @@ def normalize(raw, pd_loader, packs_available):
                 miss = sorted(own - set(pd_loader(m).places))
             except Exception:
                 miss = sorted(own)
-            if miss:   # 모델이 직접 정의한 장소로 짠 판 — 완성 자료로 바꾸면 그 장소가 다 「키 아님」이 되어 판이 버려진다(261209 내부 테스트)
+            if miss:   # 모델이 직접 정의한 장소로 짠 판 — 완성 자료로 바꾸면 그 장소가 다 「키 아님」이 되어 판이 버려진다(261209 의뢰)
                 cx.warn('city: 완성 자료(%s)가 있지만 직접 정의한 장소 %d곳(%s…)으로 짠 일정이라 그대로 기본판으로 짬'
                         % (m, len(miss), ', '.join(miss[:3])))
                 m = None
@@ -686,18 +889,29 @@ def normalize(raw, pd_loader, packs_available):
         cx.warn('days: %d일 가운데 %d일까지만 읽음' % (len(days_raw), MAX_DAYS_TAKEN))
         days_raw = days_raw[:MAX_DAYS_TAKEN]
     days = [_day(d, i, cx, pd) for i, d in enumerate(days_raw)]
+    if lenient and any(d is None for d in days) and any(days):   # 빼고 찍기: 모양이 틀린 날은 자리를 남긴 빈 날로(날짜 · 박 수가 줄지 않게 · 261211 3차 독립 검증)
+        cx0 = _Ctx()   # 빈 날 자체의 경고는 버린다
+        for i, d in enumerate(days):
+            if d is None:
+                st = trip.get('stay')
+                st = st[min(i, len(st) - 1)] if isinstance(st, list) and st else st
+                days[i] = _day({'title': '자유 일정', 'mood': '쉬어 가는 날', 'big': '숙소 근처에서 쉬며 다음 일정 ⏳ 확인',
+                                'stops': [{'t': '10:00', 'p': st if isinstance(st, str) and st else '자유 시간', 'stay': 300}]}, i, cx0, pd)
+        days = [d for d in days if d]
     total_days = len(days_raw)
     if trip.get('days') not in (None, ''):
         td = parse_int(trip.get('days'))
-        if td and td > total_days >= MAX_DAYS_BUILT and td <= 30:
-            cx.warn('trip.days(%d)가 days 개수(%d)보다 큼 — 여행은 %d일 · 이 판은 앞 %d일만' % (td, total_days, td, MAX_DAYS_BUILT))
+        if td and td > total_days >= TRUST_TRIP_DAYS_FROM and td <= 30:
+            cx.warn('trip.days(%d)가 days 개수(%d)보다 큼 — 여행은 %d일 · 이 판은 앞 %d일만' % (td, total_days, td, min(total_days, MAX_DAYS_BUILT)))
             total_days = td
         elif td and td != total_days and days_raw:
             cx.warn('trip.days(%s)와 days 개수(%d)가 다름 — days 개수로' % (td, total_days))
     dropped = []
     if total_days > MAX_DAYS_BUILT:
         dropped = [d['title'] if d else '' for d in days[MAX_DAYS_BUILT:]]
-        cx.warn('days: 그림 기획서는 5일까지 — %d일째부터는 제목만 노트에 적음' % (MAX_DAYS_BUILT + 1))
+        if not dropped and isinstance(raw.get('dropped'), list):   # 고쳐 찍기: 저장 브리프의 넘친 날 제목을 되살린다(261210 독립 검증)
+            dropped = [_s(x, 40) for x in raw['dropped'] if isinstance(x, str)][:max(0, total_days - MAX_DAYS_BUILT)]
+        cx.warn('days: 그림 기획서는 %d일까지 — %d일째부터는 제목만 노트에 적음' % (MAX_DAYS_BUILT, MAX_DAYS_BUILT + 1))
         days = days[:MAX_DAYS_BUILT]
     nights = max(0, min(total_days, MAX_DAYS_BUILT) - 1)
     if start is not None:
@@ -705,7 +919,7 @@ def normalize(raw, pd_loader, packs_available):
         if last.month != start.month:
             cx.warn('trip: %d/1 부터는 이 도시·달 자료(%d월) 밖 — 제철·날씨 글은 %d월 기준 · 그 뒤 사정은 ⏳ 로 적으세요'
                     % (last.month, start.month, start.month))
-    all_nights = max(0, total_days - 1)            # 앞 5일만 찍어도 숙소 박 수는 여행 전체
+    all_nights = max(0, total_days - 1)            # 앞 7일만 찍어도 숙소 박 수는 여행 전체
     stay, stay_assumed = _stay(trip.get('stay'), max(all_nights, 1), cx, pd)
     if stay_assumed:
         ds = pd.cfg.get('default_stay')
@@ -740,6 +954,14 @@ def normalize(raw, pd_loader, packs_available):
     if not isinstance(couple, bool):
         couple = any(w in who for w in COUPLE_WORDS)
     party = parse_int(trip.get('party')) or 2
+    dom = bool(pd.cfg.get('domestic'))
+    told = party_ko(who) if dom else party_in_words(who)
+    if not isinstance(trip.get('couple'), bool) and str(trip.get('rel') or '').strip().lower() in ('couple', 'couples'):
+        couple = True     # rel 「couple」 도 짝 여행(국내 · 해외)
+    if told and told != party:   # 261210 호주 「엄마 · 이모 · 나 (세 분)」인데 party 2 → 「두 분 중」 · 일행 코디 · 비용이 두 사람 기준
+        if trip.get('party') not in (None, ''):
+            cx.warn('trip.party: %s 인데 동행 글은 %d명 — 동행 글을 따름' % (trip.get('party'), told))
+        party = told
     star = parse_int(trip.get('star')) if trip.get('star') not in (None, '') else None
     nb = len([d for d in days if d])
     if star is not None and not (1 <= star <= max(nb, 1)):
@@ -752,11 +974,13 @@ def normalize(raw, pd_loader, packs_available):
     if not risks:
         cx.warn('risks: 위험 예견이 없음 — 한 장 요약에 표를 만들지 않음')
     if cx.errors:
-        _raise(cx.errors)
+        if not (lenient and any(days)):   # lenient: 같은 의뢰가 두 번째 실패 — 틀린 칸을 빼고라도 판을 찍는다(결과 없음 금지 · 261209 팀 테스트 A1)
+            _raise(cx.errors)
+        cx.warnings.extend('빼고 찍음 · ' + e for e in cx.errors[:12])
     brief = {
         'pack': pack,
         'trip': {'start': start.isoformat(), 'days': nb, 'total_days': total_days, 'who': who,
-                 'rel': _s(trip.get('rel'), 16) or _rel_of(who), 'party': max(1, min(party, 12)), 'couple': couple,
+                 'rel': rel_ko(_s(trip.get('rel'), 16)) or _rel_of(who), 'party': max(1, min(party, 12)), 'couple': couple,
                  'visits': _s(trip.get('visits'), 30), 'stay': stay, 'stay_assumed': stay_assumed, 'flights': flights,
                  'budget': budget, 'steps': steps, 'tags': tags, 'headline': _s(trip.get('headline'), 60),
                  'title': _s(trip.get('title'), 60), 'wish': _s(trip.get('wish'), 80), 'star': star},
@@ -768,6 +992,10 @@ def normalize(raw, pd_loader, packs_available):
     avoid = _strs(trip.get('avoid'), 20, 8)      # 여행 중 「이건 빼 주세요」 누적(react) — 없으면 칸 자체를 안 둔다(기존 판 불변)
     if avoid:
         brief['trip']['avoid'] = avoid
+    from . import theme as _theme      # 여행별 가벼운 테마(261211) — 없으면 칸 자체를 안 둔다(기존 판 불변)
+    th = _theme.normalize(trip.get('theme'), pd, cx.warn)
+    if th:
+        brief['trip']['theme'] = th
     if pd.meta.get('generic'):      # 기본판: 도시 · 장소 칸을 브리프에 남긴다(고쳐 찍기 때 다시 읽음)
         brief['city'] = city_raw if isinstance(city_raw, dict) else {'name': str(city_raw or '')[:24]}
         brief['places'] = places_raw if isinstance(places_raw, list) else []

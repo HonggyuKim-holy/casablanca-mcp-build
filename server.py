@@ -23,6 +23,7 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.middleware.gzip import GZipMiddleware
 
+from casablanca_render import chatbody as _chatbody
 from casablanca_render.render import render, CSP, GLYPH_WARN, final_glyph_check
 from casablanca_render.check import check, summary
 from casablanca_render import patch as patchmod
@@ -32,6 +33,8 @@ from casablanca_render.caps import sun as capsun, geo as capgeo, fx as capfx, we
 from casablanca_render.caps import fonts as capfonts, capture as capcap
 from casablanca_render import dataset as _ds
 from casablanca_render.compose import repeat as _repeat
+from casablanca_render.compose import brief as _brief_mod
+from casablanca_render.compose import banned as _banned
 
 logging.getLogger('fontTools').setLevel(logging.ERROR)   # 서체 자르기의 표마다 INFO 줄(수천 줄)을 끔 — 찍는 시간 약 1초 단축
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -84,7 +87,7 @@ BMA_DESC = {
         'brief 칸: pack, trip{start(YYYY-MM-DD), who, rel?, visits?, days?, party?, stay?, flights?{out,back}, budget?[하한,상한], steps?, tags?, headline?, title?, wish?, star?}, '
         'rules[[조건,기준,방법]], risks[[위험,판단 시각,대안]], decide?[[시각·날,신호,결정]], ask?, assume?, '
         'days[{title, mood, big?, screen[장면,판단,예약,옷,비], move?, stops[[시각,장소키,메모,머묾분?,걷는분?]], '
-        'meals[{t,p,dish?,must[],no?,why?,alt?}], look{card,p,t,title,mom?,each?[일행 각자 코디 한 줄 「엄마: …」 · 둘 이상이면 채움]}, alt[[신호,대안]], cost[하한,상한]}]. '
+        'meals[{t,p,dish?,must[],no?,why?,alt?}], look{card,p,t,title,mom?,each?[둘 이상이면 일행 전원 한 세트(같은 톤) 차림 1–3줄 · 한 사람씩 나누지 않음]}, alt[[신호,대안]], cost[하한,상한]}]. '
         '비어 있는 값은 「확인 필요」로 표시됩니다. '
         'request?(여행자 요청 원문, 2000자까지, 더 나은 일정을 위해 저장됨 · 판에는 실리지 않음 · brief.ask와 다름). '
         '반환값: 판 번호, 링크, 점검 결과, 요약, 분량, composed(브리프 글자 수, 날 수, 그림 계획, 지면 경로).'),
@@ -153,6 +156,10 @@ mcp = MCPServer(
 SELF_RECORDED = ('compose_plan', 'react_plan')   # 실패도 제 사건(compose · react)에 error 로 남긴다 — error 사건을 또 남기지 않음(두 번 세지 않게)
 
 
+# 오류 · 되돌림 문구 상한 — 까닭을 모아 한 번에 돌려보내므로 500자면 뒤 까닭(일행 코디 등)이 잘려 사라짐(261211 독립 검증 4차)
+ERR_MAX = 1500
+
+
 def tool_errors(fn):
     """도구 안 오류를 에이전트가 읽을 수 있는 문장으로(mcp 2.x 는 ToolError 만 문구를 넘김)."""
     import functools
@@ -175,7 +182,7 @@ def tool_errors(fn):
             ok = 'err「%s」' % (msg if BMA else _mask_quotes(msg, list(k.values()) + list(a)))[:120]   # 추적 로그에도 가린 문구만
             if isinstance(e, ToolError) and not BMA:
                 raise
-            raise ToolError(msg[:500]) from None
+            raise ToolError(msg[:ERR_MAX]) from None
         except Exception as e:  # 내부 경로·추적은 숨김
             if fn.__name__ not in SELF_RECORDED:
                 _ds.record('error', tool=fn.__name__, error=type(e).__name__)
@@ -210,12 +217,17 @@ def _strings(v, top=True, out=None, depth=0):
         if len(v) >= 6 and (top or not NAME.match(v)):
             out.append(v)
     elif isinstance(v, dict):
-        for x in v.values():
+        for kk, x in v.items():
+            if kk in _PLACE_KEYS and not top:
+                continue      # 장소 이름 · 현지 표기는 손님 말이 아님 — 되돌림 「3일 16:30 (입력값) 노을 장면」처럼 고칠 칸이 흐려지던 것(261212)
             _strings(x, False, out, depth + 1)
     elif isinstance(v, (list, tuple)):
         for x in v:
             _strings(x, False, out, depth + 1)
     return out
+
+
+_PLACE_KEYS = {'name', 'local', 'en', 'short'}
 
 
 def _safe_mask(e, values):
@@ -502,7 +514,7 @@ def get_edition(edition: str, section_id: str | None = None) -> dict:
         par = cur.get('parent')
         pp = os.path.join(OUT, par + '.json') if isinstance(par, str) and EID.match(par) else None
         cur = json.load(open(pp, encoding='utf-8')) if pp and os.path.isfile(pp) else None
-    out = {'edition': eid, 'url': '%s/p/%s.html' % (BASE, eid), 'pack': plan.get('pack'), 'summary': summary(plan),
+    out = {'edition': eid, 'url': _ed_url(eid), 'pack': plan.get('pack'), 'summary': summary(plan),
            'sections': [{'path': '/sections/%d' % i, 'type': s.get('type'), 'id': s.get('id')} for i, s in enumerate(secs) if isinstance(s, dict)],
            'history': chain}
     cb = plan.get('compose')
@@ -546,7 +558,7 @@ def render_plan(plan: dict | None = None, base: str | None = None, ops: list | N
     _ds.record('revise', tool='render_plan', edition=out.get('edition'), parent=out.get('parent'),
                direct=plan is not None, ops_paths=_ops_paths(ops), checks_failed=_failed_names(out),
                ms=round((time.perf_counter() - t0) * 1000))
-    return out
+    return _chat_safe(out)
 
 
 def _ops_paths(ops):
@@ -565,6 +577,15 @@ REACT_KIND = {'tired': '쉬어 가기', 'dislike': '입에 안 맞은 것 빼기
               'weather': '날씨에 맞추기', 'steps': '걸음 줄이기'}
 REPLY_MAX = 300
 REPLY_TAIL = '고치려면 이 링크를 붙여 말해 주세요.'
+REPLY_TAIL_ID = '고치려면 이 판 번호와 함께 말해 주세요.'
+
+
+def _ed_url(eid):
+    """판 링크. 플랫폼 호스팅(BMA)에서 공개 주소를 모르면(게이트웨이 안쪽 localhost) 링크를 내지 않는다 —
+    손님 화면에 열리지 않는 주소를 보이지 않는다(헌법 제8조의2). 그때 답은 판 번호와 본문 글(body)로 간다."""
+    if BMA and re.match(r'^https?://(localhost|127\.|0\.0\.0\.0)', BASE):
+        return None
+    return '%s/p/%s.html' % (BASE, eid)
 DELAY_REPLY = '늦어진 일정은 이 판에 넣지 않았어요.'
 
 
@@ -715,10 +736,10 @@ def _trim(text, room):
 def _reply(title, url, n, changes, extra=''):
     """채팅에 그대로 붙이는 답(≤300자): 📘 제목 / 👉 링크 / 바뀐 것 ≤3줄 / 고치는 법.
     넘치면 글자 수로 자르지 않는다 — 이유를 한 번만 적고 · ' · ' 경계에서 줄이고 · 줄 수를 3→2→1 로 줄여 「그 밖에 N건」으로 넘긴다."""
-    TAIL = (extra + '\n' if extra else '') + REPLY_TAIL
+    TAIL = (extra + '\n' if extra else '') + (REPLY_TAIL if str(url).startswith('http') else REPLY_TAIL_ID)
     title = re.sub(r'<[^>]+>', '', str(title or '여행 기획서'))
     title = _title_fit(title)      # 태그를 지운 자리의 「시애틀 ,」 빈칸 · 낱말 중간에서 안 자름
-    head = '📘 %s\n👉 %s\n🔁 바뀐 것 · %d번째 판\n' % (title, url, n)
+    head = '📘 %s\n%s %s\n🔁 바뀐 것 · %d번째 판\n' % (title, '👉' if str(url).startswith('http') else '🔖 판', url, n)
 
     def build(k, why, room=None):
         rows = changes[:k]
@@ -727,6 +748,8 @@ def _reply(title, url, n, changes, extra=''):
         lines = []
         for c in rows:
             t = re.sub(r'\s+', ' ', str(c.get('text') or '')).strip()
+            if isinstance(c.get('day'), int) and c['day'] > 0 and not re.match(r'\d+일', t):
+                t = '%d일 · %s' % (c['day'], t)   # 어느 날을 바꿨는지(261212 독립 검증: 서버가 날을 고른 지침 반영에 날이 없음)
             if why and not shared and c.get('why'):
                 t = '%s · %s' % (t, c['why'])
             if room is not None:
@@ -790,7 +813,7 @@ REACT_DESC = (
     '예: {kind:"view_blocked",what:"산",quote:"산불 연기로 산이 안 보여"} · {kind:"weather",what:"비",day:3} · '
     '{kind:"dislike",what:"굴",quote:"굴이 비렸어 · 저녁은 익힌 걸로 가볍게"} · {kind:"steps",cap:4000}. '
     '돌려줌: applied · edition · parent · url · checks_pass · checks_failed(이름) · changes(≤5 「무엇 → 무엇 · 왜」) · understood(서버가 알아들은 내용) · '
-    'reply(≤300자 — 채팅 답으로 그대로 쓴다) · visible_chars · figures. 새 판 맨 위에 「이번 판에서 바뀐 것」 띠와 이전 판 링크가 찍힌다. '
+    'reply(≤300자 — 채팅 답으로 그대로 쓴다) · body(채팅 답 본문용 기획서 글 ≤3,500자 · 날짜별 동선 · 끼니 · 코디) · visible_chars · figures. 새 판 맨 위에 「이번 판에서 바뀐 것」 띠와 이전 판 링크가 찍힌다. '
     'delay(늦어짐)는 지금 판을 찍지 않는다 — 신호는 읽어 understood 에 담고 applied=false · why 「늦어짐은 다시 짜는 판으로 반영」 · brief 요약을 돌려준다(compose_plan 으로 그날을 다시 짠다). '
     '규칙에 없는 요청(다른 식당으로 · 일정 추가 같은 구체 수정)이면 판을 찍지 않고 applied=false · why · brief 요약을 돌려준다 — '
     'render_plan 으로 지면을 직접 고친 판도 applied=false(다시 조립하면 그 수정이 사라지므로 render_plan 으로 잇는다). '
@@ -897,7 +920,7 @@ def _react_core(edition, signal, signals, label, subset_fonts, ctx):
     res = {'applied': True, 'edition': out['edition'], 'parent': eid, 'url': out['url'], 'n': n,
            'checks_pass': out['checks_pass'], 'checks_failed': [str(r.get('item'))[:40] for r in out['checks_failed']][:8],
            'changes': lines, 'understood': understood,
-           'reply': _reply((plan.get('meta') or {}).get('title'), out['url'], n, changes),
+           'reply': _reply((plan.get('meta') or {}).get('title'), out['url'] or out['edition'], n, changes),
            'visible_chars': out['visible_chars'], 'figures': out['figures']}
     if notes:
         res['notes'] = [_fit(x, 100) for x in notes[:2]]
@@ -905,13 +928,14 @@ def _react_core(edition, signal, signals, label, subset_fonts, ctx):
         # 함께 온 늦어짐은 이 판에 넣지 않았다 — 답이 그것까지 고친 것처럼 읽히지 않게 한 줄(고객 말)
         res['delay_skipped'] = True
         res['alternative'] = _alt('compose_plan', out['edition'], ops='늦어진 날은 brief 의 그 날 칸을 다시 짜서')
-        res['reply'] = _reply((plan.get('meta') or {}).get('title'), out['url'], n, changes, DELAY_REPLY)
+        res['reply'] = _reply((plan.get('meta') or {}).get('title'), out['url'] or out['edition'], n, changes, DELAY_REPLY)
     res['ms'] = round((time.perf_counter() - t0) * 1000)
-    return res
+    return _chat_safe(res)   # 본문 글(body)은 첫 판에만 — 반응 결과는 빠르게 · 짧게(1,700자 안)
 
 
 def _publish(doc, parent, label, subset_fonts, source=None):
     """렌더 → 서체 하위 집합 → 글자 점검 → check → 저장 → 반환(render_plan · compose_plan 공용)."""
+    ban = _banned.scrub(doc) if isinstance(doc, dict) else []   # 금칙어 관문: 손님 화면 글의 만드는 과정 흔적 · 내부 값 줄은 지우고 판은 낸다(261211)
     html, rep, err = _try_render(doc)
     if err:
         raise ValueError('찍지 못함: ' + err)
@@ -925,6 +949,7 @@ def _publish(doc, parent, label, subset_fonts, source=None):
                 mp['glyphs_missing'] = gmap[mp['id']]
     except Exception:
         pass   # 점검 실패는 판을 막지 않는다(찍을 때 낸 경고를 그대로 둠)
+    rep['warnings'] = ban + list(rep.get('warnings') or [])
     res = check(doc, _svgs(doc), html=html, pack_dir=_pack_dir_of(doc))
     _sweep()
     eid = uuid.uuid4().hex[:12]
@@ -934,11 +959,62 @@ def _publish(doc, parent, label, subset_fonts, source=None):
     if source:
         rec['source'] = source
     json.dump(rec, open(os.path.join(OUT, eid + '.json'), 'w', encoding='utf-8'), ensure_ascii=False)
-    return {'edition': eid, 'parent': parent, 'url': '%s/p/%s.html' % (BASE, eid),
+    return {'edition': eid, 'parent': parent, 'url': _ed_url(eid),
             'bytes': len(html.encode('utf-8')), 'fonts': font_rep, 'missing_art': rep['missing_art'], 'checks_pass': all(r['ok'] for r in res),
-            'checks_failed': [r for r in res if not r['ok']], 'warnings': rep.get('warnings', []), 'maps': rep.get('maps', []),
+            'checks_failed': [r for r in res if not r['ok']], 'checks_total': len(res),
+            'warnings': rep.get('warnings', []), 'maps': rep.get('maps', []),
             'visible_chars': rep.get('visible_chars'), 'appendix_chars': rep.get('appendix_chars'), 'figures': rep.get('figures'),
-            'summary': summary(doc)}
+            'summary': summary(doc), **_art_notice(doc)}
+
+
+# 공용 그림(기본판)으로 찍은 판에만 답에 붙이는 「그림 안내」 한 줄 — 지시문 v14 의 문장 그대로.
+# 서버가 칸으로 알려 줘야 모델이 완성 자료 판에 넣고 「해당하지 않습니다」를 덧붙이지 않는다(261211 영상 시험 타이베이).
+ART_NOTICE = ('그림 안내: 표지 · 옷차림 · 음식 그림은 이 도시만을 위해 그린 것이 아니라 여러 여행에 함께 쓰는 그림입니다. '
+              '일정 · 지도 · 해 시각은 이 여행에 맞춰 계산했고, 기후 · 제철 · 영업시간은 평년 기준이라 ⏳ 로 표시했습니다.')
+
+
+def _art_notice(doc):
+    """→ {'art_notice': 문장} (공용 그림 판) | {} (완성 자료 판 — 칸 자체를 뺌)."""
+    pk = doc.get('pack') if isinstance(doc, dict) else None
+    return {'art_notice': ART_NOTICE} if isinstance(pk, str) and pk and _is_generic(pk) else {}
+
+
+# 빌더 채팅 화면은 마크다운이라 한 답에 「~」가 두 번 나오면 그 사이가 취소선이 된다(261211 영상 시험 「220만~290만 원 … 55만~72만 원」).
+# 모델이 그대로 옮기는 글 칸(본문 · 요약 · 경고 · 답 · 바뀐 것 · 점검)에서는 물결표를 범위 표시 「–」로 바꾼다. 판(HTML) 글은 그대로.
+CHAT_KEYS = ('body', 'summary', 'warnings', 'guest_warnings', 'reply', 'changes', 'notes', 'checks_failed', 'art_notice')
+_TILDE = re.compile(r'\s*~\s*')
+
+
+def _no_tilde(v):
+    if isinstance(v, str):
+        return _TILDE.sub('–', v)
+    if isinstance(v, list):
+        return [_no_tilde(x) for x in v]
+    if isinstance(v, dict):
+        return {k: _no_tilde(x) for k, x in v.items()}
+    return v
+
+
+def _chat_safe(out):
+    """도구 결과의 채팅용 글 칸에서 「~」 → 「–」(칸 순서 · 다른 칸은 그대로)."""
+    if not isinstance(out, dict):
+        return out
+    return {k: (_no_tilde(v) if k in CHAT_KEYS else v) for k, v in out.items()}
+
+
+# 손님에게 보여도 되는 경고 — 영문 내부 키(look_w09 · mg-d1 · ambig) · 모델에게 하는 지시(「~하세요 · 넣으면」) · 반복 · 코디 · 지도 · 그림
+# 점검 글은 거르고 휴무 · 시간 모자람 · 확인 필요 같은 한국어 한 줄만(261211 독립 검증 4차: 「⚠ 남은 경고」로 내부 말이 새어 나갈 수 있음)
+_NOT_GUEST = re.compile(r'[A-Za-z_]{2,}|\[|\{|세요|주세요|하세요|넣으|넣어|넣을|고쳐|고치|부르|되돌|반복|코디|지도|그림|브리프|칸|키|좌표|'
+                        r'머묾 \d+분 뒤|빔 —|경고|가정한|서버|팩|서체|글자 \d+자|표지|\)로 잡음')   # 서체 · 1분 조정 줄은 손님과 무관(261212)
+
+
+def guest_warnings(ws):
+    out = []
+    for w in ws or []:
+        w = str(w).strip()
+        if w and len(w) <= 120 and not _NOT_GUEST.search(w) and w not in out:
+            out.append(w)
+    return out[:8]
 
 
 def _reuse(stored, edited):
@@ -947,6 +1023,10 @@ def _reuse(stored, edited):
         if isinstance(edited, dict) and isinstance(edited.get('trip'), dict) and isinstance(stored.get('trip'), dict) \
                 and edited['trip'].get('stay') != stored['trip'].get('stay'):
             edited = dict(edited, trip={k: v for k, v in edited['trip'].items() if k != 'stay_assumed'})
+        if isinstance(edited, dict) and isinstance(edited.get('trip'), dict) and isinstance(stored.get('trip'), dict) \
+                and 'total_days' in edited['trip'] and edited['trip'].get('days') != stored['trip'].get('days'):
+            # ops 가 /trip/days 를 고침(「하루 더 · 하루 줄여」) — 저장된 total_days 가 그 값을 덮지 않게(261211 독립 검증 4차)
+            edited = dict(edited, trip=dict(edited['trip'], total_days=edited['trip']['days']))
         return _react.reusable(edited)
     except Exception:
         return edited
@@ -954,22 +1034,22 @@ def _reuse(stored, edited):
 
 COMPOSE_DESC = (
     '새 여행 기획서의 첫 판은 이 도구를 한 번만 부른다. 브리프(판단만 · 5일 약 4~6천 자)를 주면 서버가 지도 · 해 시각 · 타임라인 · '
-    '코디/끼니 카드 · 제철 · 출발 전 노트 · 차선책 · 크레딧을 채워 찍고 판 번호와 링크를 돌려준다. '
+    '코디/끼니 카드 · 제철 · 출발 전 노트 · 차선책 · 크레딧을 채워 찍고 판 번호와 링크, 채팅 답 본문용 기획서 글(body · 날짜별 동선 · 끼니 · 코디)을 돌려준다. '
     '장소 · 음식 · 코디는 get_pack(pack_id, view="brief") 의 키로만 쓴다(이름을 주면 키로 바꾸고 경고). '
     '칸: pack · trip{start(YYYY-MM-DD · 팩 달 안), who, rel?, visits?(「둘 다 처음」), days?(전체 날 수), party?, stay?, '
     'flights?{out,back}, budget?[하한,상한], steps?, tags?, headline?, title?, wish?, star?} · '
     'rules[[조건,기준,방법]] · risks[[위험,판단 시각,대안]]×3 · decide?[[시각·날,신호,결정]](현장 결정표 · 없으면 risks 로) · ask? · assume? · '
     'days[{title, mood, big?, screen[장면,판단,예약,옷,비], move?, stops[[시각,장소키,메모,머묾분?,걷는분?]], '
-    'meals[{t,p,dish?,must[],no?,why?,alt?}], look{card,p,t,title,mom?,each?[일행 각자 코디 한 줄 「엄마: …」 · 둘 이상이면 채움]}, alt[[신호,대안]], cost[하한,상한]}]. '
+    'meals[{t,p,dish?,must[],no?,why?,alt?}], look{card,p,t,title,mom?,each?[둘 이상이면 일행 전원 한 세트(같은 톤) 차림 1–3줄 · 한 사람씩 나누지 않음]}, alt[[신호,대안]], cost[하한,상한]}]. '
     '그림 하한: 날마다 look 1 + 끼니마다 dish(5일이면 10장 이상) — look 을 빼면 서버가 그날 해 지는 곳의 빛에 맞춰 고르고 경고. '
-    '모르는 값은 비워 두면 「⏳ 확인 필요」로 찍힌다(지어내지 않음). 5일보다 길면 앞 5일만 찍고 나머지 날은 제목만. '
+    '모르는 값은 비워 두면 「⏳ 확인 필요」로 찍힌다(지어내지 않음). 7일보다 길면 앞 7일만 찍고 나머지 날은 제목만. '
     '브리프가 틀리면 경로가 든 짧은 오류 — 그 칸만 고쳐 다시 부른다. '
     '완성 자료가 없는 도시·달(기본판): pack 을 비우거나 "world" 로 두고 city{name,lat,lng,tz,…} · places[{name,lat,lng,kind,…}] 칸을 더 준다 — '
     'stops · meals 의 장소는 places 의 key, meals[].dish 는 실제 요리 이름, look 은 {p,t} 만(그림은 서버가 기온 · 빛 · 요리 종류로 고름 · 칸 설명은 get_pack("world", view="brief")). '
     '기본판은 해 시각 · 방위 · 이동 분 · 지도를 서버가 좌표로 계산하고, 기후 · 제철 · 영업 시각은 「평년 기준 · ⏳ 확인」으로 찍는다. '
     '고쳐 찍기: get_edition(판) 이 brief 를 돌려주면 compose_plan(base=판 번호, ops=[brief 의 바뀐 칸만]) — 지면 JSON 을 고치지 않는다. '
     '돌려줌: render_plan 과 같은 모양 + composed(브리프 글자 수 · 날 수 · 걸음 · 그림 계획 · 지면 경로) + next. '
-    '고칠 때(고객 반응 · 점검 실패 칸)는 compose_plan 을 다시 부르지 말고 render_plan(base=이 판 번호, ops=[바뀐 칸만]).')
+    '브리프 없이 찍은 예전 판만 render_plan(base=이 판 번호, ops=[바뀐 칸만]) 으로 고친다.')
 
 
 @mcp.tool(description=_desc('compose_plan', COMPOSE_DESC))
@@ -995,7 +1075,20 @@ def compose_plan(brief: Any = None, label: str | None = None, subset_fonts: bool
                ask_id=_ask_id(request), ms=round((time.perf_counter() - t0) * 1000))
     if not BMA:
         out['next'] = '고칠 때: get_edition(판) 으로 brief 를 보고 compose_plan(base=이 판 번호, ops=[brief 의 바뀐 칸만 · 경로는 /days/1/meals/2 처럼])'
-    return out
+    return _chat_safe(_with_body(out, plan))
+
+
+def _with_body(out, plan):
+    """채팅 답 본문용 기획서 글(body)을 결과 맨 앞에 — 도구 결과가 글자 수 상한에서 잘려도 본문은 남게(12/9 운영사: 심사는 응답 본문으로)."""
+    try:
+        text = _chatbody.body(plan)
+    except Exception as e:   # 본문 글이 안 나와도 판은 막지 않는다
+        print('[warn] chatbody %s' % type(e).__name__, flush=True)
+        return out
+    head = {'body': text}
+    if 'art_notice' in out:   # 그림 안내도 앞쪽에 — 결과가 잘려도 남게
+        head['art_notice'] = out['art_notice']
+    return dict(head, **{k: v for k, v in out.items() if k not in head})
 
 
 _BOUNCED, _BOUNCE_LOCK = {}, threading.Lock()
@@ -1012,8 +1105,41 @@ def _raw_trip(brief):
         return {}
 
 
+def _raw_days(brief):
+    """모델이 보낸 brief 의 days 개수(정규화 전) — 목록이 아니면 None."""
+    try:
+        b = json.loads(brief) if isinstance(brief, str) else brief
+        d = b.get('days') if isinstance(b, dict) else None
+        d = json.loads(d) if isinstance(d, str) else d
+        return len(d) if isinstance(d, list) else None
+    except Exception:
+        return None
+
+
+def _int_or_none(v):
+    try:
+        return int(str(v).strip().rstrip('일')) if v not in (None, '') else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _failed_before(key):
+    """이 의뢰(key)가 앞서 브리프 오류로 실패했나. 처음이면 표시만 하고 False(다음 실패 때 True)."""
+    if not key:
+        return False
+    now = time.time()
+    with _BOUNCE_LOCK:
+        k = (key, 'brief_fail')
+        seen = k in _BOUNCED and now - _BOUNCED[k] < BOUNCE_TTL
+        _BOUNCED[k] = now
+        return seen
+
+
+BOUNCE_TTL = 1800   # 30분 — 한 손님의 연속 시도만 묶는다(261210 독립 검증: 6시간이면 같은 원문을 쓴 다른 손님에게 새어 나감)
+
+
 def _bounce_once(key, why):
-    """같은 의뢰(key)에 같은 까닭(why)으로는 한 번만 돌려보낸다(6시간 · 최대 5,000건)."""
+    """같은 의뢰(key)에 같은 까닭(why)으로는 한 번만 돌려보낸다(30분 · 최대 5,000건)."""
     if not key or os.environ.get('BOUNCE_OFF') == '1':
         return False
     now = time.time()
@@ -1022,7 +1148,7 @@ def _bounce_once(key, why):
             for k in sorted(_BOUNCED, key=_BOUNCED.get)[:1000]:
                 _BOUNCED.pop(k, None)
         k = (key, why)
-        if k in _BOUNCED and now - _BOUNCED[k] < 6 * 3600:
+        if k in _BOUNCED and now - _BOUNCED[k] < BOUNCE_TTL:
             return False
         _BOUNCED[k] = now
         return True
@@ -1036,6 +1162,30 @@ def _ask_id(request):
     return hashlib.sha1(' '.join(request.split()).encode('utf-8')).hexdigest()[:10]
 
 
+from casablanca_render.compose.text import eun as _eun   # 받침 보고 은 · 는(「그랜드 바자르 은」 · 261211 독립 검증 3차)
+
+
+
+def _flow_key(request, brief):
+
+    """되돌림 · lenient 기억 키 — 의뢰 원문 + 동행 · 도시(같은 원문의 다른 손님과 섞이지 않게 · 같은 손님의 고친 브리프는 같은 키)."""
+    a = _ask_id(request)
+    if not a:
+        return None
+    b = brief
+    if isinstance(b, str):
+        try:
+            b = json.loads(b)
+        except Exception:
+            b = {}
+    b = b if isinstance(b, dict) else {}
+    trip = b.get('trip') if isinstance(b.get('trip'), dict) else {}
+    city = b.get('city') if isinstance(b.get('city'), dict) else {}
+    import hashlib
+    tail = '|'.join(str(x) for x in (trip.get('who'), city.get('name'), b.get('pack')))
+    return a + ':' + hashlib.sha1(tail.encode('utf-8')).hexdigest()[:6]
+
+
 def _fail_paths(e):
     """브리프 오류 문구에서 틀린 칸의 경로만(「- days[1].meals: …」의 앞부분) — 설명 글 · 손님 값은 남기지 않는다."""
     if not isinstance(e, ValueError):
@@ -1046,6 +1196,32 @@ def _fail_paths(e):
         if m:
             out.append(m.group(1))
     return out[:20]
+
+
+_STEP_ASKED = _repeat.step_cap_said   # 숫자로 준 걸음 · 걷는 거리 · 시간 한도(261211 2차 독립 검증: 「박물관만 보면」 · 「2만 보도 괜찮」은 한도 아님)
+
+
+def _unasked_steps(brief, request):
+    """걸음 상한은 손님 컨셉에서만(261210 대표 「상한이 오히려 제약 · 알차게는 3~4만 보」): 의뢰 원문이 있고
+    걸음을 말하지 않았고 무릎 · 느긋 컨셉도 아니면 모델이 임의로 넣은 trip.steps 를 지운다. → (brief, 지운 값|None)"""
+    if not isinstance(request, str) or not request.strip():
+        return brief, None
+    b = brief
+    if isinstance(b, str):
+        try:
+            b = json.loads(b)
+        except Exception:
+            return brief, None
+    trip = b.get('trip') if isinstance(b, dict) else None
+    if not isinstance(trip, dict) or trip.get('steps') in (None, '', 0):
+        return brief, None
+    tags = trip.get('tags') or []
+    if _STEP_ASKED(request) or _repeat.pace_text(request) == 'slow' or (isinstance(tags, list) and 'knee' in tags):
+        return brief, None
+    b = dict(b)
+    b['trip'] = dict(trip)
+    v = b['trip'].pop('steps')
+    return b, v
 
 
 def _compose_core(brief, label, subset_fonts, base, ops, ctx):
@@ -1061,37 +1237,101 @@ def _compose_core(brief, label, subset_fonts, base, ops, ctx):
             if ops:
                 brief = patchmod.apply(brief, ops)
             brief = _reuse(cb['brief'], brief)
-        elif ops:
-            brief = patchmod.apply(brief, ops)
+        else:
+            if isinstance(brief, str):   # 261210 독립 검증: 문자열 brief + ops 가 「바탕 plan 이 객체가 아님」으로 거부되던 것
+                try:
+                    brief = json.loads(brief)
+                except ValueError:
+                    raise ValueError('brief: JSON 으로 읽을 수 없음 — 객체로 주거나 base + ops 만 주세요') from None
+            if ops:
+                brief = patchmod.apply(brief, ops)
+            brief = _reuse(cb['brief'], brief)   # 261211 2차 독립 검증: base + brief 도 저장 꼴을 다시 읽는 꼴로(넘친 날 · 가정 숙소)
         today = cb.get('today')
     elif brief in (None, '', {}):
         raise ValueError('brief 가 필요함(고쳐 찍기면 base=판 번호 + ops)')
-    plan, crep = _compose(brief, PACKS, today=today)
+    dropped_steps = None
+    if not parent:
+        brief, dropped_steps = _unasked_steps(brief, ctx.get("request"))
+        ctx["dropped_steps"] = dropped_steps   # 데이터: 모델이 임의로 넣은 걸음 상한(지운 값)
+    try:
+        try:
+            plan, crep = _compose(brief, PACKS, today=today)
+        except (TypeError, KeyError, AttributeError, IndexError) as ex:   # 칸 모양이 예상 밖 — 처리 중 오류 대신 고칠 수 있는 오류로(결과 없음 금지)
+            logging.getLogger('casablanca').warning('compose 모양 오류 %s: %s', type(ex).__name__, ex)
+            raise ValueError('brief: 읽을 수 없는 칸 모양이 있음(%s) — 문자열 · 숫자 칸에 객체 · 목록을 넣지 않았는지 확인' % type(ex).__name__) from None
+    except ValueError as e0:
+        akey0 = _flow_key(ctx.get('request'), brief)
+        if parent or not _failed_before(akey0):
+            raise
+        try:
+            plan, crep = _compose(brief, PACKS, today=today, lenient=True)   # 같은 의뢰 두 번째 실패: 되는 칸만으로 찍는다
+        except Exception:   # 빼고도 못 찍는 칸(시작일 · 날 모양)이면 처음 오류(고칠 칸 경로)를 그대로 — 처리 중 오류로 바뀌지 않게
+            raise e0 from None
+        crep.setdefault('warnings', []).insert(0, '앞서 같은 의뢰가 실패해 틀린 칸을 빼고 찍었습니다 — 빠진 칸은 고쳐 찍기로 채우세요')
     if not parent:   # 첫 판 되돌려 보내기(의뢰마다 한 번만 — 같은 의뢰로 다시 오면 그대로 찍고 경고만 · 결과 없이 끝나는 일 없게)
         cb2 = plan.get('compose') or {}
         b2 = cb2.get('brief') or {}
         st, td = str((b2.get('trip') or {}).get('start') or ''), str(cb2.get('today') or '')
-        akey = _ask_id(ctx.get('request'))   # 원문이 없으면 되돌리지 않음(고칠 때마다 키가 바뀌어 거듭 되돌릴 수 있음) — 경고로만
+        akey = _flow_key(ctx.get('request'), brief)   # 원문이 없으면 되돌리지 않음(고칠 때마다 키가 바뀌어 거듭 되돌릴 수 있음) — 경고로만
+        # 되돌릴 까닭은 모두 모아 한 번에 — 까닭마다 따로 되돌리면 지난 날짜 → 날 수 → 반복으로 세 번까지 돌아와
+        # 「한 번만 되돌림」 약속이 깨지고 모델이 기획서를 포기할 수 있음(261211 독립 검증 3차)
+        bounce = []
         if (os.environ.get('PAST_START_OK') != '1' and re.match(r'^\d{4}-\d{2}-\d{2}$', st) and re.match(r'^\d{4}-\d{2}-\d{2}$', td)
-                and st < td and _bounce_once(akey, 'past')):   # 261209 팀 테스트: 12/9에 12/2 · 10/16 출발
-            raise ValueError('trip.start: %s 은 오늘(%s)보다 앞 — 손님이 날짜를 안 줬거나 달만 줬으면 오늘 이후 가장 알맞은 날'
-                             '(날씨 · 요일 · 손님 조건)로 잡고 고른 까닭을 assume 에 한 줄(이미 지난 달이면 다음 해). '
-                             '손님이 그 날짜를 직접 줬으면 그대로 다시 부르면 됨(그땐 찍음)' % (st, td))
+                and st < td):   # 261209 팀 테스트: 12/9에 12/2 · 10/16 출발
+            bounce.append('trip.start: %s 은 오늘(%s)보다 앞 — 손님이 날짜를 안 줬거나 달만 줬으면 오늘 이후 가장 알맞은 날'
+                          '(날씨 · 요일 · 손님 조건)로 잡고 고른 까닭을 assume 에 한 줄(이미 지난 달이면 다음 해). '
+                          '손님이 그 날짜를 직접 줬으면 그대로 다시 부르면 됨(그땐 찍음)' % (st, td))
         if re.match(r'^\d{4}-\d{2}-\d{2}$', st) and re.match(r'^\d{4}-\d{2}-\d{2}$', td) and st < td:
             crep.setdefault('warnings', []).append('trip.start: %s 은 오늘(%s)보다 앞 — 손님이 준 날짜가 아니면 앞으로 날짜로' % (st, td))
-        rep_issues = _repeat.issues(b2) + list(crep.get('long_rides') or [])
+        nd, tdays = _raw_days(brief), _int_or_none(_raw_trip(brief).get('days'))
+        if nd and tdays and nd < tdays <= 7:   # 261211 독립 검증: 6일 여행에 days 5개 → 「이 판은 앞 5일」
+            rest = ('%d일째' % tdays) if nd + 1 == tdays else ('%d–%d일째' % (nd + 1, tdays))
+            bounce.append('days: 여행은 %d일(trip.days)인데 days 는 %d개 — 7일까지는 한 판에 모두 그림. 나머지 날(%s)도 days 에 넣어 다시 부르세요'
+                          % (tdays, nd, rest))
+        rep_issues = _repeat.issues(b2, crep.get('place_kinds')) + list(crep.get('long_rides') or [])
+        for w in crep.get('warnings') or []:   # 261210 (엄마 · 무릎 · 6천 보 안쪽)인데 8천 보 · 4천 보 상한에 1만 보 — 손님이 준 상한은 지킨다
+            m = re.match(r'^(\d+)일 걸음 ≈([\d,]+)보 — 상한 ([\d,]+)보를 넘음', str(w))
+            if m:
+                rep_issues.append('%s일: 걸음 ≈%s보가 손님 상한 %s보를 넘음 — 걷는 구간을 택시 · 차로 바꾸거나 장소를 줄일 것' % m.groups())
+            m = re.match(r'^(\d+)일 (.+?): (\d{1,2}/\d{1,2}\([월화수목금토일]\))은 휴무일$', str(w))
+            if m:   # 261211 독립 검증: 쉬는 날에 넣은 일정을 판에 「⚠ 날을 바꾸세요」로 그대로 찍던 것 — 첫 판은 한 번 되돌림
+                d_, nm_, when_ = m.groups()
+                rep_issues.append('%s일: %s%s %s 쉬는 날 — 그 곳을 여는 날로 옮기거나 다른 곳으로(손님이 그날을 꼭 원하면 그대로 다시 부름)'
+                                  % (d_, nm_, _eun(nm_), when_))
+            if str(w).startswith('노을 시각: '):
+                rep_issues.append(str(w)[len('노을 시각: '):])   # 노을 장면이 일몰보다 한참 이름(261211 독립 검증 4차)
+            if str(w).startswith('코디 사람별: '):
+                rep_issues.append(str(w)[len('코디 사람별: '):])
+            if str(w).startswith('코디: ') and 'look.each(일행 전원 한 세트)가 없어' in str(w):
+                rep_issues.append(str(w)[len('코디: '):])   # 일행 한 세트를 어떤 날만 빠뜨림(261211 독립 검증 3차 이스탄불 6일 · 타이베이)
         tr2 = b2.get('trip') or {}
         raw_trip = _raw_trip(brief)
         dl = [d for d in (b2.get('days') or []) if isinstance(d, dict)]
-        if (raw_trip.get('party') not in (None, '') and int(tr2.get('party') or 1) >= 2 and not tr2.get('couple')   # 인원을 손님 · 모델이 적은 때만(기본값 2 로 지어내지 않음)
+        told = None
+        try:   # 261211 독립 검증: 지시문의 trip 칸에 party 가 없어 이 되돌림이 늘 꺼져 있던 것 — 동행 글에서 확실히 읽히는 인원도 씀
+            told = (_brief_mod.party_in_words(str(raw_trip.get('who') or ''))
+                    or _brief_mod.party_ko(str(raw_trip.get('who') or '')))
+        except Exception:
+            told = None
+        if ((raw_trip.get('party') not in (None, '') or told) and int(tr2.get('party') or 1) >= 2 and not tr2.get('couple')   # 인원을 손님 · 모델이 적은 때만(기본값 2 로 지어내지 않음)
                 and not re.search(r'혼자|나\s?홀로|솔로|solo|(?<!\d)1인', str(raw_trip.get('who') or ''), re.I)
                 and any(d.get('look') for d in dl) and not any((d.get('look') or {}).get('each') for d in dl)):
-            rep_issues.append('코디: 일행 %s명인데 그림은 한 사람 예시뿐 — 코디가 있는 날 look.each 에 일행 각자 입을 것을 한 줄씩'
-                              '(예: ["엄마: 무릎 덮는 울 코트 · 굽 낮은 방수 신발", "딸: …"] · 나이 · 성별 · 그날 날씨에 맞게 · look 에 card 도 함께)'
+            rep_issues.append('코디: 일행 %s명인데 그림은 한 사람 예시뿐 — 코디가 있는 날마다 look.each 에 일행 전원 한 세트 1–3줄'
+                              '(예: "모두 카멜 · 크림 톤 울 코트" · 같은 톤 · 한 사람씩 나누지 않음 · 그 지역 사람들이 그 기온에 입는 수준)'
                               % tr2.get('party'))
-        if rep_issues and _bounce_once(akey, 'repeat'):   # 261209 팀 테스트: 하루에 호텔 3~4번 · 숙소 밖 1곳뿐인 날
-            raise ValueError('일정 반복 · 빈약 %d곳 — 고쳐서 compose_plan 을 다시 부르세요(한 번만 돌려보냄):\n%s'
-                             % (len(rep_issues), '\n'.join('- days: ' + x for x in rep_issues)))
+        rep_issues.sort(key=lambda x: 0 if x.startswith('코디') else 1)   # 코디처럼 고치기 쉬운 까닭이 앞
+        if rep_issues:   # 261209 팀 테스트: 하루에 호텔 3~4번 · 숙소 밖 1곳뿐인 날
+            bounce.append('일정 반복 · 빈약 %d곳 — 고쳐서 compose_plan 을 다시 부르세요(한 번만 돌려보냄):\n%s'
+                          % (len(rep_issues), '\n'.join('- days: ' + x for x in rep_issues)))
+        # 고치기 쉬운 까닭(코디 · 날 수)을 앞으로 — 문구가 길어도 앞쪽은 늘 읽히게(261211 독립 검증 4차: 500자에서 코디 지시가 잘림)
+        bounce.sort(key=lambda x: 0 if x.startswith('days: 여행은') else 1 if x.startswith('일정 반복') else 2)
+        if bounce and _bounce_once(akey, 'first'):
+            if len(bounce) == 1:
+                raise ValueError(bounce[0])
+            raise ValueError('고칠 것 %d가지 — 모두 고쳐서 compose_plan 을 한 번 더 부르세요(한 번만 돌려보냄 · 다음 판은 통과):\n%s'
+                             % (len(bounce), '\n'.join('- %s' % x for x in bounce)))
+
+
         for x in rep_issues:
             crep.setdefault('warnings', []).append('반복: ' + x)
     if parent:  # 고친 판: 부모 브리프와의 차이를 「이번 판에서 바뀐 것」 띠로
@@ -1102,6 +1342,7 @@ def _compose_core(brief, label, subset_fonts, base, ops, ctx):
             plan.pop('revision', None)   # 띠를 못 만들어도 판은 찍는다
     out = _publish(plan, parent, label or (('고친 판 · ' if parent else '첫 판 · ') + str(crep['who'])[:60]), subset_fonts, source='compose')
     out['warnings'] = crep['warnings'] + out['warnings']
+    out['guest_warnings'] = guest_warnings(out['warnings'])
     out['composed'] = {'brief_chars': crep['brief_chars'], 'days': crep['days'], 'days_dropped': crep['dropped'],
                        'steps': crep['steps'], 'figures_plan': crep['figures_plan'], 'residue_ok': crep['residue_ok'],
                        'sections': [{'path': '/sections/%d' % i, 'id': sec.get('id')} for i, sec in enumerate(plan['sections'])]}

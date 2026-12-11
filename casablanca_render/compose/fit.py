@@ -28,6 +28,17 @@ def residue_ok(plan, brief, pd, gen_dates=()):
     for code in ('BR155', 'BR156'):
         if code in fl:
             out.append(code)
+    # 계절 사실(§3.4 · 설계 429행): 동지(12/22) · 그 전날(12/21)이 이 여행 안이면 그 구절은 견본 잔재가 아니라 사실
+    try:
+        import datetime as _dt
+        st = _dt.date.fromisoformat(str(brief['trip'].get('start'))[:10])
+        span = {(st + _dt.timedelta(days=i)).strftime('%m-%d') for i in range(max(N, built))}
+    except Exception:
+        span = set()
+    if '12-21' in span:
+        out += ['동지 전야', '冬至前夜']
+    if '12-22' in span:
+        out += ['동지 날', '동지엔 새알심', '한 살 더 먹고']
     out = [x for x in out if x in phrases]
     markers = list(r.get('people', [])) + list(phrases)
     for own in (brief['trip'].get('who'), brief['trip'].get('rel'), brief['trip'].get('headline'), brief['trip'].get('title')):
